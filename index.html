@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Отчёт по пересменке склада</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root {
+    --bg-canvas: #F8FAFC;
+    --bg-nav: #0F172A;
+    --bg-nav-sub: #1E293B;
+    --bg-card: #FFFFFF;
+    --bg-card-teal: #F0FDFA;
+    --bg-input: #FFFBEB;
+    --border-card: #E2E8F0;
+    --accent-teal: #0D9488;
+    --accent-teal-dark: #0F766E;
+    --accent-blue: #0284C7;
+    --accent-amber: #D97706;
+    --accent-slate: #334155;
+    --accent-red: #DC2626;
+    --accent-green: #16A34A;
+    --text-dark: #0F172A;
+    --text-label: #64748B;
+    --text-muted: #94A3B8;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg-canvas);
+    color: var(--text-dark);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Animations */
+  .btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+    user-select: none;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,0.16); }
+  .btn:active { transform: scale(0.95); box-shadow: none; }
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: ripple-anim 0.55s linear;
+    background: rgba(255,255,255,0.45);
+    pointer-events: none;
+  }
+  @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+  @keyframes pulse-kpi {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.035); box-shadow: 0 0 0 4px rgba(13,148,136,0.18); }
+    100% { transform: scale(1); }
+  }
+  .kpi-pulse { animation: pulse-kpi 0.35s ease; }
+  @keyframes shake-reset {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .btn-shake { animation: shake-reset 0.3s ease; }
+  @keyframes flash-field {
+    0% { background: #FEF3C7; }
+    100% { background: var(--bg-input); }
+  }
+  .flash-reset { animation: flash-field 0.6s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  .tab-panel { display: none; }
+  @keyframes copy-ring {
+    0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.55); }
+    100% { box-shadow: 0 0 0 10px rgba(22,163,74,0); }
+  }
+  .btn-copied { background: var(--accent-green) !important; color: #fff !important; animation: copy-ring 0.6s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* Header Navbar */
+  .navbar {
+    background: var(--bg-nav);
+    color: #fff;
+    padding: 14px 24px;
+    border-bottom: 4px solid var(--accent-teal);
+  }
+  .navbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .nav-tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.08); padding: 4px; border-radius: 10px; }
+  .tab-btn {
+    background: transparent;
+    color: #CBD5E1;
+    border: none;
+    padding: 7px 14px;
+16:34
+border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .tab-btn.active { background: var(--accent-teal); color: #fff; }
+  .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn-teal { background: var(--accent-teal); color: #fff; }
+  .btn-teal:hover { background: var(--accent-teal-dark); }
+  .btn-outline { background: rgba(255,255,255,0.08); color: #F1F5F9; border-color: rgba(255,255,255,0.18); }
+  .btn-outline:hover { background: rgba(255,255,255,0.16); }
+  .btn-danger { background: rgba(220,38,38,0.18); color: #FECACA; border-color: rgba(220,38,38,0.35); }
+  .btn-danger:hover { background: var(--accent-red); color: #fff; }
+
+  /* Meta Bar */
+  .meta-bar { background: var(--bg-nav-sub); padding: 12px 24px; color: #fff; }
+  .meta-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .meta-field { display: flex; flex-direction: column; gap: 4px; }
+  .meta-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+  /* Inputs */
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid #CBD5E1;
+    border-left: 3.5px solid var(--accent-amber);
+    background: var(--bg-input);
+    color: var(--text-dark);
+    font-weight: 600;
+    width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent-teal);
+    border-left-color: var(--accent-teal);
+    box-shadow: 0 0 0 3px rgba(13,148,136,0.16);
+  }
+  input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Main Container */
+  .container { max-width: 1320px; margin: 0 auto; padding: 18px 24px 48px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-top: 4px solid var(--accent-teal);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.blue { border-top-color: var(--accent-blue); }
+  .kpi-card.teal-bg { background: var(--bg-card-teal); border-top-color: var(--accent-teal); }
+  .kpi-card.slate { border-top-color: #475569; }
+  .kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-label); margin-bottom: 6px; }
+  .kpi-val { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-dark); line-height: 1.1; }
+  .kpi-card.teal-bg .kpi-val { color: var(--accent-teal-dark); }
+  .kpi-sub { font-size: 12px; font-weight: 600; color: var(--accent-teal); margin-top: 4px; }
+
+  /* Section Cards */
+  .section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .section-hdr {
+    background: var(--accent-slate);
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .section-hdr .badge {
+    font-size: 11px;
+    background: rgba(255,255,255,0.16);
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+  }
+  .section-body { padding: 14px 16px; overflow-x: auto; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    background: #F1F5F9;
+    color: #334155;
+    font-weight: 700;
+    padding: 9px 10px;
+    border: 1px solid var(--border-card);
+    text-align: left;
+16:34
+font-size: 12.5px;
+  }
+  td {
+    padding: 7px 9px;
+    border: 1px solid var(--border-card);
+    vertical-align: middle;
+  }
+  tr.total-row td {
+    background: #F0FDFA;
+    font-weight: 800;
+    border-top: 2px solid var(--accent-teal);
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+
+  /* Data Bar */
+  .bar-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .bar-track { width: 90px; height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-teal), var(--accent-blue)); border-radius: 99px; transition: width 0.25s ease; }
+
+  /* Charts grid */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .chart-box { background: #fff; border: 1px solid var(--border-card); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .chart-box h3 { font-size: 14px; font-weight: 700; color: var(--accent-slate); margin-bottom: 10px; }
+  .chart-canvas-wrap { position: relative; height: 280px; }
+
+  /* Add/Del mini buttons */
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+  .btn-light { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+  .btn-light:hover { background: #E2E8F0; }
+  .btn-del { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .btn-del:hover { background: #DC2626; color: #fff; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: var(--bg-nav);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 10px;
+    border-left: 4px solid var(--accent-teal);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(15,23,42,0.28);
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 9999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media print {
+    .navbar .nav-tabs, .navbar .nav-actions, .no-print { display: none !important; }
+    body { background: #fff; }
+    .container { padding: 0; max-width: 100%; }
+    .section, .kpi-card { box-shadow: none; break-inside: avoid; }
+    input, select, textarea { border: 1px solid #CBD5E1; background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="navbar-inner">
+    <div class="brand">
+      <h1>Отчёт по пересменке склада</h1>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="report">Отчёт</button>
+      <button class="tab-btn" data-tab="charts">Графики</button>
+      <button class="tab-btn" data-tab="refs">Справочники</button>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-teal" id="btnCopyMax">Копировать для MAX</button>
+      <button class="btn btn-outline" id="btnPrint">Печать / PDF</button>
+      <button class="btn btn-danger" id="btnReset">Сбросить</button>
+    </div>
+  </div>
+</header>
+
+<section class="meta-bar">
+  <div class="meta-inner">
+    <div class="meta-field">
+      <label for="metaDate">Дата смены</label>
+      <input type="date" id="metaDate">
+    </div>
+    <div class="meta-field">
+      <label for="metaTime">Время передачи отчёта</label>
+      <input type="time" id="metaTime">
+    </div>
+    <div class="meta-field">
+      <label for="metaShift">Смена</label>
+      <select id="metaShift">
+        <option value="День (08:00–20:00)">День (08:00–20:00)</option>
+        <option value="Ночь (20:00–08:00)">Ночь (20:00–08:00)</option>
+        <option value="Сутки (День + Ночь)">Сутки (День + Ночь)</option>
+      </select>
+    </div>
+    <div class="meta-field">
+      <label for="metaSupervisor">Руководитель</label>
+      <select id="metaSupervisor"></select>
+    </div>
+16:34
+<div class="meta-field">
+      <label for="metaHandoverTo">Смену сдал (кому)</label>
+      <select id="metaHandoverTo"></select>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card blue" id="cardRem">
+      <div class="kpi-lbl">Остатки неотгруженного груза</div>
+      <div class="kpi-val" id="kpiRem">0</div>
+      <div class="kpi-sub" id="kpiRemSub">мест / кг</div>
+    </div>
+    <div class="kpi-card" id="cardProc">
+      <div class="kpi-lbl">Обработано за смену (сутки)</div>
+      <div class="kpi-val" id="kpiProc">0</div>
+      <div class="kpi-sub" id="kpiProcSub">День: 0 | Ночь: 0</div>
+    </div>
+    <div class="kpi-card teal-bg" id="cardProd">
+      <div class="kpi-lbl">Производительность (от тотал часов)</div>
+      <div class="kpi-val" id="kpiProd">0.00</div>
+      <div class="kpi-sub" id="kpiProdSub">ед. / чел-час</div>
+    </div>
+    <div class="kpi-card slate" id="cardStaff">
+      <div class="kpi-lbl">Персонал и часы (День + Ночь)</div>
+      <div class="kpi-val" id="kpiStaff">0</div>
+      <div class="kpi-sub" id="kpiStaffSub">0.0 ч всего</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: REPORT -->
+  <div class="tab-panel active" id="tab-report">
+
+    <!-- Block 1: Обработано и производительность -->
+    <section class="section">
+      <div class="section-hdr">
+        <span>1. Обработано за смену и производительность</span>
+        <span class="badge">День / Ночь / Сутки</span>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%;">Показатель</th>
+              <th class="num" style="width:16%;">День</th>
+              <th class="num" style="width:16%;">Ночь</th>
+              <th class="num" style="width:16%;">Сутки (итого)</th>
+              <th class="num" style="width:16%;">Производ. (ед./ч)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Обработано груза (мест / кг / отправлений)</strong></td>
+              <td><input type="number" min="0" step="1" id="procDay" class="calc-input" value="0"></td>
+              <td><input type="number" min="0" step="1" id="procNight" class="calc-input" value="0"></td>
+              <td class="num"><strong id="procTotal">0</strong></td>
+              <td class="num"><strong id="prodTotal">0.00</strong></td>
+            </tr>
+            <tr>
+              <td>Всего отработанных часов (штат + аутсорс + ГПХ)</td>
+              <td class="num" id="hrsDayDisplay">0.0</td>
+              <td class="num" id="hrsNightDisplay">0.0</td>
+              <td class="num"><strong id="hrsTotalDisplay">0.0</strong></td>
+              <td class="num" id="prodSplitDisplay">Д: 0.00 | Н: 0.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Block 2: Персонал и часы + Аутсорс и ГПХ -->
+    <section class="section">
+      <div class="section-hdr">
+        <span>2. Персонал, часы и аутсорс / ГПХ</span>
+        <span class="badge">Штат + 4 аутсорс-компании + ГПХ</span>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32%;">Категория / компания</th>
+              <th class="num">Людей (День)</th>
+              <th class="num">Часы (День)</th>
+              <th class="num">Людей (Ночь)</th>
+              <th class="num">Часы (Ночь)</th>
+              <th class="num">Итого часов</th>
+            </tr>
+          </thead>
+          <tbody id="staffBody">
+            <tr>
+              <td><strong>Штатный персонал</strong></td>
+              <td><input type="number" min="0" step="1" id="stPeopleD" class="calc-input" value="0"></td>
+              <td><input type="number" min="0" step="0.5" id="stHoursD" class="calc-input" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeopleN" class="calc-input" value="0"></td>
+16:34
+<td><input type="number" min="0" step="0.5" id="stHoursN" class="calc-input" value="0"></td>
+              <td class="num"><strong id="stTotalH">0.0</strong></td>
+            </tr>
+          </tbody>
+          <tbody id="outsourceBody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>ИТОГО (Штат + Аутсорс + ГПХ)</td>
+              <td class="num" id="totPeopleD">0</td>
+              <td class="num" id="totHoursD">0.0</td>
+              <td class="num" id="totPeopleN">0</td>
+              <td class="num" id="totHoursN">0.0</td>
+              <td class="num" id="totHoursAll">0.0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Block 3: Опоздавшие магистрали -->
+    <section class="section">
+      <div class="section-hdr">
+        <span>3. Опоздавшие магистрали</span>
+        <button class="btn btn-sm btn-teal no-print" id="btnAddLate">+ Добавить рейс</button>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">Направление / рейс</th>
+              <th style="width:18%;">Перевозчик</th>
+              <th style="width:13%;">План</th>
+              <th style="width:13%;">Факт</th>
+              <th>Причина / комментарий</th>
+              <th class="center no-print" style="width:60px;">Уд.</th>
+            </tr>
+          </thead>
+          <tbody id="lateBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Block 4: Остатки неотгруженного груза -->
+    <section class="section">
+      <div class="section-hdr">
+        <span>4. Остатки неотгруженного груза</span>
+        <span class="badge">По направлениям</span>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%;">Направление</th>
+              <th class="num" style="width:18%;">Остаток (мест)</th>
+              <th class="num" style="width:24%;">Доля от общего</th>
+              <th>Комментарий</th>
+            </tr>
+          </thead>
+          <tbody id="remBody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>ИТОГО остатков</td>
+              <td class="num" id="remTotal">0</td>
+              <td class="num">100%</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Block 5: Тара и паллеты -->
+    <section class="section">
+      <div class="section-hdr">
+        <span>5. Тара и паллеты</span>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%;">Вид тары</th>
+              <th class="num">Принято</th>
+              <th class="num">Отгружено</th>
+              <th class="num">Остаток на складе</th>
+              <th>Примечание</th>
+            </tr>
+          </thead>
+          <tbody id="tareBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 2: CHARTS -->
+  <div class="tab-panel" id="tab-charts">
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>Обработано груза: День / Ночь / СУТКИ</h3>
+        <div class="chart-canvas-wrap"><canvas id="chartProcessed"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <h3>Отработанные часы по категориям</h3>
+        <div class="chart-canvas-wrap"><canvas id="chartHours"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-box" style="margin-bottom:16px;">
+      <h3>Остатки неотгруженного груза по направлениям</h3>
+      <div class="chart-canvas-wrap"><canvas id="chartRemainders"></canvas></div>
+    </div>
+
+    <section class="section">
+      <div class="section-hdr">
+        <span>Расписание отправки машин</span>
+        <button class="btn btn-sm btn-teal no-print" id="btnAddSched">+ Добавить машину</button>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+16:34
+<th style="width:24%;">Направление</th>
+              <th style="width:16%;">Время отправки</th>
+              <th style="width:22%;">Перевозчик</th>
+              <th style="width:18%;">Статус</th>
+              <th>Примечание</th>
+              <th class="center no-print" style="width:60px;">Уд.</th>
+            </tr>
+          </thead>
+          <tbody id="schedBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- TAB 3: REFS -->
+  <div class="tab-panel" id="tab-refs">
+    <section class="section">
+      <div class="section-hdr">
+        <span>Справочник руководителей смен</span>
+      </div>
+      <div class="section-body">
+        <div style="display:flex; gap:8px; margin-bottom:12px; max-width:520px;">
+          <input type="text" id="newSupInput" placeholder="ФИО нового руководителя">
+          <button class="btn btn-teal" id="btnAddSup">Добавить</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ФИО руководителя</th>
+              <th class="center" style="width:90px;">Удалить</th>
+            </tr>
+          </thead>
+          <tbody id="supRefBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_SUPERVISORS = [
+  "Зубарев Николай Николаевич",
+  "Мальцев Вадим Александрович",
+  "Сычев Иван Васильевич",
+  "Белимов Дмитрий Александрович"
+];
+
+const OUTSOURCE_NAMES = [
+  "Грузчиков-Пермь",
+  "Смарт-Стафф",
+  "Азбука труда",
+  "Аутсорс 4 (резерв)",
+  "ГПХ"
+];
+
+const DIRECTIONS = [
+  "Ханты", "Сургут", "Самара", "Москва", "Новосибирск",
+  "Казань", "Омск", "Екб", "Тобольск", "Челябинск", "Курган"
+];
+
+const TARE_TYPES = [
+  "Паллеты (евро)",
+  "Мешки пломбируемые",
+  "Короба возвратные",
+  "Клетки / тележки"
+];
+
+const DEFAULT_SCHEDULE = [
+  { dir: "Москва", time: "21:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" },
+  { dir: "Сургут", time: "22:30", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
+  { dir: "Новосибирск", time: "23:15", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
+  { dir: "Екб", time: "01:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" }
+];
+
+const STORAGE_REPORT = "cdek_peresmenka_report_v31";
+const STORAGE_REFS = "cdek_peresmenka_refs_v31";
+
+let chartProc = null, chartHrs = null, chartRem = null;
+if (window.Chart && window.ChartDataLabels) {
+  Chart.register(ChartDataLabels);
+}
+
+function num(v) {
+  const n = parseFloat(String(v).replace(",", "."));
+  return isNaN(n) || n < 0 ? 0 : n;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// Material Ripple on all buttons
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn, .tab-btn");
+  if (!btn) return;
+  const r = document.createElement("span");
+  r.className = "ripple";
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  r.style.width = r.style.height = size + "px";
+  r.style.left = (e.clientX - rect.left - size / 2) + "px";
+  r.style.top = (e.clientY - rect.top - size / 2) + "px";
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+});
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "charts") updateCharts();
+  });
+});
+
+// Build dynamic tables
+function buildOutsourceTable() {
+  const tbody = document.getElementById("outsourceBody");
+  tbody.innerHTML = OUTSOURCE_NAMES.map((name, i) => `
+    <tr>
+16:34
+<td><input type="text" class="out-name" data-i="${i}" value="${name}"></td>
+      <td><input type="number" min="0" step="1" class="calc-input out-pd" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="0.5" class="calc-input out-hd" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="calc-input out-pn" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="0.5" class="calc-input out-hn" data-i="${i}" value="0"></td>
+      <td class="num"><strong id="outTotH_${i}">0.0</strong></td>
+    </tr>
+  `).join("");
+}
+
+function buildRemTable() {
+  const tbody = document.getElementById("remBody");
+  tbody.innerHTML = DIRECTIONS.map((dir, i) => `
+    <tr>
+      <td><strong>${dir}</strong></td>
+      <td><input type="number" min="0" step="1" class="calc-input rem-val" data-i="${i}" value="0"></td>
+      <td class="num">
+        <div class="bar-wrap">
+          <div class="bar-track"><div class="bar-fill" id="remBar_${i}" style="width:0%"></div></div>
+          <span id="remPct_${i}" style="min-width:40px; text-align:right;">0%</span>
+        </div>
+      </td>
+      <td><input type="text" class="rem-note" data-i="${i}" placeholder="—"></td>
+    </tr>
+  `).join("");
+}
+
+function buildTareTable() {
+  const tbody = document.getElementById("tareBody");
+  tbody.innerHTML = TARE_TYPES.map((name, i) => `
+    <tr>
+      <td><strong>${name}</strong></td>
+      <td><input type="number" min="0" step="1" class="calc-input tare-in" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="calc-input tare-out" data-i="${i}" value="0"></td>
+      <td class="num"><strong id="tareBal_${i}">0</strong></td>
+      <td><input type="text" class="tare-note" data-i="${i}" placeholder="—"></td>
+    </tr>
+  `).join("");
+}
+
+function addLateRow(data = { dir: "", carrier: "", plan: "", fact: "", note: "" }) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="late-dir" value="${data.dir}" placeholder="Направление"></td>
+    <td><input type="text" class="late-carrier" value="${data.carrier}" placeholder="Перевозчик"></td>
+    <td><input type="time" class="late-plan" value="${data.plan}"></td>
+    <td><input type="time" class="late-fact" value="${data.fact}"></td>
+    <td><input type="text" class="late-note" value="${data.note}" placeholder="Причина"></td>
+    <td class="center no-print"><button class="btn-del" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
+  `;
+  document.getElementById("lateBody").appendChild(tr);
+}
+
+function addSchedRow(data = { dir: "", time: "", carrier: "", status: "По графику", note: "" }) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="sc-dir" value="${data.dir}"></td>
+    <td><input type="time" class="sc-time" value="${data.time}"></td>
+    <td><input type="text" class="sc-carrier" value="${data.carrier}"></td>
+    <td>
+      <select class="sc-status">
+        <option ${data.status === "По графику" ? "selected" : ""}>По графику</option>
+        <option ${data.status === "Задержка" ? "selected" : ""}>Задержка</option>
+        <option ${data.status === "Отправлена" ? "selected" : ""}>Отправлена</option>
+      </select>
+    </td>
+    <td><input type="text" class="sc-note" value="${data.note}"></td>
+    <td class="center no-print"><button class="btn-del" onclick="this.closest('tr').remove(); saveRefs();">✕</button></td>
+  `;
+  document.getElementById("schedBody").appendChild(tr);
+}
+
+// Refs (Supervisors & Schedule)
+function loadRefs() {
+  let refs = null;
+  try { refs = JSON.parse(localStorage.getItem(STORAGE_REFS)); } catch {}
+  if (!refs) refs = { supervisors: [...DEFAULT_SUPERVISORS], schedule: [...DEFAULT_SCHEDULE] };
+  if (!refs.supervisors?.length) refs.supervisors = [...DEFAULT_SUPERVISORS];
+  if (!refs.schedule) refs.schedule = [...DEFAULT_SCHEDULE];
+  return refs;
+}
+
+function saveRefs() {
+16:34
+const supervisors = Array.from(document.querySelectorAll(".sup-ref-name")).map(el => el.textContent.trim()).filter(Boolean);
+  const schedule = Array.from(document.querySelectorAll("#schedBody tr")).map(tr => ({
+    dir: tr.querySelector(".sc-dir").value,
+    time: tr.querySelector(".sc-time").value,
+    carrier: tr.querySelector(".sc-carrier").value,
+    status: tr.querySelector(".sc-status").value,
+    note: tr.querySelector(".sc-note").value
+  }));
+  localStorage.setItem(STORAGE_REFS, JSON.stringify({ supervisors, schedule }));
+  renderSupervisorSelects(supervisors);
+}
+
+function renderSupervisorSelects(list) {
+  ["metaSupervisor", "metaHandoverTo"].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">— выберите —</option>` + list.map(n => `<option value="${n}">${n}</option>`).join("");
+    if (list.includes(cur)) sel.value = cur;
+  });
+}
+
+function renderSupRefTable(list) {
+  const tbody = document.getElementById("supRefBody");
+  tbody.innerHTML = list.map((name, i) => `
+    <tr>
+      <td class="sup-ref-name">${name}</td>
+      <td class="center"><button class="btn-del" onclick="removeSup(${i})">Удалить</button></td>
+    </tr>
+  `).join("");
+  renderSupervisorSelects(list);
+}
+
+window.removeSup = function(idx) {
+  const refs = loadRefs();
+  refs.supervisors.splice(idx, 1);
+  localStorage.setItem(STORAGE_REFS, JSON.stringify(refs));
+  renderSupRefTable(refs.supervisors);
+  showToast("Руководитель удалён из справочника");
+};
+
+document.getElementById("btnAddSup").addEventListener("click", () => {
+  const inp = document.getElementById("newSupInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  const refs = loadRefs();
+  if (!refs.supervisors.includes(val)) {
+    refs.supervisors.push(val);
+    localStorage.setItem(STORAGE_REFS, JSON.stringify(refs));
+    renderSupRefTable(refs.supervisors);
+    inp.value = "";
+    showToast("Добавлено в справочник");
+  }
+});
+
+// Recalculate ALL
+function recalculateAll(pulse = false) {
+  const procD = num(document.getElementById("procDay").value);
+  const procN = num(document.getElementById("procNight").value);
+  const procAll = procD + procN;
+
+  const stPD = num(document.getElementById("stPeopleD").value);
+  const stHD = num(document.getElementById("stHoursD").value);
+  const stPN = num(document.getElementById("stPeopleN").value);
+  const stHN = num(document.getElementById("stHoursN").value);
+  document.getElementById("stTotalH").textContent = (stHD + stHN).toFixed(1);
+
+  let totPD = stPD, totHD = stHD, totPN = stPN, totHN = stHN;
+  OUTSOURCE_NAMES.forEach((_, i) => {
+    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`).value);
+    const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`).value);
+    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`).value);
+    const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`).value);
+    document.getElementById(`outTotH_${i}`).textContent = (hd + hn).toFixed(1);
+    totPD += pd; totHD += hd; totPN += pn; totHN += hn;
+  });
+
+  const totHAll = totHD + totHN;
+  const prodD = totHD > 0 ? procD / totHD : 0;
+  const prodN = totHN > 0 ? procN / totHN : 0;
+  const prodAll = totHAll > 0 ? procAll / totHAll : 0;
+
+  document.getElementById("totPeopleD").textContent = totPD;
+  document.getElementById("totHoursD").textContent = totHD.toFixed(1);
+  document.getElementById("totPeopleN").textContent = totPN;
+  document.getElementById("totHoursN").textContent = totHN.toFixed(1);
+  document.getElementById("totHoursAll").textContent = totHAll.toFixed(1);
+
+  document.getElementById("procTotal").textContent = procAll;
+  document.getElementById("prodTotal").textContent = prodAll.toFixed(2);
+  document.getElementById("hrsDayDisplay").textContent = totHD.toFixed(1);
+  document.getElementById("hrsNightDisplay").textContent = totHN.toFixed(1);
+  document.getElementById("hrsTotalDisplay").textContent = totHAll.toFixed(1);
+16:34
+document.getElementById("prodSplitDisplay").textContent = `Д: ${prodD.toFixed(2)} | Н: ${prodN.toFixed(2)}`;
+
+  // Remainders
+  let remTotal = 0;
+  const remVals = [];
+  DIRECTIONS.forEach((_, i) => {
+    const v = num(document.querySelector(`.rem-val[data-i="${i}"]`).value);
+    remVals.push(v);
+    remTotal += v;
+  });
+  document.getElementById("remTotal").textContent = remTotal;
+  remVals.forEach((v, i) => {
+    const pct = remTotal > 0 ? (v / remTotal) * 100 : 0;
+    document.getElementById(`remBar_${i}`).style.width = pct.toFixed(1) + "%";
+    document.getElementById(`remPct_${i}`).textContent = pct.toFixed(0) + "%";
+  });
+
+  // Tare
+  TARE_TYPES.forEach((_, i) => {
+    const tin = num(document.querySelector(`.tare-in[data-i="${i}"]`).value);
+    const tout = num(document.querySelector(`.tare-out[data-i="${i}"]`).value);
+    document.getElementById(`tareBal_${i}`).textContent = tin - tout;
+  });
+
+  // KPI cards
+  document.getElementById("kpiRem").textContent = remTotal;
+  document.getElementById("kpiProc").textContent = procAll;
+  document.getElementById("kpiProcSub").textContent = `День: ${procD} | Ночь: ${procN}`;
+  document.getElementById("kpiProd").textContent = prodAll.toFixed(2);
+  document.getElementById("kpiStaff").textContent = totPD + totPN;
+  document.getElementById("kpiStaffSub").textContent = `${totHAll.toFixed(1)} ч всего`;
+
+  if (pulse) {
+    ["cardRem","cardProc","cardProd","cardStaff"].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove("kpi-pulse");
+      void el.offsetWidth;
+      el.classList.add("kpi-pulse");
+    });
+  }
+
+  saveReport();
+  if (document.getElementById("tab-charts").classList.contains("active")) updateCharts();
+}
+
+function saveReport() {
+  const data = {
+    metaDate: document.getElementById("metaDate").value,
+    metaTime: document.getElementById("metaTime").value,
+    metaShift: document.getElementById("metaShift").value,
+    metaSupervisor: document.getElementById("metaSupervisor").value,
+    metaHandoverTo: document.getElementById("metaHandoverTo").value,
+    procDay: document.getElementById("procDay").value,
+    procNight: document.getElementById("procNight").value,
+    stPeopleD: document.getElementById("stPeopleD").value,
+    stHoursD: document.getElementById("stHoursD").value,
+    stPeopleN: document.getElementById("stPeopleN").value,
+    stHoursN: document.getElementById("stHoursN").value,
+    outsource: OUTSOURCE_NAMES.map((_, i) => ({
+      name: document.querySelector(`.out-name[data-i="${i}"]`).value,
+      pd: document.querySelector(`.out-pd[data-i="${i}"]`).value,
+      hd: document.querySelector(`.out-hd[data-i="${i}"]`).value,
+      pn: document.querySelector(`.out-pn[data-i="${i}"]`).value,
+      hn: document.querySelector(`.out-hn[data-i="${i}"]`).value
+    })),
+    late: Array.from(document.querySelectorAll("#lateBody tr")).map(tr => ({
+      dir: tr.querySelector(".late-dir").value,
+      carrier: tr.querySelector(".late-carrier").value,
+      plan: tr.querySelector(".late-plan").value,
+      fact: tr.querySelector(".late-fact").value,
+      note: tr.querySelector(".late-note").value
+    })),
+    rem: DIRECTIONS.map((_, i) => ({
+      val: document.querySelector(`.rem-val[data-i="${i}"]`).value,
+      note: document.querySelector(`.rem-note[data-i="${i}"]`).value
+    })),
+    tare: TARE_TYPES.map((_, i) => ({
+      in: document.querySelector(`.tare-in[data-i="${i}"]`).value,
+      out: document.querySelector(`.tare-out[data-i="${i}"]`).value,
+      note: document.querySelector(`.tare-note[data-i="${i}"]`).value
+    }))
+  };
+  localStorage.setItem(STORAGE_REPORT, JSON.stringify(data));
+}
+
+function loadReport() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(STORAGE_REPORT)); } catch {}
+  if (!d) {
+    const now = new Date();
+    document.getElementById("metaDate").value = now.toISOString().slice(0,10);
+    document.getElementById("metaTime").value = now.toTimeString().slice(0,5);
+    addLateRow();
+    return;
+  }
+16:34
+document.getElementById("metaDate").value = d.metaDate || "";
+  document.getElementById("metaTime").value = d.metaTime || "";
+  document.getElementById("metaShift").value = d.metaShift || "День (08:00–20:00)";
+  document.getElementById("metaSupervisor").value = d.metaSupervisor || "";
+  document.getElementById("metaHandoverTo").value = d.metaHandoverTo || "";
+  document.getElementById("procDay").value = d.procDay ?? 0;
+  document.getElementById("procNight").value = d.procNight ?? 0;
+  document.getElementById("stPeopleD").value = d.stPeopleD ?? 0;
+  document.getElementById("stHoursD").value = d.stHoursD ?? 0;
+  document.getElementById("stPeopleN").value = d.stPeopleN ?? 0;
+  document.getElementById("stHoursN").value = d.stHoursN ?? 0;
+  if (d.outsource) d.outsource.forEach((o, i) => {
+    const n = document.querySelector(`.out-name[data-i="${i}"]`);
+    if (!n) return;
+    n.value = o.name;
+    document.querySelector(`.out-pd[data-i="${i}"]`).value = o.pd ?? 0;
+    document.querySelector(`.out-hd[data-i="${i}"]`).value = o.hd ?? 0;
+    document.querySelector(`.out-pn[data-i="${i}"]`).value = o.pn ?? 0;
+    document.querySelector(`.out-hn[data-i="${i}"]`).value = o.hn ?? 0;
+  });
+  document.getElementById("lateBody").innerHTML = "";
+  (d.late?.length ? d.late : [{}]).forEach(r => addLateRow(r));
+  if (d.rem) d.rem.forEach((r, i) => {
+    const el = document.querySelector(`.rem-val[data-i="${i}"]`);
+    if (el) {
+      el.value = r.val ?? 0;
+      document.querySelector(`.rem-note[data-i="${i}"]`).value = r.note || "";
+    }
+  });
+  if (d.tare) d.tare.forEach((t, i) => {
+    const el = document.querySelector(`.tare-in[data-i="${i}"]`);
+    if (el) {
+      el.value = t.in ?? 0;
+      document.querySelector(`.tare-out[data-i="${i}"]`).value = t.out ?? 0;
+      document.querySelector(`.tare-note[data-i="${i}"]`).value = t.note || "";
+    }
+  });
+}
+
+// Charts
+function updateCharts() {
+  if (!window.Chart) return;
+  const procD = num(document.getElementById("procDay").value);
+  const procN = num(document.getElementById("procNight").value);
+  const procAll = procD + procN;
+
+  if (chartProc) chartProc.destroy();
+  chartProc = new Chart(document.getElementById("chartProcessed"), {
+    type: "bar",
+    data: {
+      labels: ["День", "Ночь", "СУТКИ"],
+      datasets: [{
+        label: "Обработано",
+        data: [procD, procN, procAll],
+        backgroundColor: ["#0284C7", "#334155", "#0D9488"],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          anchor: "end", align: "top",
+          color: (ctx) => ctx.dataIndex === 2 ? "#0F766E" : "#334155",
+          font: (ctx) => ({ weight: "bold", size: ctx.dataIndex === 2 ? 15 : 12 })
+        }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  const hrsLabels = ["Штат", ...OUTSOURCE_NAMES.map((_, i) => document.querySelector(`.out-name[data-i="${i}"]`).value)];
+  const hrsData = [
+    num(document.getElementById("stHoursD").value) + num(document.getElementById("stHoursN").value),
+    ...OUTSOURCE_NAMES.map((_, i) => num(document.querySelector(`.out-hd[data-i="${i}"]`).value) + num(document.querySelector(`.out-hn[data-i="${i}"]`).value))
+  ];
+  if (chartHrs) chartHrs.destroy();
+  chartHrs = new Chart(document.getElementById("chartHours"), {
+    type: "bar",
+    data: {
+      labels: hrsLabels,
+      datasets: [{ label: "Часы", data: hrsData, backgroundColor: "#0284C7", borderRadius: 6 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: { anchor: "end", align: "top", font: { weight: "bold", size: 11 }, color: "#0F172A" }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  const remData = DIRECTIONS.map((_, i) => num(document.querySelector(`.rem-val[data-i="${i}"]`).value));
+  if (chartRem) chartRem.destroy();
+16:34
+chartRem = new Chart(document.getElementById("chartRemainders"), {
+    type: "bar",
+    data: {
+      labels: DIRECTIONS,
+      datasets: [{ label: "Остатки", data: remData, backgroundColor: "#D97706", borderRadius: 6 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        datalabels: { anchor: "end", align: "top", font: { weight: "bold", size: 11 }, color: "#92400E" }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+// Header Actions
+document.getElementById("btnAddLate").addEventListener("click", () => { addLateRow(); saveReport(); });
+document.getElementById("btnAddSched").addEventListener("click", () => { addSchedRow(); saveRefs(); });
+
+document.getElementById("btnReset").addEventListener("click", function() {
+  this.classList.remove("btn-shake");
+  void this.offsetWidth;
+  this.classList.add("btn-shake");
+  localStorage.removeItem(STORAGE_REPORT);
+  document.querySelectorAll('#tab-report input[type="number"]').forEach(el => {
+    el.value = 0;
+    el.classList.remove("flash-reset");
+    void el.offsetWidth;
+    el.classList.add("flash-reset");
+  });
+  document.querySelectorAll('#tab-report input[type="text"], #tab-report input[type="time"]').forEach(el => el.value = "");
+  document.getElementById("lateBody").innerHTML = "";
+  addLateRow();
+  document.getElementById("metaSupervisor").value = "";
+  document.getElementById("metaHandoverTo").value = "";
+  recalculateAll(true);
+  showToast("Отчёт сброшен");
+});
+
+document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+document.getElementById("btnCopyMax").addEventListener("click", async function() {
+  const date = document.getElementById("metaDate").value;
+  const time = document.getElementById("metaTime").value;
+  const shift = document.getElementById("metaShift").value;
+  const sup = document.getElementById("metaSupervisor").value || "—";
+  const to = document.getElementById("metaHandoverTo").value || "—";
+  const procD = num(document.getElementById("procDay").value);
+  const procN = num(document.getElementById("procNight").value);
+  const remTot = document.getElementById("remTotal").textContent;
+  const prod = document.getElementById("prodTotal").textContent;
+  const hrs = document.getElementById("hrsTotalDisplay").textContent;
+
+  const text = [
+    `📦   ОТЧЁТ ПО ПЕРЕСМЕНКЕ СКЛАДА`,
+    `📅   ${date} | ⏰   ${time} | ${shift}`,
+    `👤   Руководитель: ${sup}`,
+    `🤝   Смену сдал: ${to}`,
+    ``,
+    `📊   Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
+    `⚡   Производительность: ${prod} ед./ч (${hrs} ч)`,
+    `⏳   Остатки неотгруженного груза: ${remTot}`
+  ].join("\n");
+
+  try { await navigator.clipboard.writeText(text); } catch {}
+  const orig = this.textContent;
+  this.textContent = "✓ Скопировано!";
+  this.classList.add("btn-copied");
+  showToast("Сводка скопирована для MAX");
+  setTimeout(() => { this.textContent = orig; this.classList.remove("btn-copied"); }, 1600);
+});
+
+// Event delegation for live recalculation
+document.addEventListener("input", (e) => {
+  if (e.target.closest("#tab-report") || e.target.closest(".meta-bar")) recalculateAll(false);
+  if (e.target.closest("#schedBody")) saveRefs();
+});
+document.addEventListener("change", (e) => {
+  if (e.target.closest("#tab-report") || e.target.closest(".meta-bar")) recalculateAll(true);
+  if (e.target.closest("#schedBody")) saveRefs();
+});
+
+// Init
+buildOutsourceTable();
+buildRemTable();
+buildTareTable();
+const refs = loadRefs();
+renderSupRefTable(refs.supervisors);
+document.getElementById("schedBody").innerHTML = "";
+refs.schedule.forEach(s => addSchedRow(s));
+loadReport();
+recalculateAll(false);
+</script>
+</body>
+</html>
