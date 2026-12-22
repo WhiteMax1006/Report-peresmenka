@@ -220,6 +220,20 @@
   .kpi-top { display: flex; align-items: center; justify-content: space-between; }
   .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--ios-secondary); }
   .kpi-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .kpi-icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .kpi-icon-orange { background: rgba(255, 149, 0, 0.14); color: #FF9500; }
+  .kpi-icon-blue { background: rgba(0, 122, 255, 0.14); color: #007AFF; }
+  .kpi-icon-green { background: rgba(52, 199, 89, 0.14); color: #34C759; }
+  .kpi-icon-indigo { background: rgba(88, 86, 214, 0.14); color: #5856D6; }
+
   .kpi-val {
     font-size: 32px;
     font-weight: 700;
@@ -480,6 +494,7 @@
     border-radius: 999px;
     background: linear-gradient(135deg, rgba(0, 122, 255, 0.92) 0%, rgba(88, 86, 214, 0.92) 55%, rgba(175, 82, 222, 0.92) 100%);
     color: #FFFFFF;
+    text-decoration: none;
     font-size: 11.5px;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -488,6 +503,7 @@
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.45);
     user-select: none;
+    cursor: pointer;
     transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
   }
   .author-badge:hover {
@@ -530,7 +546,7 @@
 </style>
 </head>
 <body>
-<div class="author-badge no-print" title="Разработано специально для склада"><span class="dot"></span>✨ by Maxim</div>
+<a class="author-badge no-print" id="authorBadgeLink" href="https://max.ru/u/f9LHodD0cOLWsHdpP-3a-MUPCjMy-2HS6q0Yms3VYow7fXRMiSFrJVOAQFk" target="_blank" rel="noopener" title="Открыть профиль в MAX"><span class="dot"></span>✨ by Maxim</a>
 
 <header class="navbar">
   <div class="navbar-inner">
@@ -591,7 +607,13 @@
     <div class="kpi-card">
       <div class="kpi-top">
         <span class="kpi-lbl">Готовый, но не отгруженный груз</span>
-        <span class="kpi-dot" style="background: var(--ios-orange);"></span>
+        <span class="kpi-icon-badge kpi-icon-orange" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </span>
       </div>
       <div class="kpi-val" id="kpiRem">0</div>
       <div class="kpi-sub">мест</div>
@@ -599,7 +621,13 @@
     <div class="kpi-card">
       <div class="kpi-top">
         <span class="kpi-lbl">Обработано за смену</span>
-        <span class="kpi-dot" style="background: var(--ios-blue);"></span>
+        <span class="kpi-icon-badge kpi-icon-blue" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            <path d="m9 14 2 2 4-4"/>
+          </svg>
+        </span>
       </div>
       <div class="kpi-val" id="kpiProc">0</div>
       <div class="kpi-sub" id="kpiProcSub">День: 0 | Ночь: 0</div>
@@ -607,7 +635,13 @@
     <div class="kpi-card">
       <div class="kpi-top">
         <span class="kpi-lbl">Производительность</span>
-        <span class="kpi-dot" style="background: var(--ios-green);"></span>
+        <span class="kpi-icon-badge kpi-icon-green" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 14l4-4"/>
+            <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+            <circle cx="12" cy="14" r="2"/>
+          </svg>
+        </span>
       </div>
       <div class="kpi-val" id="kpiProd">0.00</div>
       <div class="kpi-sub" id="kpiProdSub">ед. / чел-час<br>День: 0.00 | Ночь: 0.00</div>
@@ -615,10 +649,15 @@
     <div class="kpi-card">
       <div class="kpi-top">
         <span class="kpi-lbl">Часы персонала</span>
-        <span class="kpi-dot" style="background: var(--ios-indigo);"></span>
+        <span class="kpi-icon-badge kpi-icon-indigo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </span>
       </div>
       <div class="kpi-val" id="kpiStaff">0.0</div>
-      <div class="kpi-sub" id="kpiStaffSub">Факт людей: 0 (План: 0)</div>
+      <div class="kpi-sub" id="kpiStaffSub">Выход: Д 0/0 | Н 0/0</div>
     </div>
   </div>
 
@@ -1059,7 +1098,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v10";
+const STORAGE_CONFIG = "cdek_ios_config_v12";
 const STORAGE_REPORT = "cdek_ios_report_v6";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
