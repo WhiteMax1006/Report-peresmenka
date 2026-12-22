@@ -975,7 +975,7 @@
     <section class="section">
       <div class="section-hdr">
         <span class="section-title">🕒 История сохраненных отчётов</span>
-        <button class="btn btn-danger-soft btn-sm" id="btnClearHistory">Очистить историю</button>
+        <button id="btnClearHistory" title="Очистить историю" style="width:8px;height:8px;border-radius:50%;border:none;background:rgba(142,142,147,0.35);cursor:pointer;padding:0;margin-left:auto;transition:background 0.2s;" onmouseover="this.style.background='rgba(255,59,48,0.8)'" onmouseout="this.style.background='rgba(142,142,147,0.35)'"></button>
       </div>
       <div class="section-body" id="historyList">
         <p style="color: #666;">История пока пуста. Нажмите «Копировать для MAX», чтобы сохранить отчёт.</p>
@@ -1053,7 +1053,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v8";
+const STORAGE_CONFIG = "cdek_ios_config_v9";
 const STORAGE_REPORT = "cdek_ios_report_v5";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -1607,13 +1607,17 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const remTot = document.getElementById("remTotal").textContent;
   const prod = document.getElementById("prodTotal").textContent;
   const hrs = document.getElementById("hrsTotalDisplay").textContent;
+  const hrsD = num(document.getElementById("hrsDayDisplay").textContent);
+  const hrsN = num(document.getElementById("hrsNightDisplay").textContent);
+  const prodD = hrsD > 0 ? (procD / hrsD).toFixed(2) : "0.00";
+  const prodN = hrsN > 0 ? (procN / hrsN).toFixed(2) : "0.00";
 
   const staffRows = [];
   const stPPlanD = num(document.getElementById("stPeoplePlanD").value);
   const stPFactD = num(document.getElementById("stPeopleFactD").value);
   const stHD = num(document.getElementById("stHoursD").value);
   const stHN = num(document.getElementById("stHoursN").value);
-  if (stPPlanD || stPFactD || stHD || stHN) staffRows.push(`• Штат: План ${stPPlanD} / Факт ${stPFactD} | Часы День ${stHD} / Ночь ${stHN}`);
+  if (stPFactD || stHD || stHN) staffRows.push(`• Штат: ${stPFactD} чел. | Часы День ${stHD} / Ночь ${stHN}`);
   
   config.outsource.forEach((_, i) => {
     const name = document.querySelector(`.out-name[data-i="${i}"]`)?.value?.trim() || config.outsource[i];
@@ -1621,7 +1625,7 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     const pfd = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value);
     const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
     const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
-    if (ppd || pfd || hd || hn) staffRows.push(`• ${name}: План ${ppd} / Факт ${pfd} | Часы День ${hd} / Ночь ${hn}`);
+    if (pfd || hd || hn) staffRows.push(`• ${name}: ${pfd} чел. | Часы День ${hd} / Ночь ${hn}`);
   });
 
   const lateRows = Array.from(document.querySelectorAll("#lateBody tr")).map(tr => {
@@ -1655,7 +1659,7 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     `🤝 Смену сдал: ${to}`,
     ``,
     `📊 Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
-    `⚡ Производительность: ${prod} ед./ч (всего часов: ${hrs} ч)`,
+    `⚡ Производительность: ${prod} ед./ч (День: ${prodD} | Ночь: ${prodN}) | всего часов: ${hrs} ч`,
     ``,
     `👥 Персонал и часы:`,
     staffRows.length ? staffRows.join("\n") : "• Нет данных",
