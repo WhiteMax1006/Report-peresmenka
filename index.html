@@ -672,12 +672,14 @@
         <table>
           <thead>
             <tr>
-              <th style="width:25%;">Категория / компания</th>
-              <th class="num" style="width:12%;">Люди (План)</th>
-              <th class="num" style="width:12%;">Люди (Факт)</th>
-              <th class="num" style="width:13%;">Часы (День)</th>
-              <th class="num" style="width:13%;">Часы (Ночь)</th>
-              <th class="num" style="width:15%;">Итого часов</th>
+              <th style="width:22%;">Категория / компания</th>
+              <th class="num" style="width:10%;">Люди план (Д)</th>
+              <th class="num" style="width:10%;">Люди выход (Д)</th>
+              <th class="num" style="width:10%;">Люди план (Н)</th>
+              <th class="num" style="width:10%;">Люди выход (Н)</th>
+              <th class="num" style="width:12%;">Часы (День)</th>
+              <th class="num" style="width:12%;">Часы (Ночь)</th>
+              <th class="num" style="width:14%;">Итого часов</th>
             </tr>
           </thead>
           <tbody>
@@ -685,6 +687,8 @@
               <td><strong>Штатный персонал</strong></td>
               <td><input type="number" min="0" step="1" id="stPeoplePlanD" value="0"></td>
               <td><input type="number" min="0" step="1" id="stPeopleFactD" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeoplePlanN" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeopleFactN" value="0"></td>
               <td><input type="number" min="0" step="0.5" id="stHoursD" value="0"></td>
               <td><input type="number" min="0" step="0.5" id="stHoursN" value="0"></td>
               <td class="num"><strong id="stTotalH">0.0</strong></td>
@@ -694,8 +698,10 @@
           <tfoot>
             <tr class="total-row">
               <td>ИТОГО</td>
-              <td class="num" id="totPeoplePlan">0</td>
-              <td class="num" id="totPeopleFact">0</td>
+              <td class="num" id="totPeoplePlanD">0</td>
+              <td class="num" id="totPeopleFactD">0</td>
+              <td class="num" id="totPeoplePlanN">0</td>
+              <td class="num" id="totPeopleFactN">0</td>
               <td class="num" id="totHoursD">0.0</td>
               <td class="num" id="totHoursN">0.0</td>
               <td class="num" id="totHoursAll">0.0</td>
@@ -1053,8 +1059,8 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v9";
-const STORAGE_REPORT = "cdek_ios_report_v5";
+const STORAGE_CONFIG = "cdek_ios_config_v10";
+const STORAGE_REPORT = "cdek_ios_report_v6";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
@@ -1138,6 +1144,8 @@ function rebuildDynamicUI() {
       <td><input type="text" class="out-name" data-i="${i}" value="${escapeHtml(name)}"></td>
       <td><input type="number" min="0" step="1" class="out-ppd" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="1" class="out-pfd" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="out-ppn" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="out-pfn" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="0.5" class="out-hd" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="0.5" class="out-hn" data-i="${i}" value="0"></td>
       <td class="num"><strong id="outTotH_${i}">0.0</strong></td>
@@ -1336,28 +1344,36 @@ function recalculateAll() {
 
   const stPPlanD = num(document.getElementById("stPeoplePlanD").value);
   const stPFactD = num(document.getElementById("stPeopleFactD").value);
+  const stPPlanN = num(document.getElementById("stPeoplePlanN").value);
+  const stPFactN = num(document.getElementById("stPeopleFactN").value);
   const stHD = num(document.getElementById("stHoursD").value);
   const stHN = num(document.getElementById("stHoursN").value);
   document.getElementById("stTotalH").textContent = (stHD + stHN).toFixed(1);
 
-  let totPPlan = stPPlanD, totPFact = stPFactD, totHD = stHD, totHN = stHN;
+  let totPPlanD = stPPlanD, totPFactD = stPFactD, totPPlanN = stPPlanN, totPFactN = stPFactN, totHD = stHD, totHN = stHN;
   config.outsource.forEach((_, i) => {
     const ppd = num(document.querySelector(`.out-ppd[data-i="${i}"]`)?.value);
     const pfd = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value);
+    const ppn = num(document.querySelector(`.out-ppn[data-i="${i}"]`)?.value);
+    const pfn = num(document.querySelector(`.out-pfn[data-i="${i}"]`)?.value);
     const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
     const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
     const totEl = document.getElementById(`outTotH_${i}`);
     if (totEl) totEl.textContent = (hd + hn).toFixed(1);
-    totPPlan += ppd; totPFact += pfd; totHD += hd; totHN += hn;
+    totPPlanD += ppd; totPFactD += pfd; totPPlanN += ppn; totPFactN += pfn; totHD += hd; totHN += hn;
   });
 
+  const totPPlan = totPPlanD + totPPlanN;
+  const totPFact = totPFactD + totPFactN;
   const totHAll = totHD + totHN;
   const prodD = totHD > 0 ? procD / totHD : 0;
   const prodN = totHN > 0 ? procN / totHN : 0;
   const prodAll = totHAll > 0 ? procAll / totHAll : 0;
 
-  document.getElementById("totPeoplePlan").textContent = totPPlan;
-  document.getElementById("totPeopleFact").textContent = totPFact;
+  document.getElementById("totPeoplePlanD").textContent = totPPlanD;
+  document.getElementById("totPeopleFactD").textContent = totPFactD;
+  document.getElementById("totPeoplePlanN").textContent = totPPlanN;
+  document.getElementById("totPeopleFactN").textContent = totPFactN;
   document.getElementById("totHoursD").textContent = totHD.toFixed(1);
   document.getElementById("totHoursN").textContent = totHN.toFixed(1);
   document.getElementById("totHoursAll").textContent = totHAll.toFixed(1);
@@ -1390,7 +1406,7 @@ function recalculateAll() {
   document.getElementById("kpiProd").textContent = prodAll.toFixed(2);
   document.getElementById("kpiProdSub").innerHTML = `ед. / чел-час<br>День: ${prodD.toFixed(2)} | Ночь: ${prodN.toFixed(2)}`;
   document.getElementById("kpiStaff").textContent = totHAll.toFixed(1);
-  document.getElementById("kpiStaffSub").textContent = `Факт людей: ${totPFact} (План: ${totPPlan})`;
+  document.getElementById("kpiStaffSub").textContent = `Выход: Д ${totPFactD}/${totPPlanD} | Н ${totPFactN}/${totPPlanN}`;
 
   saveReport();
   if (document.getElementById("tab-charts").classList.contains("active")) updateCharts();
@@ -1411,14 +1427,16 @@ function saveReport() {
     procNight: document.getElementById("procNight").value,
     stPeoplePlanD: document.getElementById("stPeoplePlanD").value,
     stPeopleFactD: document.getElementById("stPeopleFactD").value,
+    stPeoplePlanN: document.getElementById("stPeoplePlanN").value,
+    stPeopleFactN: document.getElementById("stPeopleFactN").value,
     stHoursD: document.getElementById("stHoursD").value,
-    stPeoplePlanN: 0, 
-    stPeopleFactN: 0,
     stHoursN: document.getElementById("stHoursN").value,
     outsource: config.outsource.map((_, i) => ({
       name: document.querySelector(`.out-name[data-i="${i}"]`)?.value ?? config.outsource[i],
       ppd: document.querySelector(`.out-ppd[data-i="${i}"]`)?.value ?? 0,
       pfd: document.querySelector(`.out-pfd[data-i="${i}"]`)?.value ?? 0,
+      ppn: document.querySelector(`.out-ppn[data-i="${i}"]`)?.value ?? 0,
+      pfn: document.querySelector(`.out-pfn[data-i="${i}"]`)?.value ?? 0,
       hd: document.querySelector(`.out-hd[data-i="${i}"]`)?.value ?? 0,
       hn: document.querySelector(`.out-hn[data-i="${i}"]`)?.value ?? 0
     })),
@@ -1452,6 +1470,8 @@ function applyReportObj(d) {
   document.getElementById("procNight").value = d.procNight ?? 0;
   document.getElementById("stPeoplePlanD").value = d.stPeoplePlanD ?? 0;
   document.getElementById("stPeopleFactD").value = d.stPeopleFactD ?? 0;
+  document.getElementById("stPeoplePlanN").value = d.stPeoplePlanN ?? 0;
+  document.getElementById("stPeopleFactN").value = d.stPeopleFactN ?? 0;
   document.getElementById("stHoursD").value = d.stHoursD ?? 0;
   document.getElementById("stHoursN").value = d.stHoursN ?? 0;
 
@@ -1460,6 +1480,8 @@ function applyReportObj(d) {
     if (ppd) {
       ppd.value = o.ppd ?? 0;
       document.querySelector(`.out-pfd[data-i="${i}"]`).value = o.pfd ?? 0;
+      document.querySelector(`.out-ppn[data-i="${i}"]`).value = o.ppn ?? 0;
+      document.querySelector(`.out-pfn[data-i="${i}"]`).value = o.pfn ?? 0;
       document.querySelector(`.out-hd[data-i="${i}"]`).value = o.hd ?? 0;
       document.querySelector(`.out-hn[data-i="${i}"]`).value = o.hn ?? 0;
     }
@@ -1613,19 +1635,19 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const prodN = hrsN > 0 ? (procN / hrsN).toFixed(2) : "0.00";
 
   const staffRows = [];
-  const stPPlanD = num(document.getElementById("stPeoplePlanD").value);
   const stPFactD = num(document.getElementById("stPeopleFactD").value);
+  const stPFactN = num(document.getElementById("stPeopleFactN").value);
   const stHD = num(document.getElementById("stHoursD").value);
   const stHN = num(document.getElementById("stHoursN").value);
-  if (stPFactD || stHD || stHN) staffRows.push(`• Штат: ${stPFactD} чел. | Часы День ${stHD} / Ночь ${stHN}`);
+  if (stPFactD || stPFactN || stHD || stHN) staffRows.push(`• Штат: Д ${stPFactD} чел. (${stHD} ч) | Н ${stPFactN} чел. (${stHN} ч)`);
   
   config.outsource.forEach((_, i) => {
     const name = document.querySelector(`.out-name[data-i="${i}"]`)?.value?.trim() || config.outsource[i];
-    const ppd = num(document.querySelector(`.out-ppd[data-i="${i}"]`)?.value);
     const pfd = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value);
+    const pfn = num(document.querySelector(`.out-pfn[data-i="${i}"]`)?.value);
     const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
     const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
-    if (pfd || hd || hn) staffRows.push(`• ${name}: ${pfd} чел. | Часы День ${hd} / Ночь ${hn}`);
+    if (pfd || pfn || hd || hn) staffRows.push(`• ${name}: Д ${pfd} чел. (${hd} ч) | Н ${pfn} чел. (${hn} ч)`);
   });
 
   const lateRows = Array.from(document.querySelectorAll("#lateBody tr")).map(tr => {
