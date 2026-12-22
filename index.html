@@ -538,6 +538,112 @@
     font-size: 12px;
     color: #666;
   }
+
+  /* Mini Summary Screen inside Block 2 */
+  .staff-screen {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(0, 122, 255, 0.07) 0%, rgba(88, 86, 214, 0.09) 100%);
+    border: 1px solid rgba(88, 86, 214, 0.18);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .staff-screen-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(88, 86, 214, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .staff-screen-card.staff-card-inhouse {
+    border-left: 4px solid #007AFF;
+  }
+  .staff-screen-card.staff-card-outsource {
+    border-left: 4px solid #5856D6;
+  }
+  .staff-screen-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ios-secondary);
+  }
+  .staff-screen-main {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--ios-label);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .staff-screen-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ios-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Special Alert Block: Остатки на приход */
+  .section-incoming {
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    border: 2px solid #34C759;
+  }
+  .section-incoming.level-green {
+    border-color: #34C759;
+    background: linear-gradient(145deg, rgba(236, 253, 245, 0.96), rgba(255, 255, 255, 0.94));
+    box-shadow: 0 8px 24px rgba(52, 199, 89, 0.14);
+  }
+  .section-incoming.level-yellow {
+    border-color: #FF9500;
+    background: linear-gradient(145deg, rgba(255, 247, 237, 0.96), rgba(255, 255, 255, 0.94));
+    box-shadow: 0 8px 24px rgba(255, 149, 0, 0.18);
+  }
+  .section-incoming.level-red {
+    border-color: #FF3B30;
+    background: linear-gradient(145deg, rgba(254, 242, 242, 0.96), rgba(255, 255, 255, 0.94));
+    box-shadow: 0 8px 24px rgba(255, 59, 48, 0.22);
+  }
+  .section-incoming .section-hdr {
+    border-bottom-color: rgba(0, 0, 0, 0.08);
+  }
+  .inc-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 11px;
+    border-radius: 999px;
+    color: #FFFFFF;
+  }
+  .inc-badge.level-green { background: #34C759; }
+  .inc-badge.level-yellow { background: #FF9500; }
+  .inc-badge.level-red { background: #FF3B30; }
+
+  /* KPI 5th Card dynamic colors */
+  .kpi-card.kpi-incoming {
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .kpi-card.kpi-incoming.level-green {
+    background: linear-gradient(145deg, rgba(236,253,245,0.96), rgba(255,255,255,0.94));
+    border-top: 3px solid #34C759;
+  }
+  .kpi-card.kpi-incoming.level-yellow {
+    background: linear-gradient(145deg, rgba(255,247,237,0.96), rgba(255,255,255,0.94));
+    border-top: 3px solid #FF9500;
+  }
+  .kpi-card.kpi-incoming.level-red {
+    background: linear-gradient(145deg, rgba(254,242,242,0.96), rgba(255,255,255,0.94));
+    border-top: 3px solid #FF3B30;
+  }
+  .kpi-icon-red { background: rgba(255, 59, 48, 0.14); color: #FF3B30; }
+  .kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -659,6 +765,19 @@
       <div class="kpi-val" id="kpiStaff">0.0</div>
       <div class="kpi-sub" id="kpiStaffSub">Выход: Д 0/0 | Н 0/0</div>
     </div>
+    <div class="kpi-card kpi-incoming level-green" id="kpiIncomingCard">
+      <div class="kpi-top">
+        <span class="kpi-lbl">Остатки на приход</span>
+        <span class="kpi-icon-badge kpi-icon-green" id="kpiIncomingIcon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
+            <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+          </svg>
+        </span>
+      </div>
+      <div class="kpi-val" id="kpiIncoming">0</div>
+      <div class="kpi-sub" id="kpiIncomingSub">Норма (до 15 мест)</div>
+    </div>
   </div>
 
   <!-- TAB 1: REPORT -->
@@ -747,6 +866,18 @@
             </tr>
           </tfoot>
         </table>
+        <div class="staff-screen">
+          <div class="staff-screen-card staff-card-inhouse">
+            <div class="staff-screen-title">👤 Штатный персонал (итого)</div>
+            <div class="staff-screen-main" id="screenStaffPeople">0 чел.</div>
+            <div class="staff-screen-sub" id="screenStaffHours">Часы: 0.0 ч (Д: 0.0 | Н: 0.0)</div>
+          </div>
+          <div class="staff-screen-card staff-card-outsource">
+            <div class="staff-screen-title">🏢 Все сторонние компании (без штата)</div>
+            <div class="staff-screen-main" id="screenOutPeople">0 чел.</div>
+            <div class="staff-screen-sub" id="screenOutHours">Часы: 0.0 ч (Д: 0.0 | Н: 0.0)</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -760,10 +891,10 @@
         <table>
           <thead>
             <tr>
-              <th style="width:24%;">Направление / рейс</th>
-              <th style="width:18%;">Перевозчик</th>
-              <th style="width:12%;">План</th>
-              <th style="width:12%;">Факт</th>
+              <th style="width:20%;">Направление / рейс</th>
+              <th style="width:16%;">Перевозчик</th>
+              <th style="width:19%;">План (дата и время)</th>
+              <th style="width:19%;">Факт (дата и время)</th>
               <th>Причина / комментарий</th>
               <th class="center no-print" style="width:46px;"></th>
             </tr>
@@ -783,9 +914,12 @@
         <table>
           <thead>
             <tr>
-              <th style="width:28%;">Направление</th>
-              <th class="num" style="width:18%;">Остаток (мест)</th>
-              <th class="num" style="width:24%;">Доля</th>
+              <th style="width:19%;">Направление</th>
+              <th class="num" style="width:13%;">Собранный у нас</th>
+              <th class="num" style="width:12%;">Габаритный</th>
+              <th class="num" style="width:12%;">Транзит</th>
+              <th class="num" style="width:10%;">Итого</th>
+              <th class="num" style="width:16%;">Доля</th>
               <th>Комментарий</th>
             </tr>
           </thead>
@@ -793,6 +927,9 @@
           <tfoot>
             <tr class="total-row">
               <td>ИТОГО</td>
+              <td class="num" id="remTotalLocal">0</td>
+              <td class="num" id="remTotalOversize">0</td>
+              <td class="num" id="remTotalTransit">0</td>
               <td class="num" id="remTotal">0</td>
               <td class="num">100%</td>
               <td></td>
@@ -802,10 +939,36 @@
       </div>
     </section>
 
-    <!-- Block 5 -->
+    <!-- Block 5: Остатки на приход (special color-coded alert block) -->
+    <section class="section section-incoming level-green" id="secIncoming">
+      <div class="section-hdr">
+        <span class="section-title" id="secTitle5">5. Остатки на приход (непринятый груз)</span>
+        <span class="inc-badge level-green" id="incStatusBadge">НОРМА (до 15)</span>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%;">Показатель</th>
+              <th class="num" style="width:20%;">Количество (мест)</th>
+              <th>Комментарий / причина задержки приёмки</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Непринятый груз (не должно быть)</strong></td>
+              <td><input type="number" min="0" step="1" id="incomingRem" value="0" style="font-weight:700; font-size:16px;"></td>
+              <td><input type="text" id="incomingRemNote" placeholder="Если > 0, укажите причину..."></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Block 6 -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle5">5. Утилизированная тара</span>
+        <span class="section-title" id="secTitle6">6. Утилизированная тара</span>
       </div>
       <div class="section-body">
         <table>
@@ -1019,7 +1182,7 @@
   <div class="tab-panel" id="tab-history">
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title">🕒 История сохраненных отчётов</span>
+        <span class="section-title">🕒 История сохранённых отчётов</span>
         <button id="btnClearHistory" title="Очистить историю" style="width:8px;height:8px;border-radius:50%;border:none;background:rgba(142,142,147,0.35);cursor:pointer;padding:0;margin-left:auto;transition:background 0.2s;" onmouseover="this.style.background='rgba(255,59,48,0.8)'" onmouseout="this.style.background='rgba(142,142,147,0.35)'"></button>
       </div>
       <div class="section-body" id="historyList">
@@ -1038,7 +1201,8 @@ const DEFAULT_CONFIG = {
   sec2: "2. Персонал и часы",
   sec3: "3. Опоздавшие магистрали",
   sec4: "4. Готовый, но не отгруженный груз",
-  sec5: "5. Утилизированная тара",
+  sec5: "5. Остатки на приход (непринятый груз)",
+  sec6: "6. Утилизированная тара",
   supervisors: [
     "Зубарев Николай Николаевич",
     "Мальцев Вадим Александрович",
@@ -1098,8 +1262,8 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v12";
-const STORAGE_REPORT = "cdek_ios_report_v6";
+const STORAGE_CONFIG = "cdek_ios_config_v13";
+const STORAGE_REPORT = "cdek_ios_report_v7";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
@@ -1141,6 +1305,7 @@ function applyTitles() {
   document.getElementById("secTitle3").textContent = config.sec3;
   document.getElementById("secTitle4").textContent = config.sec4;
   document.getElementById("secTitle5").textContent = config.sec5;
+  if (document.getElementById("secTitle6")) document.getElementById("secTitle6").textContent = config.sec6 || "6. Утилизированная тара";
 }
 
 // Main Tabs
@@ -1194,7 +1359,10 @@ function rebuildDynamicUI() {
   document.getElementById("remBody").innerHTML = config.directions.map((dir, i) => `
     <tr>
       <td><strong>${escapeHtml(dir)}</strong></td>
-      <td><input type="number" min="0" step="1" class="rem-val" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="rem-local" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="rem-oversize" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="rem-transit" data-i="${i}" value="0"></td>
+      <td class="num"><strong id="remRowTot_${i}">0</strong></td>
       <td class="num">
         <div class="bar-wrap">
           <div class="bar-track"><div class="bar-fill" id="remBar_${i}" style="width:0%"></div></div>
@@ -1228,8 +1396,8 @@ function addLateRow(data = { dir: "", carrier: "", plan: "", fact: "", note: "" 
   tr.innerHTML = `
     <td><input type="text" class="late-dir" value="${escapeHtml(data.dir || "")}" placeholder="Направление"></td>
     <td><input type="text" class="late-carrier" value="${escapeHtml(data.carrier || "")}" placeholder="Перевозчик"></td>
-    <td><input type="time" class="late-plan" value="${data.plan || ""}"></td>
-    <td><input type="time" class="late-fact" value="${data.fact || ""}"></td>
+    <td><input type="datetime-local" class="late-plan" value="${data.plan || ""}"></td>
+    <td><input type="datetime-local" class="late-fact" value="${data.fact || ""}"></td>
     <td><input type="text" class="late-note" value="${escapeHtml(data.note || "")}" placeholder="Причина"></td>
     <td class="center no-print"><button class="btn-icon" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
   `;
@@ -1424,12 +1592,41 @@ function recalculateAll() {
   document.getElementById("hrsTotalDisplay").textContent = totHAll.toFixed(1);
   document.getElementById("prodSplitDisplay").textContent = `Д: ${prodD.toFixed(2)} | Н: ${prodN.toFixed(2)}`;
 
-  let remTotal = 0;
+  // Update Staff Screen (In-house vs Outsource)
+  const stPeopleAll = stPFactD + stPFactN;
+  const stHoursAll = stHD + stHN;
+  const outPeopleD = totPFactD - stPFactD;
+  const outPeopleN = totPFactN - stPFactN;
+  const outPeopleAll = outPeopleD + outPeopleN;
+  const outHoursD = totHD - stHD;
+  const outHoursN = totHN - stHN;
+  const outHoursAll = outHoursD + outHoursN;
+
+  const scStP = document.getElementById("screenStaffPeople");
+  const scStH = document.getElementById("screenStaffHours");
+  const scOutP = document.getElementById("screenOutPeople");
+  const scOutH = document.getElementById("screenOutHours");
+  if (scStP) scStP.textContent = `${stPeopleAll} чел. (Д: ${stPFactD} | Н: ${stPFactN})`;
+  if (scStH) scStH.textContent = `Часы: ${stHoursAll.toFixed(1)} ч (Д: ${stHD.toFixed(1)} | Н: ${stHN.toFixed(1)})`;
+  if (scOutP) scOutP.textContent = `${outPeopleAll} чел. (Д: ${outPeopleD} | Н: ${outPeopleN})`;
+  if (scOutH) scOutH.textContent = `Часы: ${outHoursAll.toFixed(1)} ч (Д: ${outHoursD.toFixed(1)} | Н: ${outHoursN.toFixed(1)})`;
+
+  // Update Block 4 (3 columns: Собранный у нас, Габаритный, Транзит)
+  let remTotal = 0, remTotLocal = 0, remTotOversize = 0, remTotTransit = 0;
   const remVals = config.directions.map((_, i) => {
-    const v = num(document.querySelector(`.rem-val[data-i="${i}"]`)?.value);
-    remTotal += v;
-    return v;
+    const loc = num(document.querySelector(`.rem-local[data-i="${i}"]`)?.value);
+    const ov = num(document.querySelector(`.rem-oversize[data-i="${i}"]`)?.value);
+    const tr = num(document.querySelector(`.rem-transit[data-i="${i}"]`)?.value);
+    const rowSum = loc + ov + tr;
+    remTotLocal += loc; remTotOversize += ov; remTotTransit += tr;
+    remTotal += rowSum;
+    const rowEl = document.getElementById(`remRowTot_${i}`);
+    if (rowEl) rowEl.textContent = rowSum;
+    return rowSum;
   });
+  document.getElementById("remTotalLocal").textContent = remTotLocal;
+  document.getElementById("remTotalOversize").textContent = remTotOversize;
+  document.getElementById("remTotalTransit").textContent = remTotTransit;
   document.getElementById("remTotal").textContent = remTotal;
   remVals.forEach((v, i) => {
     const pct = remTotal > 0 ? (v / remTotal) * 100 : 0;
@@ -1438,6 +1635,36 @@ function recalculateAll() {
     if (b) b.style.width = pct.toFixed(1) + "%";
     if (p) p.textContent = pct.toFixed(0) + "%";
   });
+
+  // Update Block 5 & KPI Card: Остатки на приход (color indication)
+  const incVal = num(document.getElementById("incomingRem")?.value);
+  let incLevel = "level-green";
+  let incLabel = "НОРМА (до 15)";
+  let incIconCls = "kpi-icon-green";
+  let incSubText = "Норма (до 15 мест)";
+  if (incVal >= 25) {
+    incLevel = "level-red";
+    incLabel = "КРИТИЧНО (25+)";
+    incIconCls = "kpi-icon-red";
+    incSubText = "Критично (25 и выше)";
+  } else if (incVal >= 15) {
+    incLevel = "level-yellow";
+    incLabel = "ВНИМАНИЕ (15–24)";
+    incIconCls = "kpi-icon-orange";
+    incSubText = "Внимание (15–24 места)";
+  }
+  const secInc = document.getElementById("secIncoming");
+  const incBadge = document.getElementById("incStatusBadge");
+  const kpiIncCard = document.getElementById("kpiIncomingCard");
+  const kpiIncIcon = document.getElementById("kpiIncomingIcon");
+  const kpiIncVal = document.getElementById("kpiIncoming");
+  const kpiIncSub = document.getElementById("kpiIncomingSub");
+  if (secInc) secInc.className = `section section-incoming ${incLevel}`;
+  if (incBadge) { incBadge.className = `inc-badge ${incLevel}`; incBadge.textContent = incLabel; }
+  if (kpiIncCard) kpiIncCard.className = `kpi-card kpi-incoming ${incLevel}`;
+  if (kpiIncIcon) kpiIncIcon.className = `kpi-icon-badge ${incIconCls}`;
+  if (kpiIncVal) kpiIncVal.textContent = incVal;
+  if (kpiIncSub) kpiIncSub.textContent = incSubText;
 
   document.getElementById("kpiRem").textContent = remTotal;
   document.getElementById("kpiProc").textContent = procAll;
@@ -1487,9 +1714,13 @@ function saveReport() {
       note: tr.querySelector(".late-note").value
     })),
     rem: config.directions.map((_, i) => ({
-      val: document.querySelector(`.rem-val[data-i="${i}"]`)?.value ?? 0,
+      local: document.querySelector(`.rem-local[data-i="${i}"]`)?.value ?? 0,
+      oversize: document.querySelector(`.rem-oversize[data-i="${i}"]`)?.value ?? 0,
+      transit: document.querySelector(`.rem-transit[data-i="${i}"]`)?.value ?? 0,
       note: document.querySelector(`.rem-note[data-i="${i}"]`)?.value ?? ""
     })),
+    incomingRem: document.getElementById("incomingRem")?.value ?? 0,
+    incomingRemNote: document.getElementById("incomingRemNote")?.value ?? "",
     tare: config.tareTypes.map((_, i) => ({
       out: document.querySelector(`.tare-out[data-i="${i}"]`)?.value ?? 0,
       note: document.querySelector(`.tare-note[data-i="${i}"]`)?.value ?? ""
@@ -1526,9 +1757,18 @@ function applyReportObj(d) {
     }
   });
   if (d.rem) d.rem.forEach((r, i) => {
-    const el = document.querySelector(`.rem-val[data-i="${i}"]`);
-    if (el) { el.value = r.val ?? 0; document.querySelector(`.rem-note[data-i="${i}"]`).value = r.note || ""; }
+    const elL = document.querySelector(`.rem-local[data-i="${i}"]`);
+    const elO = document.querySelector(`.rem-oversize[data-i="${i}"]`);
+    const elT = document.querySelector(`.rem-transit[data-i="${i}"]`);
+    if (elL) {
+      elL.value = r.local ?? r.val ?? 0;
+      if (elO) elO.value = r.oversize ?? 0;
+      if (elT) elT.value = r.transit ?? 0;
+      document.querySelector(`.rem-note[data-i="${i}"]`).value = r.note || "";
+    }
   });
+  if (document.getElementById("incomingRem")) document.getElementById("incomingRem").value = d.incomingRem ?? 0;
+  if (document.getElementById("incomingRemNote")) document.getElementById("incomingRemNote").value = d.incomingRemNote ?? "";
   if (d.tare) d.tare.forEach((t, i) => {
     const el = document.querySelector(`.tare-out[data-i="${i}"]`);
     if (el) { el.value = t.out ?? 0; document.querySelector(`.tare-note[data-i="${i}"]`).value = t.note || ""; }
@@ -1574,7 +1814,7 @@ function updateCharts() {
     }
   });
 
-  const remData = config.directions.map((_, i) => num(document.querySelector(`.rem-val[data-i="${i}"]`)?.value));
+  const remData = config.directions.map((_, i) => num(document.querySelector(`.rem-local[data-i="${i}"]`)?.value) + num(document.querySelector(`.rem-oversize[data-i="${i}"]`)?.value) + num(document.querySelector(`.rem-transit[data-i="${i}"]`)?.value));
   if (chartRem) chartRem.destroy();
   chartRem = new Chart(document.getElementById("chartRemainders"), {
     type: "bar",
@@ -1650,7 +1890,7 @@ document.getElementById("btnPrint").addEventListener("click", () => window.print
 document.getElementById("btnReset").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_REPORT);
   document.querySelectorAll('#tab-report input[type="number"]').forEach(el => el.value = 0);
-  document.querySelectorAll('#tab-report input[type="text"], #tab-report input[type="time"]').forEach(el => el.value = "");
+  document.querySelectorAll('#tab-report input[type="text"], #tab-report input[type="time"], #tab-report input[type="datetime-local"]').forEach(el => el.value = "");
   document.getElementById("lateBody").innerHTML = "";
   addLateRow();
   recalculateAll();
@@ -1692,19 +1932,26 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const lateRows = Array.from(document.querySelectorAll("#lateBody tr")).map(tr => {
     const dir = tr.querySelector(".late-dir").value.trim();
     const carrier = tr.querySelector(".late-carrier").value.trim();
-    const plan = tr.querySelector(".late-plan").value.trim();
-    const fact = tr.querySelector(".late-fact").value.trim();
+    const plan = tr.querySelector(".late-plan").value.trim().replace("T", " ");
+    const fact = tr.querySelector(".late-fact").value.trim().replace("T", " ");
     const note = tr.querySelector(".late-note").value.trim();
     if (!dir && !carrier && !plan && !fact && !note) return null;
     return `• ${dir || "—"} (${carrier || "—"}, план: ${plan || "—"}, факт: ${fact || "—"})${note ? " — " + note : ""}`;
   }).filter(Boolean);
 
   const remRows = config.directions.map((dir, i) => {
-    const val = num(document.querySelector(`.rem-val[data-i="${i}"]`)?.value);
+    const loc = num(document.querySelector(`.rem-local[data-i="${i}"]`)?.value);
+    const ov = num(document.querySelector(`.rem-oversize[data-i="${i}"]`)?.value);
+    const tr = num(document.querySelector(`.rem-transit[data-i="${i}"]`)?.value);
+    const val = loc + ov + tr;
     const note = document.querySelector(`.rem-note[data-i="${i}"]`)?.value?.trim() || "";
     if (val === 0 && !note) return null;
-    return `• ${dir}: ${val} мест${note ? " (" + note + ")" : ""}`;
+    return `• ${dir}: ${val} мест (Собр: ${loc}, Габ: ${ov}, Транзит: ${tr})${note ? " — " + note : ""}`;
   }).filter(Boolean);
+
+  const incVal = num(document.getElementById("incomingRem")?.value);
+  const incNote = document.getElementById("incomingRemNote")?.value?.trim() || "";
+  const incLine = `${incVal} мест${incNote ? " (" + incNote + ")" : ""}`;
 
   const tareRows = config.tareTypes.map((name, i) => {
     const util = num(document.querySelector(`.tare-out[data-i="${i}"]`)?.value);
@@ -1730,6 +1977,8 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     ``,
     `⏳ Готовый, но не отгруженный груз (итого: ${remTot}):`,
     remRows.length ? remRows.join("\n") : "• Нет",
+    ``,
+    `📥 Остатки на приход (непринятый груз): ${incLine}`,
     ``,
     `♻️ Утилизированная тара:`,
     tareRows.length ? tareRows.join("\n") : "• Нет"
