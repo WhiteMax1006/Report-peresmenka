@@ -2,111 +2,60 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Отчёт по пересменке склада</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <style>
   :root {
-    --bg-canvas: #F8FAFC;
-    --bg-nav: #0F172A;
-    --bg-nav-sub: #1E293B;
-    --bg-card: #FFFFFF;
-    --bg-card-teal: #F0FDFA;
-    --bg-input: #FFFBEB;
-    --border-card: #E2E8F0;
-    --accent-teal: #0D9488;
-    --accent-teal-dark: #0F766E;
-    --accent-blue: #0284C7;
-    --accent-amber: #D97706;
-    --accent-slate: #334155;
-    --accent-red: #DC2626;
-    --accent-green: #16A34A;
-    --text-dark: #0F172A;
-    --text-label: #64748B;
-    --text-muted: #94A3B8;
-    --radius: 12px;
-    --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+    --ios-bg: #F2F2F7;
+    --ios-card: #FFFFFF;
+    --ios-card-elevated: rgba(255, 255, 255, 0.82);
+    --ios-label: #000000;
+    --ios-secondary: #3C3C4399;
+    --ios-tertiary: #3C3C434D;
+    --ios-separator: rgba(60, 60, 67, 0.14);
+    --ios-blue: #007AFF;
+    --ios-blue-hover: #0066D6;
+    --ios-green: #34C759;
+    --ios-orange: #FF9500;
+    --ios-red: #FF3B30;
+    --ios-indigo: #5856D6;
+    --ios-teal: #30B0C7;
+    --ios-fill: rgba(120, 120, 128, 0.12);
+    --ios-fill-strong: rgba(120, 120, 128, 0.2);
+    --ios-input-bg: #F9F9FB;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 9px;
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.045), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+    --shadow-nav: 0 1px 0 rgba(60, 60, 67, 0.14);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg-canvas);
-    color: var(--text-dark);
-    line-height: 1.45;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--ios-bg);
+    color: var(--ios-label);
+    line-height: 1.42;
     -webkit-font-smoothing: antialiased;
+    padding-bottom: 60px;
   }
 
-  /* Animations */
-  .btn {
-    position: relative;
-    overflow: hidden;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
-    user-select: none;
-  }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,0.16); }
-  .btn:active { transform: scale(0.95); box-shadow: none; }
-  .ripple {
-    position: absolute;
-    border-radius: 50%;
-    transform: scale(0);
-    animation: ripple-anim 0.55s linear;
-    background: rgba(255,255,255,0.45);
-    pointer-events: none;
-  }
-  @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
-  @keyframes pulse-kpi {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.035); box-shadow: 0 0 0 4px rgba(13,148,136,0.18); }
-    100% { transform: scale(1); }
-  }
-  .kpi-pulse { animation: pulse-kpi 0.35s ease; }
-  @keyframes shake-reset {
-    0%,100% { transform: translateX(0); }
-    25% { transform: translateX(-4px); }
-    75% { transform: translateX(4px); }
-  }
-  .btn-shake { animation: shake-reset 0.3s ease; }
-  @keyframes flash-field {
-    0% { background: #FEF3C7; }
-    100% { background: var(--bg-input); }
-  }
-  .flash-reset { animation: flash-field 0.6s ease; }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
-  .tab-panel { display: none; }
-  @keyframes copy-ring {
-    0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.55); }
-    100% { box-shadow: 0 0 0 10px rgba(22,163,74,0); }
-  }
-  .btn-copied { background: var(--accent-green) !important; color: #fff !important; animation: copy-ring 0.6s ease; }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-  }
-
-  /* Header Navbar */
+  /* Frosted Glass Navigation Bar */
   .navbar {
-    background: var(--bg-nav);
-    color: #fff;
-    padding: 14px 24px;
-    border-bottom: 4px solid var(--accent-teal);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(242, 242, 247, 0.78);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    box-shadow: var(--shadow-nav);
+    padding: 12px 20px;
   }
   .navbar-inner {
-    max-width: 1320px;
+    max-width: 1280px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
@@ -114,188 +63,346 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-  .nav-tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.08); padding: 4px; border-radius: 10px; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #007AFF, #5856D6);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    box-shadow: 0 3px 10px rgba(0, 122, 255, 0.28);
+  }
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ios-label);
+  }
+
+  /* iOS Segmented Control Tabs */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    background: var(--ios-fill);
+    padding: 3px;
+    border-radius: 11px;
+  }
   .tab-btn {
     background: transparent;
-    color: #CBD5E1;
+    color: var(--ios-label);
     border: none;
-    padding: 7px 14px;
-    border-radius: 7px;
+    padding: 6px 14px;
+    border-radius: 8px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.16s ease;
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    white-space: nowrap;
   }
-  .tab-btn.active { background: var(--accent-teal); color: #fff; }
-  .tab-btn:hover:not(.active) { background: rgba(255,255,255,0.12); color: #fff; }
-  .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .btn-teal { background: var(--accent-teal); color: #fff; }
-  .btn-teal:hover { background: var(--accent-teal-dark); }
-  .btn-outline { background: rgba(255,255,255,0.08); color: #F1F5F9; border-color: rgba(255,255,255,0.18); }
-  .btn-outline:hover { background: rgba(255,255,255,0.16); }
-  .btn-danger { background: rgba(220,38,38,0.18); color: #FECACA; border-color: rgba(220,38,38,0.35); }
-  .btn-danger:hover { background: var(--accent-red); color: #fff; }
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: var(--ios-label);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+  }
+  .tab-btn:hover:not(.active) {
+    opacity: 0.7;
+  }
 
-  /* Meta Bar */
-  .meta-bar { background: var(--bg-nav-sub); padding: 12px 24px; color: #fff; }
-  .meta-inner {
-    max-width: 1320px;
+  /* Buttons */
+  .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--ios-blue); color: #fff; box-shadow: 0 2px 8px rgba(0, 122, 255, 0.28); }
+  .btn-primary:hover { background: var(--ios-blue-hover); }
+  .btn-secondary { background: var(--ios-fill); color: var(--ios-label); }
+  .btn-secondary:hover { background: var(--ios-fill-strong); }
+  .btn-danger-soft { background: rgba(255, 59, 48, 0.12); color: var(--ios-red); }
+  .btn-danger-soft:hover { background: var(--ios-red); color: #fff; }
+  .btn-green { background: var(--ios-green); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-icon {
+    width: 30px; height: 30px; padding: 0; border-radius: 8px;
+    background: rgba(255, 59, 48, 0.1); color: var(--ios-red);
+    font-size: 13px; font-weight: 700; border: none; cursor: pointer;
+    transition: background 0.15s, color 0.15s, transform 0.12s;
+  }
+  .btn-icon:hover { background: var(--ios-red); color: #fff; }
+  .btn-icon:active { transform: scale(0.92); }
+
+  /* Main Container */
+  .container {
+    max-width: 1280px;
     margin: 0 auto;
+    padding: 18px 20px;
+  }
+
+  /* Meta Bar (iOS Grouped Inset Card) */
+  .meta-card {
+    background: var(--ios-card);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 18px;
+  }
+  .meta-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
     gap: 12px;
   }
-  .meta-field { display: flex; flex-direction: column; gap: 4px; }
-  .meta-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ios-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding-left: 2px;
+  }
 
   /* Inputs */
   input, select, textarea {
     font-family: inherit;
     font-size: 14px;
-    padding: 7px 10px;
-    border-radius: 7px;
-    border: 1px solid #CBD5E1;
-    border-left: 3.5px solid var(--accent-amber);
-    background: var(--bg-input);
-    color: var(--text-dark);
-    font-weight: 600;
+    font-weight: 500;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(60, 60, 67, 0.15);
+    background: var(--ios-input-bg);
+    color: var(--ios-label);
     width: 100%;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
   }
   input:focus, select:focus, textarea:focus {
     outline: none;
-    border-color: var(--accent-teal);
-    border-left-color: var(--accent-teal);
-    box-shadow: 0 0 0 3px rgba(13,148,136,0.16);
+    background: #FFFFFF;
+    border-color: var(--ios-blue);
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
   }
   input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
-
-  /* Main Container */
-  .container { max-width: 1320px; margin: 0 auto; padding: 18px 24px 48px; }
 
   /* KPI Grid */
   .kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 14px;
     margin-bottom: 18px;
   }
   .kpi-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-card);
-    border-top: 4px solid var(--accent-teal);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    text-align: center;
-    box-shadow: var(--shadow);
+    background: var(--ios-card);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.18s ease;
   }
-  .kpi-card.blue { border-top-color: var(--accent-blue); }
-  .kpi-card.teal-bg { background: var(--bg-card-teal); border-top-color: var(--accent-teal); }
-  .kpi-card.slate { border-top-color: #475569; }
-  .kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-label); margin-bottom: 6px; }
-  .kpi-val { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-dark); line-height: 1.1; }
-  .kpi-card.teal-bg .kpi-val { color: var(--accent-teal-dark); }
-  .kpi-sub { font-size: 12px; font-weight: 600; color: var(--accent-teal); margin-top: 4px; }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+  .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--ios-secondary); }
+  .kpi-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .kpi-val {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ios-label);
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+  .kpi-sub { font-size: 12px; font-weight: 500; color: var(--ios-secondary); }
+
+  /* Tabs animation */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: iosFade 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes iosFade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   /* Section Cards */
   .section {
-    background: var(--bg-card);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius);
+    background: var(--ios-card);
+    border-radius: var(--radius-lg);
     margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
     overflow: hidden;
-    box-shadow: var(--shadow);
   }
   .section-hdr {
-    background: var(--accent-slate);
-    color: #fff;
-    padding: 10px 16px;
-    font-size: 14px;
-    font-weight: 700;
+    padding: 14px 18px;
+    border-bottom: 0.5px solid var(--ios-separator);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    flex-wrap: wrap;
   }
-  .section-hdr .badge {
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ios-label);
+  }
+  .badge {
     font-size: 11px;
-    background: rgba(255,255,255,0.16);
-    padding: 3px 8px;
-    border-radius: 99px;
     font-weight: 600;
+    color: var(--ios-blue);
+    background: rgba(0, 122, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
   }
-  .section-body { padding: 14px 16px; overflow-x: auto; }
+  .section-body { padding: 12px 16px 16px; overflow-x: auto; }
 
-  /* Tables */
+  /* Tables (Clean Apple Style) */
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th {
-    background: #F1F5F9;
-    color: #334155;
-    font-weight: 700;
-    padding: 9px 10px;
-    border: 1px solid var(--border-card);
+    color: var(--ios-secondary);
+    font-weight: 600;
+    font-size: 12px;
     text-align: left;
-    font-size: 12.5px;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--ios-separator);
+    white-space: nowrap;
   }
   td {
-    padding: 7px 9px;
-    border: 1px solid var(--border-card);
+    padding: 8px;
+    border-bottom: 0.5px solid var(--ios-separator);
     vertical-align: middle;
   }
+  tr:last-child td { border-bottom: none; }
   tr.total-row td {
-    background: #F0FDFA;
-    font-weight: 800;
-    border-top: 2px solid var(--accent-teal);
+    background: rgba(0, 122, 255, 0.05);
+    font-weight: 700;
+    border-top: 1px solid rgba(0, 122, 255, 0.2);
+    border-bottom: none;
   }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .center { text-align: center; }
 
-  /* Data Bar */
+  /* Progress bar */
   .bar-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
-  .bar-track { width: 90px; height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden; flex-shrink: 0; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-teal), var(--accent-blue)); border-radius: 99px; transition: width 0.25s ease; }
+  .bar-track { width: 88px; height: 7px; background: var(--ios-fill); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+  .bar-fill { height: 100%; background: var(--ios-blue); border-radius: 999px; transition: width 0.25s ease; }
 
-  /* Charts grid */
-  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
-  .chart-box { background: #fff; border: 1px solid var(--border-card); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
-  .chart-box h3 { font-size: 14px; font-weight: 700; color: var(--accent-slate); margin-bottom: 10px; }
-  .chart-canvas-wrap { position: relative; height: 280px; }
+  /* Charts */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .chart-box { background: var(--ios-card); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-card); }
+  .chart-box h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.01em; }
+  .chart-canvas-wrap { position: relative; height: 270px; }
 
-  /* Add/Del mini buttons */
-  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
-  .btn-light { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
-  .btn-light:hover { background: #E2E8F0; }
-  .btn-del { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-  .btn-del:hover { background: #DC2626; color: #fff; }
+  /* Admin Panel Visual Builder */
+  .admin-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .admin-pill {
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--ios-separator);
+    background: var(--ios-card);
+    color: var(--ios-label);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .admin-pill.active {
+    background: var(--ios-blue);
+    color: #fff;
+    border-color: var(--ios-blue);
+    box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+  }
+  .admin-pane { display: none; }
+  .admin-pane.active { display: block; animation: iosFade 0.2s ease; }
+
+  .add-row-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .add-row-bar input { flex: 1; min-width: 200px; }
+
+  .ios-list {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--ios-separator);
+    overflow: hidden;
+    background: var(--ios-card);
+  }
+  .ios-list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-bottom: 0.5px solid var(--ios-separator);
+  }
+  .ios-list-item:last-child { border-bottom: none; }
+  .ios-list-item input {
+    border: none;
+    background: transparent;
+    padding: 6px 4px;
+    font-weight: 500;
+  }
+  .ios-list-item input:focus {
+    background: var(--ios-input-bg);
+    box-shadow: none;
+    border-radius: 7px;
+  }
 
   /* Toast */
   .toast {
     position: fixed;
-    bottom: 22px;
-    right: 22px;
-    background: var(--bg-nav);
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(28, 28, 30, 0.92);
+    backdrop-filter: blur(16px);
     color: #fff;
-    padding: 11px 18px;
-    border-radius: 10px;
-    border-left: 4px solid var(--accent-teal);
+    padding: 11px 20px;
+    border-radius: 999px;
     font-size: 13.5px;
     font-weight: 600;
-    box-shadow: 0 10px 25px rgba(15,23,42,0.28);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
     opacity: 0;
-    transform: translateY(14px);
     pointer-events: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
     z-index: 9999;
+    white-space: nowrap;
   }
-  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media print {
-    .navbar .nav-tabs, .navbar .nav-actions, .no-print { display: none !important; }
-    body { background: #fff; }
-    .container { padding: 0; max-width: 100%; }
-    .section, .kpi-card { box-shadow: none; break-inside: avoid; }
-    input, select, textarea { border: 1px solid #CBD5E1; background: #fff; }
+    .navbar, .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .section, .kpi-card, .meta-card { box-shadow: none; border: 1px solid #E5E5EA; break-inside: avoid; }
   }
 </style>
 </head>
@@ -304,71 +411,87 @@
 <header class="navbar">
   <div class="navbar-inner">
     <div class="brand">
-      <h1>Отчёт по пересменке склада</h1>
+      <div class="brand-icon">📦</div>
+      <h1 id="siteTitleDisplay">Отчёт по пересменке склада</h1>
     </div>
+
     <nav class="nav-tabs" role="tablist">
       <button class="tab-btn active" data-tab="report">Отчёт</button>
       <button class="tab-btn" data-tab="charts">Графики</button>
       <button class="tab-btn" data-tab="refs">Справочники</button>
       <button class="tab-btn" data-tab="admin">Панель управления (не лезь)</button>
     </nav>
+
     <div class="nav-actions">
-      <button class="btn btn-teal" id="btnCopyMax">Копировать для MAX</button>
-      <button class="btn btn-outline" id="btnPrint">Печать / PDF</button>
-      <button class="btn btn-danger" id="btnReset">Сбросить</button>
+      <button class="btn btn-primary" id="btnCopyMax">Копировать для MAX</button>
+      <button class="btn btn-secondary" id="btnPrint">PDF</button>
+      <button class="btn btn-danger-soft" id="btnReset">Сбросить</button>
     </div>
   </div>
 </header>
 
-<section class="meta-bar">
-  <div class="meta-inner">
-    <div class="meta-field">
-      <label for="metaDate">Дата смены</label>
-      <input type="date" id="metaDate">
-    </div>
-    <div class="meta-field">
-      <label for="metaTime">Время передачи отчёта</label>
-      <input type="time" id="metaTime">
-    </div>
-    <div class="meta-field">
-      <label for="metaShift">Смена</label>
-      <select id="metaShift">
-        <option value="День (08:00–20:00)">День (08:00–20:00)</option>
-        <option value="Ночь (20:00–08:00)">Ночь (20:00–08:00)</option>
-        <option value="Сутки (День + Ночь)">Сутки (День + Ночь)</option>
-      </select>
-    </div>
-    <div class="meta-field">
-      <label for="metaSupervisor">Руководитель</label>
-      <select id="metaSupervisor"></select>
-    </div>
-    <div class="meta-field">
-      <label for="metaHandoverTo">Смену сдал (кому)</label>
-      <select id="metaHandoverTo"></select>
-    </div>
-  </div>
-</section>
-
 <main class="container">
+  <!-- Meta Bar -->
+  <section class="meta-card">
+    <div class="meta-grid">
+      <div class="field-group">
+        <label for="metaDate">Дата смены</label>
+        <input type="date" id="metaDate">
+      </div>
+      <div class="field-group">
+        <label for="metaTime">Время передачи</label>
+        <input type="time" id="metaTime">
+      </div>
+      <div class="field-group">
+        <label for="metaShift">Смена</label>
+        <select id="metaShift">
+          <option value="День (08:00–20:00)">День (08:00–20:00)</option>
+          <option value="Ночь (20:00–08:00)">Ночь (20:00–08:00)</option>
+          <option value="Сутки (День + Ночь)">Сутки (День + Ночь)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="metaSupervisor">Руководитель</label>
+        <select id="metaSupervisor"></select>
+      </div>
+      <div class="field-group">
+        <label for="metaHandoverTo">Смену сдал (кому)</label>
+        <select id="metaHandoverTo"></select>
+      </div>
+    </div>
+  </section>
+
   <!-- KPI Cards -->
   <div class="kpi-grid">
-    <div class="kpi-card blue" id="cardRem">
-      <div class="kpi-lbl">Готовый, но не отгруженный груз</div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-lbl">Готовый, но не отгруженный груз</span>
+        <span class="kpi-dot" style="background: var(--ios-orange);"></span>
+      </div>
       <div class="kpi-val" id="kpiRem">0</div>
-      <div class="kpi-sub" id="kpiRemSub">мест / кг</div>
+      <div class="kpi-sub">мест / кг</div>
     </div>
-    <div class="kpi-card" id="cardProc">
-      <div class="kpi-lbl">Обработано за смену (сутки)</div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-lbl">Обработано за смену</span>
+        <span class="kpi-dot" style="background: var(--ios-blue);"></span>
+      </div>
       <div class="kpi-val" id="kpiProc">0</div>
       <div class="kpi-sub" id="kpiProcSub">День: 0 | Ночь: 0</div>
     </div>
-    <div class="kpi-card teal-bg" id="cardProd">
-      <div class="kpi-lbl">Производительность (от тотал часов)</div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-lbl">Производительность</span>
+        <span class="kpi-dot" style="background: var(--ios-green);"></span>
+      </div>
       <div class="kpi-val" id="kpiProd">0.00</div>
-      <div class="kpi-sub" id="kpiProdSub">ед. / чел-час</div>
+      <div class="kpi-sub">ед. / чел-час</div>
     </div>
-    <div class="kpi-card slate" id="cardStaff">
-      <div class="kpi-lbl">Персонал и часы (День + Ночь)</div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-lbl">Персонал и часы</span>
+        <span class="kpi-dot" style="background: var(--ios-indigo);"></span>
+      </div>
       <div class="kpi-val" id="kpiStaff">0</div>
       <div class="kpi-sub" id="kpiStaffSub">0.0 ч всего</div>
     </div>
@@ -377,10 +500,10 @@
   <!-- TAB 1: REPORT -->
   <div class="tab-panel active" id="tab-report">
 
-    <!-- Block 1: Обработано и производительность -->
+    <!-- Block 1 -->
     <section class="section">
       <div class="section-hdr">
-        <span>1. Обработано за смену и производительность</span>
+        <span class="section-title" id="secTitle1">1. Обработано за смену и производительность</span>
         <span class="badge">День / Ночь / Сутки</span>
       </div>
       <div class="section-body">
@@ -390,20 +513,20 @@
               <th style="width:36%;">Показатель</th>
               <th class="num" style="width:16%;">День</th>
               <th class="num" style="width:16%;">Ночь</th>
-              <th class="num" style="width:16%;">Сутки (итого)</th>
+              <th class="num" style="width:16%;">Сутки</th>
               <th class="num" style="width:16%;">Производ. (ед./ч)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Обработано груза (мест / кг / отправлений)</strong></td>
-              <td><input type="number" min="0" step="1" id="procDay" class="calc-input" value="0"></td>
-              <td><input type="number" min="0" step="1" id="procNight" class="calc-input" value="0"></td>
+              <td><strong>Обработано груза</strong></td>
+              <td><input type="number" min="0" step="1" id="procDay" value="0"></td>
+              <td><input type="number" min="0" step="1" id="procNight" value="0"></td>
               <td class="num"><strong id="procTotal">0</strong></td>
               <td class="num"><strong id="prodTotal">0.00</strong></td>
             </tr>
             <tr>
-              <td>Всего отработанных часов (штат + аутсорс + ГПХ)</td>
+              <td>Всего отработанных часов</td>
               <td class="num" id="hrsDayDisplay">0.0</td>
               <td class="num" id="hrsNightDisplay">0.0</td>
               <td class="num"><strong id="hrsTotalDisplay">0.0</strong></td>
@@ -414,17 +537,17 @@
       </div>
     </section>
 
-    <!-- Block 2: Персонал и часы + Аутсорс и ГПХ -->
+    <!-- Block 2 -->
     <section class="section">
       <div class="section-hdr">
-        <span>2. Персонал, часы и аутсорс / ГПХ</span>
-        <span class="badge">Штат + 4 аутсорс-компании + ГПХ</span>
+        <span class="section-title" id="secTitle2">2. Персонал, часы и аутсорс / ГПХ</span>
+        <span class="badge">Авторасчёт</span>
       </div>
       <div class="section-body">
         <table>
           <thead>
             <tr>
-              <th style="width:32%;">Категория / компания</th>
+              <th style="width:30%;">Категория / компания</th>
               <th class="num">Людей (День)</th>
               <th class="num">Часы (День)</th>
               <th class="num">Людей (Ночь)</th>
@@ -432,20 +555,20 @@
               <th class="num">Итого часов</th>
             </tr>
           </thead>
-          <tbody id="staffBody">
+          <tbody>
             <tr>
               <td><strong>Штатный персонал</strong></td>
-              <td><input type="number" min="0" step="1" id="stPeopleD" class="calc-input" value="0"></td>
-              <td><input type="number" min="0" step="0.5" id="stHoursD" class="calc-input" value="0"></td>
-              <td><input type="number" min="0" step="1" id="stPeopleN" class="calc-input" value="0"></td>
-              <td><input type="number" min="0" step="0.5" id="stHoursN" class="calc-input" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeopleD" value="0"></td>
+              <td><input type="number" min="0" step="0.5" id="stHoursD" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeopleN" value="0"></td>
+              <td><input type="number" min="0" step="0.5" id="stHoursN" value="0"></td>
               <td class="num"><strong id="stTotalH">0.0</strong></td>
             </tr>
           </tbody>
           <tbody id="outsourceBody"></tbody>
           <tfoot>
             <tr class="total-row">
-              <td>ИТОГО (Штат + Аутсорс + ГПХ)</td>
+              <td>ИТОГО</td>
               <td class="num" id="totPeopleD">0</td>
               <td class="num" id="totHoursD">0.0</td>
               <td class="num" id="totPeopleN">0</td>
@@ -457,11 +580,11 @@
       </div>
     </section>
 
-    <!-- Block 3: Опоздавшие магистрали -->
+    <!-- Block 3 -->
     <section class="section">
       <div class="section-hdr">
-        <span>3. Опоздавшие магистрали</span>
-        <button class="btn btn-sm btn-teal no-print" id="btnAddLate">+ Добавить рейс</button>
+        <span class="section-title" id="secTitle3">3. Опоздавшие магистрали</span>
+        <button class="btn btn-sm btn-primary no-print" id="btnAddLate">+ Добавить рейс</button>
       </div>
       <div class="section-body">
         <table>
@@ -469,10 +592,10 @@
             <tr>
               <th style="width:24%;">Направление / рейс</th>
               <th style="width:18%;">Перевозчик</th>
-              <th style="width:13%;">План</th>
-              <th style="width:13%;">Факт</th>
+              <th style="width:12%;">План</th>
+              <th style="width:12%;">Факт</th>
               <th>Причина / комментарий</th>
-              <th class="center no-print" style="width:60px;">Уд.</th>
+              <th class="center no-print" style="width:46px;"></th>
             </tr>
           </thead>
           <tbody id="lateBody"></tbody>
@@ -480,10 +603,10 @@
       </div>
     </section>
 
-    <!-- Block 4: Готовый, но не отгруженный груз -->
+    <!-- Block 4 -->
     <section class="section">
       <div class="section-hdr">
-        <span>4. Готовый, но не отгруженный груз</span>
+        <span class="section-title" id="secTitle4">4. Готовый, но не отгруженный груз</span>
         <span class="badge">По направлениям</span>
       </div>
       <div class="section-body">
@@ -492,14 +615,14 @@
             <tr>
               <th style="width:28%;">Направление</th>
               <th class="num" style="width:18%;">Остаток (мест)</th>
-              <th class="num" style="width:24%;">Доля от общего</th>
+              <th class="num" style="width:24%;">Доля</th>
               <th>Комментарий</th>
             </tr>
           </thead>
           <tbody id="remBody"></tbody>
           <tfoot>
             <tr class="total-row">
-              <td>ИТОГО остатков</td>
+              <td>ИТОГО</td>
               <td class="num" id="remTotal">0</td>
               <td class="num">100%</td>
               <td></td>
@@ -509,16 +632,16 @@
       </div>
     </section>
 
-    <!-- Block 5: Утилизированная тара -->
+    <!-- Block 5 -->
     <section class="section">
       <div class="section-hdr">
-        <span>5. Утилизированная тара</span>
+        <span class="section-title" id="secTitle5">5. Утилизированная тара</span>
       </div>
       <div class="section-body">
         <table>
           <thead>
             <tr>
-              <th style="width:40%;">Вид тары</th>
+              <th style="width:38%;">Вид тары</th>
               <th class="num" style="width:20%;">Утилизировано</th>
               <th>Примечание</th>
             </tr>
@@ -533,7 +656,7 @@
   <div class="tab-panel" id="tab-charts">
     <div class="charts-grid">
       <div class="chart-box">
-        <h3>Обработано груза: День / Ночь / СУТКИ</h3>
+        <h3>Обработано груза: День / Ночь / Сутки</h3>
         <div class="chart-canvas-wrap"><canvas id="chartProcessed"></canvas></div>
       </div>
       <div class="chart-box">
@@ -548,19 +671,19 @@
 
     <section class="section">
       <div class="section-hdr">
-        <span>Расписание отправки машин</span>
-        <button class="btn btn-sm btn-teal no-print" id="btnAddSched">+ Добавить машину</button>
+        <span class="section-title">Расписание отправки машин</span>
+        <button class="btn btn-sm btn-primary no-print" id="btnAddSched">+ Добавить машину</button>
       </div>
       <div class="section-body">
         <table>
           <thead>
             <tr>
               <th style="width:24%;">Направление</th>
-              <th style="width:16%;">Время отправки</th>
+              <th style="width:15%;">Время</th>
               <th style="width:22%;">Перевозчик</th>
               <th style="width:18%;">Статус</th>
               <th>Примечание</th>
-              <th class="center no-print" style="width:60px;">Уд.</th>
+              <th class="center no-print" style="width:46px;"></th>
             </tr>
           </thead>
           <tbody id="schedBody"></tbody>
@@ -573,101 +696,178 @@
   <div class="tab-panel" id="tab-refs">
     <section class="section">
       <div class="section-hdr">
-        <span>Справочник руководителей смен</span>
+        <span class="section-title">Руководители смен</span>
       </div>
       <div class="section-body">
-        <div style="display:flex; gap:8px; margin-bottom:12px; max-width:520px;">
+        <div class="add-row-bar">
           <input type="text" id="newSupInput" placeholder="ФИО нового руководителя">
-          <button class="btn btn-teal" id="btnAddSup">Добавить</button>
+          <button class="btn btn-primary" id="btnAddSup">Добавить</button>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>ФИО руководителя</th>
-              <th class="center" style="width:90px;">Удалить</th>
-            </tr>
-          </thead>
-          <tbody id="supRefBody"></tbody>
-        </table>
+        <div class="ios-list" id="supRefList"></div>
       </div>
     </section>
   </div>
 
-  <!-- Tab 4: Панель управления (не лезь) -->
+  <!-- TAB 4: FULL VISUAL ADMIN PANEL -->
   <div class="tab-panel" id="tab-admin">
-    <div class="card" style="padding:20px; margin-bottom:16px;">
-      <h2 style="margin-top:0; font-size:18px; color:#0F172A;">⚙️ Панель управления (не лезь)</h2>
-      <p style="color:#475569; font-size:13px; margin-bottom:16px;">
-        Здесь можно вручную редактировать списки руководителей смен, расписание машин и дополнительные параметры. Все изменения сохраняются в браузере (localStorage) и сразу применяются в отчёте.
-      </p>
-      <div style="display:grid; gap:16px;">
-        <div>
-          <label style="display:block; font-weight:600; margin-bottom:6px; font-size:13px;">Руководители смен (по одному ФИО на строку):</label>
-          <textarea id="admin-supervisors" rows="5" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px; font-family:inherit; font-size:13px;"></textarea>
+    <section class="section">
+      <div class="section-hdr">
+        <span class="section-title">⚙️ Панель управления (не лезь)</span>
+        <span class="badge">Без кода — всё кнопками</span>
+      </div>
+      <div class="section-body">
+        <div class="admin-subtabs">
+          <button class="admin-pill active" data-apane="general">Общие и заголовки</button>
+          <button class="admin-pill" data-apane="sups">Руководители</button>
+          <button class="admin-pill" data-apane="dirs">Направления</button>
+          <button class="admin-pill" data-apane="outsource">Аутсорс и ГПХ</button>
+          <button class="admin-pill" data-apane="tare">Виды тары</button>
+          <button class="admin-pill" data-apane="schedule">Расписание</button>
         </div>
-        <div>
-          <label style="display:block; font-weight:600; margin-bottom:6px; font-size:13px;">Расписание машин / направлений (JSON-формат или через запятую):</label>
-          <textarea id="admin-schedule" rows="6" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px; font-family:Consolas,monospace; font-size:12px;"></textarea>
+
+        <!-- General -->
+        <div class="admin-pane active" id="apane-general">
+          <div class="meta-grid" style="margin-bottom:14px;">
+            <div class="field-group">
+              <label>Название сайта</label>
+              <input type="text" id="cfgSiteTitle">
+            </div>
+            <div class="field-group">
+              <label>Заголовок раздела 1</label>
+              <input type="text" id="cfgSec1">
+            </div>
+            <div class="field-group">
+              <label>Заголовок раздела 2</label>
+              <input type="text" id="cfgSec2">
+            </div>
+            <div class="field-group">
+              <label>Заголовок раздела 3</label>
+              <input type="text" id="cfgSec3">
+            </div>
+            <div class="field-group">
+              <label>Заголовок раздела 4</label>
+              <input type="text" id="cfgSec4">
+            </div>
+            <div class="field-group">
+              <label>Заголовок раздела 5</label>
+              <input type="text" id="cfgSec5">
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnSaveGeneral">Сохранить названия</button>
+            <button class="btn btn-danger-soft" id="btnRestoreDefaults">Сбросить настройки по умолчанию</button>
+          </div>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="saveAdminSettings()">💾 Сохранить настройки</button>
-          <button type="button" class="btn btn-secondary" onclick="loadAdminSettings()">🔄 Обновить из памяти</button>
+
+        <!-- Supervisors -->
+        <div class="admin-pane" id="apane-sups">
+          <div class="add-row-bar">
+            <input type="text" id="admNewSup" placeholder="Новое ФИО руководителя">
+            <button class="btn btn-primary" onclick="admAddItem('supervisors', 'admNewSup')">+ Добавить</button>
+          </div>
+          <div class="ios-list" id="admListSups"></div>
+        </div>
+
+        <!-- Directions -->
+        <div class="admin-pane" id="apane-dirs">
+          <div class="add-row-bar">
+            <input type="text" id="admNewDir" placeholder="Новое направление (например, Пермь)">
+            <button class="btn btn-primary" onclick="admAddItem('directions', 'admNewDir')">+ Добавить</button>
+          </div>
+          <div class="ios-list" id="admListDirs"></div>
+        </div>
+
+        <!-- Outsource -->
+        <div class="admin-pane" id="apane-outsource">
+          <div class="add-row-bar">
+            <input type="text" id="admNewOut" placeholder="Новая компания / категория">
+            <button class="btn btn-primary" onclick="admAddItem('outsource', 'admNewOut')">+ Добавить</button>
+          </div>
+          <div class="ios-list" id="admListOut"></div>
+        </div>
+
+        <!-- Tare -->
+        <div class="admin-pane" id="apane-tare">
+          <div class="add-row-bar">
+            <input type="text" id="admNewTare" placeholder="Новый вид тары">
+            <button class="btn btn-primary" onclick="admAddItem('tareTypes', 'admNewTare')">+ Добавить</button>
+          </div>
+          <div class="ios-list" id="admListTare"></div>
+        </div>
+
+        <!-- Schedule -->
+        <div class="admin-pane" id="apane-schedule">
+          <div style="margin-bottom:12px;">
+            <button class="btn btn-primary btn-sm" onclick="addAdmScheduleRow()">+ Добавить рейс в расписание</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Направление</th>
+                <th style="width:120px;">Время</th>
+                <th>Перевозчик</th>
+                <th style="width:150px;">Статус</th>
+                <th class="center" style="width:46px;"></th>
+              </tr>
+            </thead>
+            <tbody id="admSchedBody"></tbody>
+          </table>
         </div>
       </div>
-    </div>
+    </section>
   </div>
-
 </main>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const DEFAULT_SUPERVISORS = [
-  "Зубарев Николай Николаевич",
-  "Мальцев Вадим Александрович",
-  "Сычев Иван Васильевич",
-  "Белимов Дмитрий Александрович"
-];
+const DEFAULT_CONFIG = {
+  siteTitle: "Отчёт по пересменке склада",
+  sec1: "1. Обработано за смену и производительность",
+  sec2: "2. Персонал, часы и аутсорс / ГПХ",
+  sec3: "3. Опоздавшие магистрали",
+  sec4: "4. Готовый, но не отгруженный груз",
+  sec5: "5. Утилизированная тара",
+  supervisors: [
+    "Зубарев Николай Николаевич",
+    "Мальцев Вадим Александрович",
+    "Сычев Иван Васильевич",
+    "Белимов Дмитрий Александрович"
+  ],
+  outsource: [
+    "Грузчиков-Пермь",
+    "Смарт-Стафф",
+    "Азбука труда",
+    "Аутсорс 4 (резерв)",
+    "ГПХ"
+  ],
+  directions: [
+    "Ханты", "Сургут", "Самара", "Москва", "Новосибирск",
+    "Казань", "Омск", "Екб", "Тобольск", "Челябинск", "Курган"
+  ],
+  tareTypes: [
+    "Паллеты (евро)",
+    "Мешки пломбируемые",
+    "Короба возвратные",
+    "Клетки / тележки"
+  ],
+  schedule: [
+    { dir: "Москва", time: "21:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" },
+    { dir: "Сургут", time: "22:30", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
+    { dir: "Новосибирск", time: "23:15", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
+    { dir: "Екб", time: "01:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" }
+  ]
+};
 
-const OUTSOURCE_NAMES = [
-  "Грузчиков-Пермь",
-  "Смарт-Стафф",
-  "Азбука труда",
-  "Аутсорс 4 (резерв)",
-  "ГПХ"
-];
+const STORAGE_CONFIG = "cdek_ios_config_v4";
+const STORAGE_REPORT = "cdek_ios_report_v4";
 
-const DIRECTIONS = [
-  "Ханты", "Сургут", "Самара", "Москва", "Новосибирск",
-  "Казань", "Омск", "Екб", "Тобольск", "Челябинск", "Курган"
-];
-
-const TARE_TYPES = [
-  "Паллеты (евро)",
-  "Мешки пломбируемые",
-  "Короба возвратные",
-  "Клетки / тележки"
-];
-
-const DEFAULT_SCHEDULE = [
-  { dir: "Москва", time: "21:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" },
-  { dir: "Сургут", time: "22:30", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
-  { dir: "Новосибирск", time: "23:15", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
-  { dir: "Екб", time: "01:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" }
-];
-
-const STORAGE_REPORT = "cdek_peresmenka_report_v31";
-const STORAGE_REFS = "cdek_peresmenka_refs_v31";
-
+let config = loadConfig();
 let chartProc = null, chartHrs = null, chartRem = null;
-if (window.Chart && window.ChartDataLabels) {
-  Chart.register(ChartDataLabels);
-}
+if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
 
-function num(v) {
-  const n = parseFloat(String(v).replace(",", "."));
-  return isNaN(n) || n < 0 ? 0 : n;
-}
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function num(v) { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) || n < 0 ? 0 : n; }
 
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -677,22 +877,33 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-// Material Ripple on all buttons
-document.addEventListener("click", (e) => {
-  const btn = e.target.closest(".btn, .tab-btn");
-  if (!btn) return;
-  const r = document.createElement("span");
-  r.className = "ripple";
-  const rect = btn.getBoundingClientRect();
-  const size = Math.max(rect.width, rect.height);
-  r.style.width = r.style.height = size + "px";
-  r.style.left = (e.clientX - rect.left - size / 2) + "px";
-  r.style.top = (e.clientY - rect.top - size / 2) + "px";
-  btn.appendChild(r);
-  setTimeout(() => r.remove(), 600);
-});
+function loadConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_CONFIG));
+    if (saved) return Object.assign(deepClone(DEFAULT_CONFIG), saved);
+  } catch {}
+  return deepClone(DEFAULT_CONFIG);
+}
 
-// Tabs
+function saveConfig() {
+  localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+  applyTitles();
+  rebuildDynamicUI();
+  renderAdminAll();
+  renderRefsTab();
+}
+
+function applyTitles() {
+  document.title = config.siteTitle;
+  document.getElementById("siteTitleDisplay").textContent = config.siteTitle;
+  document.getElementById("secTitle1").textContent = config.sec1;
+  document.getElementById("secTitle2").textContent = config.sec2;
+  document.getElementById("secTitle3").textContent = config.sec3;
+  document.getElementById("secTitle4").textContent = config.sec4;
+  document.getElementById("secTitle5").textContent = config.sec5;
+}
+
+// Main Tabs
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -700,151 +911,233 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.classList.add("active");
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
     if (btn.dataset.tab === "charts") updateCharts();
+    if (btn.dataset.tab === "admin") renderAdminAll();
   });
 });
 
-// Build dynamic tables
-function buildOutsourceTable() {
-  const tbody = document.getElementById("outsourceBody");
-  tbody.innerHTML = OUTSOURCE_NAMES.map((name, i) => `
+// Admin Sub-tabs
+document.querySelectorAll(".admin-pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll(".admin-pill").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".admin-pane").forEach(p => p.classList.remove("active"));
+    pill.classList.add("active");
+    document.getElementById("apane-" + pill.dataset.apane).classList.add("active");
+  });
+});
+
+// Render Dynamic Report Tables (preserving current input values when possible)
+function rebuildDynamicUI() {
+  // Preserve report data temporarily
+  saveReport();
+  const saved = getSavedReportObj();
+
+  // Supervisor dropdowns
+  ["metaSupervisor", "metaHandoverTo"].forEach(id => {
+    const sel = document.getElementById(id);
+    const cur = sel.value || (saved && saved[id]) || "";
+    sel.innerHTML = `<option value="">— выберите —</option>` +
+      config.supervisors.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+    if (config.supervisors.includes(cur)) sel.value = cur;
+  });
+
+  // Outsource table
+  document.getElementById("outsourceBody").innerHTML = config.outsource.map((name, i) => `
     <tr>
-      <td><input type="text" class="out-name" data-i="${i}" value="${name}"></td>
-      <td><input type="number" min="0" step="1" class="calc-input out-pd" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="0.5" class="calc-input out-hd" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="1" class="calc-input out-pn" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="0.5" class="calc-input out-hn" data-i="${i}" value="0"></td>
+      <td><input type="text" class="out-name" data-i="${i}" value="${escapeHtml(name)}"></td>
+      <td><input type="number" min="0" step="1" class="out-pd" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="0.5" class="out-hd" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="out-pn" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="0.5" class="out-hn" data-i="${i}" value="0"></td>
       <td class="num"><strong id="outTotH_${i}">0.0</strong></td>
     </tr>
   `).join("");
-}
 
-function buildRemTable() {
-  const tbody = document.getElementById("remBody");
-  tbody.innerHTML = DIRECTIONS.map((dir, i) => `
+  // Remainders table
+  document.getElementById("remBody").innerHTML = config.directions.map((dir, i) => `
     <tr>
-      <td><strong>${dir}</strong></td>
-      <td><input type="number" min="0" step="1" class="calc-input rem-val" data-i="${i}" value="0"></td>
+      <td><strong>${escapeHtml(dir)}</strong></td>
+      <td><input type="number" min="0" step="1" class="rem-val" data-i="${i}" value="0"></td>
       <td class="num">
         <div class="bar-wrap">
           <div class="bar-track"><div class="bar-fill" id="remBar_${i}" style="width:0%"></div></div>
-          <span id="remPct_${i}" style="min-width:40px; text-align:right;">0%</span>
+          <span id="remPct_${i}" style="min-width:36px; text-align:right;">0%</span>
         </div>
       </td>
       <td><input type="text" class="rem-note" data-i="${i}" placeholder="—"></td>
     </tr>
   `).join("");
-}
 
-function buildTareTable() {
-  const tbody = document.getElementById("tareBody");
-  tbody.innerHTML = TARE_TYPES.map((name, i) => `
+  // Tare table (ONLY Утилизировано & Примечание)
+  document.getElementById("tareBody").innerHTML = config.tareTypes.map((name, i) => `
     <tr>
-      <td><strong>${name}</strong></td>
-      <td><input type="number" min="0" step="1" class="calc-input tare-out" data-i="${i}" value="0"></td>
+      <td><strong>${escapeHtml(name)}</strong></td>
+      <td><input type="number" min="0" step="1" class="tare-out" data-i="${i}" value="0"></td>
       <td><input type="text" class="tare-note" data-i="${i}" placeholder="—"></td>
     </tr>
   `).join("");
+
+  // Schedule table (Charts tab)
+  renderChartsSchedule();
+
+  // Restore saved values
+  if (saved) applyReportObj(saved);
+  recalculateAll();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function addLateRow(data = { dir: "", carrier: "", plan: "", fact: "", note: "" }) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td><input type="text" class="late-dir" value="${data.dir}" placeholder="Направление"></td>
-    <td><input type="text" class="late-carrier" value="${data.carrier}" placeholder="Перевозчик"></td>
-    <td><input type="time" class="late-plan" value="${data.plan}"></td>
-    <td><input type="time" class="late-fact" value="${data.fact}"></td>
-    <td><input type="text" class="late-note" value="${data.note}" placeholder="Причина"></td>
-    <td class="center no-print"><button class="btn-del" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
+    <td><input type="text" class="late-dir" value="${escapeHtml(data.dir || "")}" placeholder="Направление"></td>
+    <td><input type="text" class="late-carrier" value="${escapeHtml(data.carrier || "")}" placeholder="Перевозчик"></td>
+    <td><input type="time" class="late-plan" value="${data.plan || ""}"></td>
+    <td><input type="time" class="late-fact" value="${data.fact || ""}"></td>
+    <td><input type="text" class="late-note" value="${escapeHtml(data.note || "")}" placeholder="Причина"></td>
+    <td class="center no-print"><button class="btn-icon" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
   `;
   document.getElementById("lateBody").appendChild(tr);
 }
 
-function addSchedRow(data = { dir: "", time: "", carrier: "", status: "По графику", note: "" }) {
-  const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td><input type="text" class="sc-dir" value="${data.dir}"></td>
-    <td><input type="time" class="sc-time" value="${data.time}"></td>
-    <td><input type="text" class="sc-carrier" value="${data.carrier}"></td>
-    <td>
-      <select class="sc-status">
-        <option ${data.status === "По графику" ? "selected" : ""}>По графику</option>
-        <option ${data.status === "Задержка" ? "selected" : ""}>Задержка</option>
-        <option ${data.status === "Отправлена" ? "selected" : ""}>Отправлена</option>
-      </select>
-    </td>
-    <td><input type="text" class="sc-note" value="${data.note}"></td>
-    <td class="center no-print"><button class="btn-del" onclick="this.closest('tr').remove(); saveRefs();">✕</button></td>
-  `;
-  document.getElementById("schedBody").appendChild(tr);
-}
-
-// Refs (Supervisors & Schedule)
-function loadRefs() {
-  let refs = null;
-  try { refs = JSON.parse(localStorage.getItem(STORAGE_REFS)); } catch {}
-  if (!refs) refs = { supervisors: [...DEFAULT_SUPERVISORS], schedule: [...DEFAULT_SCHEDULE] };
-  if (!refs.supervisors?.length) refs.supervisors = [...DEFAULT_SUPERVISORS];
-  if (!refs.schedule) refs.schedule = [...DEFAULT_SCHEDULE];
-  return refs;
-}
-
-function saveRefs() {
-  const supervisors = Array.from(document.querySelectorAll(".sup-ref-name")).map(el => el.textContent.trim()).filter(Boolean);
-  const schedule = Array.from(document.querySelectorAll("#schedBody tr")).map(tr => ({
-    dir: tr.querySelector(".sc-dir").value,
-    time: tr.querySelector(".sc-time").value,
-    carrier: tr.querySelector(".sc-carrier").value,
-    status: tr.querySelector(".sc-status").value,
-    note: tr.querySelector(".sc-note").value
-  }));
-  localStorage.setItem(STORAGE_REFS, JSON.stringify({ supervisors, schedule }));
-  renderSupervisorSelects(supervisors);
-}
-
-function renderSupervisorSelects(list) {
-  ["metaSupervisor", "metaHandoverTo"].forEach(id => {
-    const sel = document.getElementById(id);
-    const cur = sel.value;
-    sel.innerHTML = `<option value="">— выберите —</option>` + list.map(n => `<option value="${n}">${n}</option>`).join("");
-    if (list.includes(cur)) sel.value = cur;
-  });
-}
-
-function renderSupRefTable(list) {
-  const tbody = document.getElementById("supRefBody");
-  tbody.innerHTML = list.map((name, i) => `
+function renderChartsSchedule() {
+  const tbody = document.getElementById("schedBody");
+  tbody.innerHTML = config.schedule.map((s, i) => `
     <tr>
-      <td class="sup-ref-name">${name}</td>
-      <td class="center"><button class="btn-del" onclick="removeSup(${i})">Удалить</button></td>
+      <td><input type="text" value="${escapeHtml(s.dir)}" onchange="config.schedule[${i}].dir=this.value; saveConfigSilent();"></td>
+      <td><input type="time" value="${s.time || ""}" onchange="config.schedule[${i}].time=this.value; saveConfigSilent();"></td>
+      <td><input type="text" value="${escapeHtml(s.carrier)}" onchange="config.schedule[${i}].carrier=this.value; saveConfigSilent();"></td>
+      <td>
+        <select onchange="config.schedule[${i}].status=this.value; saveConfigSilent();">
+          <option ${s.status === "По графику" ? "selected" : ""}>По графику</option>
+          <option ${s.status === "Задержка" ? "selected" : ""}>Задержка</option>
+          <option ${s.status === "Отправлена" ? "selected" : ""}>Отправлена</option>
+        </select>
+      </td>
+      <td><input type="text" value="${escapeHtml(s.note || "")}" onchange="config.schedule[${i}].note=this.value; saveConfigSilent();"></td>
+      <td class="center no-print"><button class="btn-icon" onclick="config.schedule.splice(${i},1); saveConfig();">✕</button></td>
     </tr>
   `).join("");
-  renderSupervisorSelects(list);
 }
 
-window.removeSup = function(idx) {
-  const refs = loadRefs();
-  refs.supervisors.splice(idx, 1);
-  localStorage.setItem(STORAGE_REFS, JSON.stringify(refs));
-  renderSupRefTable(refs.supervisors);
-  showToast("Руководитель удалён из справочника");
-};
+function saveConfigSilent() {
+  localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+}
+
+// Refs Tab
+function renderRefsTab() {
+  const listEl = document.getElementById("supRefList");
+  listEl.innerHTML = config.supervisors.map((name, i) => `
+    <div class="ios-list-item">
+      <input type="text" value="${escapeHtml(name)}" onchange="admEditItem('supervisors', ${i}, this.value)">
+      <button class="btn-icon" onclick="admDelItem('supervisors', ${i})">✕</button>
+    </div>
+  `).join("");
+}
 
 document.getElementById("btnAddSup").addEventListener("click", () => {
   const inp = document.getElementById("newSupInput");
   const val = inp.value.trim();
   if (!val) return;
-  const refs = loadRefs();
-  if (!refs.supervisors.includes(val)) {
-    refs.supervisors.push(val);
-    localStorage.setItem(STORAGE_REFS, JSON.stringify(refs));
-    renderSupRefTable(refs.supervisors);
-    inp.value = "";
-    showToast("Добавлено в справочник");
-  }
+  config.supervisors.push(val);
+  inp.value = "";
+  saveConfig();
+  showToast("Руководитель добавлен");
 });
 
-// Recalculate ALL
-function recalculateAll(pulse = false) {
+// Admin Panel Visual Controls
+function renderAdminAll() {
+  document.getElementById("cfgSiteTitle").value = config.siteTitle;
+  document.getElementById("cfgSec1").value = config.sec1;
+  document.getElementById("cfgSec2").value = config.sec2;
+  document.getElementById("cfgSec3").value = config.sec3;
+  document.getElementById("cfgSec4").value = config.sec4;
+  document.getElementById("cfgSec5").value = config.sec5;
+
+  renderAdminList("admListSups", "supervisors");
+  renderAdminList("admListDirs", "directions");
+  renderAdminList("admListOut", "outsource");
+  renderAdminList("admListTare", "tareTypes");
+
+  const sb = document.getElementById("admSchedBody");
+  sb.innerHTML = config.schedule.map((s, i) => `
+    <tr>
+      <td><input type="text" value="${escapeHtml(s.dir)}" onchange="config.schedule[${i}].dir=this.value; saveConfigSilent(); renderChartsSchedule();"></td>
+      <td><input type="time" value="${s.time || ""}" onchange="config.schedule[${i}].time=this.value; saveConfigSilent(); renderChartsSchedule();"></td>
+      <td><input type="text" value="${escapeHtml(s.carrier)}" onchange="config.schedule[${i}].carrier=this.value; saveConfigSilent(); renderChartsSchedule();"></td>
+      <td>
+        <select onchange="config.schedule[${i}].status=this.value; saveConfigSilent(); renderChartsSchedule();">
+          <option ${s.status === "По графику" ? "selected" : ""}>По графику</option>
+          <option ${s.status === "Задержка" ? "selected" : ""}>Задержка</option>
+          <option ${s.status === "Отправлена" ? "selected" : ""}>Отправлена</option>
+        </select>
+      </td>
+      <td class="center"><button class="btn-icon" onclick="config.schedule.splice(${i},1); saveConfig(); showToast('Рейс удалён');">✕</button></td>
+    </tr>
+  `).join("");
+}
+
+function renderAdminList(elId, key) {
+  const el = document.getElementById(elId);
+  el.innerHTML = config[key].map((val, i) => `
+    <div class="ios-list-item">
+      <input type="text" value="${escapeHtml(val)}" onchange="admEditItem('${key}', ${i}, this.value)">
+      <button class="btn-icon" onclick="admDelItem('${key}', ${i})">✕</button>
+    </div>
+  `).join("");
+}
+
+window.admAddItem = function(key, inputId) {
+  const inp = document.getElementById(inputId);
+  const val = inp.value.trim();
+  if (!val) return;
+  config[key].push(val);
+  inp.value = "";
+  saveConfig();
+  showToast("Добавлено и применено");
+};
+
+window.admEditItem = function(key, idx, newVal) {
+  const v = newVal.trim();
+  if (!v) return;
+  config[key][idx] = v;
+  saveConfig();
+  showToast("Изменения сохранены");
+};
+
+window.admDelItem = function(key, idx) {
+  config[key].splice(idx, 1);
+  saveConfig();
+  showToast("Пункт удалён");
+};
+
+window.addAdmScheduleRow = function() {
+  config.schedule.push({ dir: "Новое направление", time: "22:00", carrier: "", status: "По графику", note: "" });
+  saveConfig();
+  showToast("Рейс добавлен");
+};
+
+document.getElementById("btnSaveGeneral").addEventListener("click", () => {
+  config.siteTitle = document.getElementById("cfgSiteTitle").value.trim() || DEFAULT_CONFIG.siteTitle;
+  config.sec1 = document.getElementById("cfgSec1").value.trim() || DEFAULT_CONFIG.sec1;
+  config.sec2 = document.getElementById("cfgSec2").value.trim() || DEFAULT_CONFIG.sec2;
+  config.sec3 = document.getElementById("cfgSec3").value.trim() || DEFAULT_CONFIG.sec3;
+  config.sec4 = document.getElementById("cfgSec4").value.trim() || DEFAULT_CONFIG.sec4;
+  config.sec5 = document.getElementById("cfgSec5").value.trim() || DEFAULT_CONFIG.sec5;
+  saveConfig();
+  showToast("Названия сохранены");
+});
+
+document.getElementById("btnRestoreDefaults").addEventListener("click", () => {
+  if (!confirm("Вернуть все списки и заголовки к стандартным?")) return;
+  config = deepClone(DEFAULT_CONFIG);
+  saveConfig();
+  showToast("Настройки сброшены к стандартным");
+});
+
+// Recalculate
+function recalculateAll() {
   const procD = num(document.getElementById("procDay").value);
   const procN = num(document.getElementById("procNight").value);
   const procAll = procD + procN;
@@ -856,12 +1149,13 @@ function recalculateAll(pulse = false) {
   document.getElementById("stTotalH").textContent = (stHD + stHN).toFixed(1);
 
   let totPD = stPD, totHD = stHD, totPN = stPN, totHN = stHN;
-  OUTSOURCE_NAMES.forEach((_, i) => {
-    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`).value);
-    const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`).value);
-    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`).value);
-    const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`).value);
-    document.getElementById(`outTotH_${i}`).textContent = (hd + hn).toFixed(1);
+  config.outsource.forEach((_, i) => {
+    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`)?.value);
+    const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
+    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`)?.value);
+    const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
+    const totEl = document.getElementById(`outTotH_${i}`);
+    if (totEl) totEl.textContent = (hd + hn).toFixed(1);
     totPD += pd; totHD += hd; totPN += pn; totHN += hn;
   });
 
@@ -883,24 +1177,21 @@ function recalculateAll(pulse = false) {
   document.getElementById("hrsTotalDisplay").textContent = totHAll.toFixed(1);
   document.getElementById("prodSplitDisplay").textContent = `Д: ${prodD.toFixed(2)} | Н: ${prodN.toFixed(2)}`;
 
-  // Remainders
   let remTotal = 0;
-  const remVals = [];
-  DIRECTIONS.forEach((_, i) => {
-    const v = num(document.querySelector(`.rem-val[data-i="${i}"]`).value);
-    remVals.push(v);
+  const remVals = config.directions.map((_, i) => {
+    const v = num(document.querySelector(`.rem-val[data-i="${i}"]`)?.value);
     remTotal += v;
+    return v;
   });
   document.getElementById("remTotal").textContent = remTotal;
   remVals.forEach((v, i) => {
     const pct = remTotal > 0 ? (v / remTotal) * 100 : 0;
-    document.getElementById(`remBar_${i}`).style.width = pct.toFixed(1) + "%";
-    document.getElementById(`remPct_${i}`).textContent = pct.toFixed(0) + "%";
+    const b = document.getElementById(`remBar_${i}`);
+    const p = document.getElementById(`remPct_${i}`);
+    if (b) b.style.width = pct.toFixed(1) + "%";
+    if (p) p.textContent = pct.toFixed(0) + "%";
   });
 
-  // Tare: only 'Утилизировано' and 'Примечание' remain
-
-  // KPI cards
   document.getElementById("kpiRem").textContent = remTotal;
   document.getElementById("kpiProc").textContent = procAll;
   document.getElementById("kpiProcSub").textContent = `День: ${procD} | Ночь: ${procN}`;
@@ -908,17 +1199,12 @@ function recalculateAll(pulse = false) {
   document.getElementById("kpiStaff").textContent = totPD + totPN;
   document.getElementById("kpiStaffSub").textContent = `${totHAll.toFixed(1)} ч всего`;
 
-  if (pulse) {
-    ["cardRem","cardProc","cardProd","cardStaff"].forEach(id => {
-      const el = document.getElementById(id);
-      el.classList.remove("kpi-pulse");
-      void el.offsetWidth;
-      el.classList.add("kpi-pulse");
-    });
-  }
-
   saveReport();
   if (document.getElementById("tab-charts").classList.contains("active")) updateCharts();
+}
+
+function getSavedReportObj() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_REPORT)); } catch { return null; }
 }
 
 function saveReport() {
@@ -934,12 +1220,12 @@ function saveReport() {
     stHoursD: document.getElementById("stHoursD").value,
     stPeopleN: document.getElementById("stPeopleN").value,
     stHoursN: document.getElementById("stHoursN").value,
-    outsource: OUTSOURCE_NAMES.map((_, i) => ({
-      name: document.querySelector(`.out-name[data-i="${i}"]`).value,
-      pd: document.querySelector(`.out-pd[data-i="${i}"]`).value,
-      hd: document.querySelector(`.out-hd[data-i="${i}"]`).value,
-      pn: document.querySelector(`.out-pn[data-i="${i}"]`).value,
-      hn: document.querySelector(`.out-hn[data-i="${i}"]`).value
+    outsource: config.outsource.map((_, i) => ({
+      name: document.querySelector(`.out-name[data-i="${i}"]`)?.value ?? config.outsource[i],
+      pd: document.querySelector(`.out-pd[data-i="${i}"]`)?.value ?? 0,
+      hd: document.querySelector(`.out-hd[data-i="${i}"]`)?.value ?? 0,
+      pn: document.querySelector(`.out-pn[data-i="${i}"]`)?.value ?? 0,
+      hn: document.querySelector(`.out-hn[data-i="${i}"]`)?.value ?? 0
     })),
     late: Array.from(document.querySelectorAll("#lateBody tr")).map(tr => ({
       dir: tr.querySelector(".late-dir").value,
@@ -948,63 +1234,48 @@ function saveReport() {
       fact: tr.querySelector(".late-fact").value,
       note: tr.querySelector(".late-note").value
     })),
-    rem: DIRECTIONS.map((_, i) => ({
-      val: document.querySelector(`.rem-val[data-i="${i}"]`).value,
-      note: document.querySelector(`.rem-note[data-i="${i}"]`).value
+    rem: config.directions.map((_, i) => ({
+      val: document.querySelector(`.rem-val[data-i="${i}"]`)?.value ?? 0,
+      note: document.querySelector(`.rem-note[data-i="${i}"]`)?.value ?? ""
     })),
-    tare: TARE_TYPES.map((_, i) => ({
-      out: document.querySelector(`.tare-out[data-i="${i}"]`).value,
-      note: document.querySelector(`.tare-note[data-i="${i}"]`).value
+    tare: config.tareTypes.map((_, i) => ({
+      out: document.querySelector(`.tare-out[data-i="${i}"]`)?.value ?? 0,
+      note: document.querySelector(`.tare-note[data-i="${i}"]`)?.value ?? ""
     }))
   };
   localStorage.setItem(STORAGE_REPORT, JSON.stringify(data));
 }
 
-function loadReport() {
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem(STORAGE_REPORT)); } catch {}
-  if (!d) {
-    const now = new Date();
-    document.getElementById("metaDate").value = now.toISOString().slice(0,10);
-    document.getElementById("metaTime").value = now.toTimeString().slice(0,5);
-    addLateRow();
-    return;
-  }
-  document.getElementById("metaDate").value = d.metaDate || "";
-  document.getElementById("metaTime").value = d.metaTime || "";
-  document.getElementById("metaShift").value = d.metaShift || "День (08:00–20:00)";
-  document.getElementById("metaSupervisor").value = d.metaSupervisor || "";
-  document.getElementById("metaHandoverTo").value = d.metaHandoverTo || "";
+function applyReportObj(d) {
+  if (!d) return;
+  if (d.metaDate) document.getElementById("metaDate").value = d.metaDate;
+  if (d.metaTime) document.getElementById("metaTime").value = d.metaTime;
+  if (d.metaShift) document.getElementById("metaShift").value = d.metaShift;
+  if (d.metaSupervisor && config.supervisors.includes(d.metaSupervisor)) document.getElementById("metaSupervisor").value = d.metaSupervisor;
+  if (d.metaHandoverTo && config.supervisors.includes(d.metaHandoverTo)) document.getElementById("metaHandoverTo").value = d.metaHandoverTo;
   document.getElementById("procDay").value = d.procDay ?? 0;
   document.getElementById("procNight").value = d.procNight ?? 0;
   document.getElementById("stPeopleD").value = d.stPeopleD ?? 0;
   document.getElementById("stHoursD").value = d.stHoursD ?? 0;
   document.getElementById("stPeopleN").value = d.stPeopleN ?? 0;
   document.getElementById("stHoursN").value = d.stHoursN ?? 0;
+
   if (d.outsource) d.outsource.forEach((o, i) => {
-    const n = document.querySelector(`.out-name[data-i="${i}"]`);
-    if (!n) return;
-    n.value = o.name;
-    document.querySelector(`.out-pd[data-i="${i}"]`).value = o.pd ?? 0;
-    document.querySelector(`.out-hd[data-i="${i}"]`).value = o.hd ?? 0;
-    document.querySelector(`.out-pn[data-i="${i}"]`).value = o.pn ?? 0;
-    document.querySelector(`.out-hn[data-i="${i}"]`).value = o.hn ?? 0;
+    const pd = document.querySelector(`.out-pd[data-i="${i}"]`);
+    if (pd) {
+      pd.value = o.pd ?? 0;
+      document.querySelector(`.out-hd[data-i="${i}"]`).value = o.hd ?? 0;
+      document.querySelector(`.out-pn[data-i="${i}"]`).value = o.pn ?? 0;
+      document.querySelector(`.out-hn[data-i="${i}"]`).value = o.hn ?? 0;
+    }
   });
-  document.getElementById("lateBody").innerHTML = "";
-  (d.late?.length ? d.late : [{}]).forEach(r => addLateRow(r));
   if (d.rem) d.rem.forEach((r, i) => {
     const el = document.querySelector(`.rem-val[data-i="${i}"]`);
-    if (el) {
-      el.value = r.val ?? 0;
-      document.querySelector(`.rem-note[data-i="${i}"]`).value = r.note || "";
-    }
+    if (el) { el.value = r.val ?? 0; document.querySelector(`.rem-note[data-i="${i}"]`).value = r.note || ""; }
   });
   if (d.tare) d.tare.forEach((t, i) => {
     const el = document.querySelector(`.tare-out[data-i="${i}"]`);
-    if (el) {
-      el.value = t.out ?? 0;
-      document.querySelector(`.tare-note[data-i="${i}"]`).value = t.note || "";
-    }
+    if (el) { el.value = t.out ?? 0; document.querySelector(`.tare-note[data-i="${i}"]`).value = t.note || ""; }
   });
 }
 
@@ -1013,103 +1284,70 @@ function updateCharts() {
   if (!window.Chart) return;
   const procD = num(document.getElementById("procDay").value);
   const procN = num(document.getElementById("procNight").value);
-  const procAll = procD + procN;
 
   if (chartProc) chartProc.destroy();
   chartProc = new Chart(document.getElementById("chartProcessed"), {
     type: "bar",
     data: {
-      labels: ["День", "Ночь", "СУТКИ"],
-      datasets: [{
-        label: "Обработано",
-        data: [procD, procN, procAll],
-        backgroundColor: ["#0284C7", "#334155", "#0D9488"],
-        borderRadius: 8
-      }]
+      labels: ["День", "Ночь", "Сутки"],
+      datasets: [{ data: [procD, procN, procD + procN], backgroundColor: ["#007AFF", "#5856D6", "#34C759"], borderRadius: 10 }]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        datalabels: {
-          anchor: "end", align: "top",
-          color: (ctx) => ctx.dataIndex === 2 ? "#0F766E" : "#334155",
-          font: (ctx) => ({ weight: "bold", size: ctx.dataIndex === 2 ? 15 : 12 })
-        }
-      },
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { weight: "bold", size: 12 }, color: "#000" } },
       scales: { y: { beginAtZero: true } }
     }
   });
 
-  const hrsLabels = ["Штат", ...OUTSOURCE_NAMES.map((_, i) => document.querySelector(`.out-name[data-i="${i}"]`).value)];
+  const hrsLabels = ["Штат", ...config.outsource.map((_, i) => document.querySelector(`.out-name[data-i="${i}"]`)?.value || config.outsource[i])];
   const hrsData = [
     num(document.getElementById("stHoursD").value) + num(document.getElementById("stHoursN").value),
-    ...OUTSOURCE_NAMES.map((_, i) => num(document.querySelector(`.out-hd[data-i="${i}"]`).value) + num(document.querySelector(`.out-hn[data-i="${i}"]`).value))
+    ...config.outsource.map((_, i) => num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value) + num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value))
   ];
   if (chartHrs) chartHrs.destroy();
   chartHrs = new Chart(document.getElementById("chartHours"), {
     type: "bar",
     data: {
       labels: hrsLabels,
-      datasets: [{ label: "Часы", data: hrsData, backgroundColor: "#0284C7", borderRadius: 6 }]
+      datasets: [{ data: hrsData, backgroundColor: "#007AFF", borderRadius: 8 }]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        datalabels: { anchor: "end", align: "top", font: { weight: "bold", size: 11 }, color: "#0F172A" }
-      },
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { weight: "bold", size: 11 }, color: "#000" } },
       scales: { y: { beginAtZero: true } }
     }
   });
 
-  const remData = DIRECTIONS.map((_, i) => num(document.querySelector(`.rem-val[data-i="${i}"]`).value));
+  const remData = config.directions.map((_, i) => num(document.querySelector(`.rem-val[data-i="${i}"]`)?.value));
   if (chartRem) chartRem.destroy();
   chartRem = new Chart(document.getElementById("chartRemainders"), {
     type: "bar",
     data: {
-      labels: DIRECTIONS,
-      datasets: [{ label: "Остатки", data: remData, backgroundColor: "#D97706", borderRadius: 6 }]
+      labels: config.directions,
+      datasets: [{ data: remData, backgroundColor: "#FF9500", borderRadius: 8 }]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        datalabels: { anchor: "end", align: "top", font: { weight: "bold", size: 11 }, color: "#92400E" }
-      },
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { weight: "bold", size: 11 }, color: "#000" } },
       scales: { y: { beginAtZero: true } }
     }
   });
 }
 
-// Header Actions
+// Actions
 document.getElementById("btnAddLate").addEventListener("click", () => { addLateRow(); saveReport(); });
-document.getElementById("btnAddSched").addEventListener("click", () => { addSchedRow(); saveRefs(); });
+document.getElementById("btnAddSched").addEventListener("click", () => { window.addAdmScheduleRow(); });
+document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
-document.getElementById("btnReset").addEventListener("click", function() {
-  this.classList.remove("btn-shake");
-  void this.offsetWidth;
-  this.classList.add("btn-shake");
+document.getElementById("btnReset").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_REPORT);
-  document.querySelectorAll('#tab-report input[type="number"]').forEach(el => {
-    el.value = 0;
-    el.classList.remove("flash-reset");
-    void el.offsetWidth;
-    el.classList.add("flash-reset");
-  });
+  document.querySelectorAll('#tab-report input[type="number"]').forEach(el => el.value = 0);
   document.querySelectorAll('#tab-report input[type="text"], #tab-report input[type="time"]').forEach(el => el.value = "");
   document.getElementById("lateBody").innerHTML = "";
   addLateRow();
-  document.getElementById("metaSupervisor").value = "";
-  document.getElementById("metaHandoverTo").value = "";
-  recalculateAll(true);
+  recalculateAll();
   showToast("Отчёт сброшен");
 });
-
-document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
 document.getElementById("btnCopyMax").addEventListener("click", async function() {
   const date = document.getElementById("metaDate").value;
@@ -1123,52 +1361,47 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const prod = document.getElementById("prodTotal").textContent;
   const hrs = document.getElementById("hrsTotalDisplay").textContent;
 
+  const staffRows = [];
+  const stPD = num(document.getElementById("stPeopleD").value);
+  const stHD = num(document.getElementById("stHoursD").value);
+  const stPN = num(document.getElementById("stPeopleN").value);
+  const stHN = num(document.getElementById("stHoursN").value);
+  if (stPD || stHD || stPN || stHN) staffRows.push(`• Штат: День ${stPD} чел. / ${stHD} ч | Ночь ${stPN} чел. / ${stHN} ч`);
+  config.outsource.forEach((_, i) => {
+    const name = document.querySelector(`.out-name[data-i="${i}"]`)?.value?.trim() || config.outsource[i];
+    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`)?.value);
+    const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
+    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`)?.value);
+    const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
+    if (pd || hd || pn || hn) staffRows.push(`• ${name}: День ${pd} чел. / ${hd} ч | Ночь ${pn} чел. / ${hn} ч`);
+  });
+
   const lateRows = Array.from(document.querySelectorAll("#lateBody tr")).map(tr => {
-    const dir = tr.querySelector(".late-dir")?.value?.trim() || "";
-    const carrier = tr.querySelector(".late-carrier")?.value?.trim() || "";
-    const plan = tr.querySelector(".late-plan")?.value?.trim() || "";
-    const fact = tr.querySelector(".late-fact")?.value?.trim() || "";
-    const note = tr.querySelector(".late-note")?.value?.trim() || "";
+    const dir = tr.querySelector(".late-dir").value.trim();
+    const carrier = tr.querySelector(".late-carrier").value.trim();
+    const plan = tr.querySelector(".late-plan").value.trim();
+    const fact = tr.querySelector(".late-fact").value.trim();
+    const note = tr.querySelector(".late-note").value.trim();
     if (!dir && !carrier && !plan && !fact && !note) return null;
     return `• ${dir || "—"} (${carrier || "—"}, план: ${plan || "—"}, факт: ${fact || "—"})${note ? " — " + note : ""}`;
   }).filter(Boolean);
 
-  const remRows = DIRECTIONS.map((dir, i) => {
+  const remRows = config.directions.map((dir, i) => {
     const val = num(document.querySelector(`.rem-val[data-i="${i}"]`)?.value);
     const note = document.querySelector(`.rem-note[data-i="${i}"]`)?.value?.trim() || "";
     if (val === 0 && !note) return null;
     return `• ${dir}: ${val} мест${note ? " (" + note + ")" : ""}`;
   }).filter(Boolean);
 
-  const staffRows = [];
-  const stPD = num(document.getElementById("stPeopleD")?.value);
-  const stHD = num(document.getElementById("stHoursD")?.value);
-  const stPN = num(document.getElementById("stPeopleN")?.value);
-  const stHN = num(document.getElementById("stHoursN")?.value);
-  if (stPD || stHD || stPN || stHN) {
-    staffRows.push(`• Штат: День ${stPD} чел. / ${stHD} ч | Ночь ${stPN} чел. / ${stHN} ч`);
-  }
-  OUTSOURCE_NAMES.forEach((_, i) => {
-    const name = document.querySelector(`.out-name[data-i="${i}"]`)?.value?.trim() || OUTSOURCE_NAMES[i];
-    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`)?.value);
-    const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
-    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`)?.value);
-    const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
-    if (pd || hd || pn || hn) {
-      staffRows.push(`• ${name}: День ${pd} чел. / ${hd} ч | Ночь ${pn} чел. / ${hn} ч`);
-    }
-  });
-
-  const tareRows = Array.from(document.querySelectorAll("#tareBody tr")).map(tr => {
-    const name = tr.querySelector("strong")?.textContent || "";
-    const util = num(tr.querySelector(".tare-out")?.value);
-    const note = tr.querySelector(".tare-note")?.value?.trim() || "";
+  const tareRows = config.tareTypes.map((name, i) => {
+    const util = num(document.querySelector(`.tare-out[data-i="${i}"]`)?.value);
+    const note = document.querySelector(`.tare-note[data-i="${i}"]`)?.value?.trim() || "";
     if (util === 0 && !note) return null;
     return `• ${name}: ${util} шт.${note ? " (" + note + ")" : ""}`;
   }).filter(Boolean);
 
   const text = [
-    `📦 ОТЧЁТ ПО ПЕРЕСМЕНКЕ СКЛАДА`,
+    `📦 ${config.siteTitle.toUpperCase()}`,
     `📅 ${date} | ⏰ ${time} | ${shift}`,
     `👤 Руководитель: ${sup}`,
     `🤝 Смену сдал: ${to}`,
@@ -1190,69 +1423,30 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   ].join("\n");
 
   try { await navigator.clipboard.writeText(text); } catch {}
-  const orig = this.textContent;
-  this.textContent = "✓ Скопировано!";
-  this.classList.add("btn-copied");
-  showToast("Сводка скопирована для MAX");
-  setTimeout(() => { this.textContent = orig; this.classList.remove("btn-copied"); }, 1600);
+  showToast("✓ Полный отчёт скопирован для MAX");
 });
 
-// Event delegation for live recalculation
 document.addEventListener("input", (e) => {
-  if (e.target.closest("#tab-report") || e.target.closest(".meta-bar")) recalculateAll(false);
-  if (e.target.closest("#schedBody")) saveRefs();
+  if (e.target.closest("#tab-report") || e.target.closest(".meta-card")) recalculateAll();
 });
 document.addEventListener("change", (e) => {
-  if (e.target.closest("#tab-report") || e.target.closest(".meta-bar")) recalculateAll(true);
-  if (e.target.closest("#schedBody")) saveRefs();
+  if (e.target.closest("#tab-report") || e.target.closest(".meta-card")) recalculateAll();
 });
 
 // Init
-buildOutsourceTable();
-buildRemTable();
-buildTareTable();
-const refs = loadRefs();
-renderSupRefTable(refs.supervisors);
-document.getElementById("schedBody").innerHTML = "";
-refs.schedule.forEach(s => addSchedRow(s));
-loadReport();
-recalculateAll(false);
-
-function loadAdminSettings() {
-  let refs = { supervisors: [], schedule: [] };
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_REFS));
-    if (saved) refs = saved;
-  } catch (e) {}
-  const supEl = document.getElementById("admin-supervisors");
-  const schEl = document.getElementById("admin-schedule");
-  if (supEl) supEl.value = (refs.supervisors || []).join("\n");
-  if (schEl) schEl.value = JSON.stringify(refs.schedule || [], null, 2);
+applyTitles();
+const now = new Date();
+const initSaved = getSavedReportObj();
+if (!initSaved) {
+  document.getElementById("metaDate").value = now.toISOString().slice(0, 10);
+  document.getElementById("metaTime").value = now.toTimeString().slice(0, 5);
 }
-
-function saveAdminSettings() {
-  const supEl = document.getElementById("admin-supervisors");
-  const schEl = document.getElementById("admin-schedule");
-  const supervisors = supEl ? supEl.value.split("\n").map(s => s.trim()).filter(Boolean) : [];
-  let schedule = [];
-  if (schEl && schEl.value.trim()) {
-    try {
-      schedule = JSON.parse(schEl.value);
-    } catch (e) {
-      alert("Ошибка в формате расписания (JSON). Проверьте скобки и кавычки.");
-      return;
-    }
-  }
-  localStorage.setItem(STORAGE_REFS, JSON.stringify({ supervisors, schedule }));
-  if (typeof renderRefs === "function") renderRefs();
-  if (typeof loadRefs === "function") loadRefs();
-  alert("Настройки сохранены!");
-}
-
-document.querySelectorAll('.tab-btn[data-tab="admin"]').forEach(btn => {
-  btn.addEventListener('click', loadAdminSettings);
-});
-
+rebuildDynamicUI();
+document.getElementById("lateBody").innerHTML = "";
+if (initSaved?.late?.length) initSaved.late.forEach(r => addLateRow(r));
+else addLateRow();
+renderRefsTab();
+renderAdminAll();
 </script>
 </body>
 </html>
