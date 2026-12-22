@@ -405,9 +405,99 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media print {
-    .navbar, .no-print { display: none !important; }
-    body { background: #fff; padding: 0; }
-    .section, .kpi-card, .meta-card { box-shadow: none; border: 1px solid #E5E5EA; break-inside: avoid; }
+    @page {
+      size: A4 portrait;
+      margin: 6mm;
+    }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    .navbar, .no-print, .author-badge { display: none !important; }
+    body {
+      background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 45%, #ECFDF5 100%) !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      font-size: 9px !important;
+      line-height: 1.2 !important;
+    }
+    .container {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 4px !important;
+      margin: 0 !important;
+    }
+    .meta-card {
+      padding: 6px 10px !important;
+      margin-bottom: 6px !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      border: 1px solid rgba(88, 86, 214, 0.2) !important;
+      break-inside: avoid !important;
+    }
+    .meta-grid {
+      grid-template-columns: repeat(5, 1fr) !important;
+      gap: 6px !important;
+    }
+    .field-group label { font-size: 7px !important; }
+    .field-group input, .field-group select {
+      font-size: 9px !important;
+      padding: 2px 4px !important;
+      border-radius: 5px !important;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(5, 1fr) !important;
+      gap: 6px !important;
+      margin-bottom: 6px !important;
+    }
+    .kpi-card {
+      padding: 6px 8px !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      border: 1px solid rgba(0, 0, 0, 0.08) !important;
+      break-inside: avoid !important;
+    }
+    .kpi-lbl { font-size: 7.5px !important; }
+    .kpi-val { font-size: 16px !important; }
+    .kpi-sub { font-size: 7px !important; }
+    .kpi-icon-badge { width: 20px !important; height: 20px !important; border-radius: 6px !important; }
+    .kpi-icon-badge svg { width: 12px !important; height: 12px !important; }
+    .section {
+      margin-bottom: 5px !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      border: 1px solid rgba(88, 86, 214, 0.16) !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .section-hdr {
+      padding: 4px 10px !important;
+    }
+    .section-title { font-size: 10px !important; }
+    .badge, .inc-badge { font-size: 7.5px !important; padding: 2px 6px !important; }
+    .section-body { padding: 4px 8px 6px !important; overflow: visible !important; }
+    table { font-size: 8.5px !important; }
+    th { font-size: 7.5px !important; padding: 3px 4px !important; }
+    td { padding: 2.5px 4px !important; }
+    td input, td select {
+      font-size: 8.5px !important;
+      padding: 1px 3px !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .staff-screen {
+      margin-top: 5px !important;
+      padding: 5px 8px !important;
+      gap: 6px !important;
+      border-radius: 8px !important;
+    }
+    .staff-screen-card { padding: 4px 8px !important; border-radius: 6px !important; }
+    .staff-screen-title { font-size: 7px !important; }
+    .staff-screen-main { font-size: 11px !important; }
+    .staff-screen-sub { font-size: 7.5px !important; }
+    .bar-track { width: 40px !important; height: 4px !important; }
   }
 
   .navbar {
@@ -981,6 +1071,24 @@
           </thead>
           <tbody id="tareBody"></tbody>
         </table>
+
+        <div style="margin-top:16px; padding-top:12px; border-top:1px dashed var(--ios-separator);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <strong style="font-size:14.5px; color:var(--ios-label);">Отправленная тара</strong>
+            <button class="btn btn-sm btn-primary no-print" id="btnAddSentTare">+ Добавить отправку</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36%;">Вид тары</th>
+                <th class="num" style="width:18%;">Количество</th>
+                <th style="width:36%;">Город (куда отправили)</th>
+                <th class="center no-print" style="width:46px;"></th>
+              </tr>
+            </thead>
+            <tbody id="sentTareBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>
@@ -1262,8 +1370,8 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v13";
-const STORAGE_REPORT = "cdek_ios_report_v7";
+const STORAGE_CONFIG = "cdek_ios_config_v14";
+const STORAGE_REPORT = "cdek_ios_report_v8";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
@@ -1402,6 +1510,18 @@ function addLateRow(data = { dir: "", carrier: "", plan: "", fact: "", note: "" 
     <td class="center no-print"><button class="btn-icon" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
   `;
   document.getElementById("lateBody").appendChild(tr);
+}
+
+function addSentTareRow(data = { type: "", qty: 0, city: "" }) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="text" class="sent-tare-type" value="${escapeHtml(data.type || "")}" placeholder="Вид тары (паллеты, мешки...)"></td>
+    <td><input type="number" min="0" step="1" class="sent-tare-qty" value="${data.qty ?? 0}"></td>
+    <td><input type="text" class="sent-tare-city" value="${escapeHtml(data.city || "")}" placeholder="Город назначения"></td>
+    <td class="center no-print"><button class="btn-icon" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
+  `;
+  const body = document.getElementById("sentTareBody");
+  if (body) body.appendChild(tr);
 }
 
 function renderChartsSchedule() {
@@ -1724,6 +1844,11 @@ function saveReport() {
     tare: config.tareTypes.map((_, i) => ({
       out: document.querySelector(`.tare-out[data-i="${i}"]`)?.value ?? 0,
       note: document.querySelector(`.tare-note[data-i="${i}"]`)?.value ?? ""
+    })),
+    sentTare: Array.from(document.querySelectorAll("#sentTareBody tr")).map(tr => ({
+      type: tr.querySelector(".sent-tare-type").value,
+      qty: tr.querySelector(".sent-tare-qty").value,
+      city: tr.querySelector(".sent-tare-city").value
     }))
   };
   localStorage.setItem(STORAGE_REPORT, JSON.stringify(data));
@@ -1885,6 +2010,8 @@ document.getElementById("btnClearHistory").addEventListener("click", () => {
 
 // Actions
 document.getElementById("btnAddLate").addEventListener("click", () => { addLateRow(); saveReport(); });
+const _bast = document.getElementById("btnAddSentTare");
+if (_bast) _bast.addEventListener("click", () => { addSentTareRow(); saveReport(); });
 document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
 document.getElementById("btnReset").addEventListener("click", () => {
@@ -1893,6 +2020,10 @@ document.getElementById("btnReset").addEventListener("click", () => {
   document.querySelectorAll('#tab-report input[type="text"], #tab-report input[type="time"], #tab-report input[type="datetime-local"]').forEach(el => el.value = "");
   document.getElementById("lateBody").innerHTML = "";
   addLateRow();
+  if (document.getElementById("sentTareBody")) {
+    document.getElementById("sentTareBody").innerHTML = "";
+    addSentTareRow();
+  }
   recalculateAll();
   showToast("Отчёт сброшен");
 });
@@ -1960,6 +2091,14 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     return `• ${name}: ${util} шт.${note ? " (" + note + ")" : ""}`;
   }).filter(Boolean);
 
+  const sentTareRows = Array.from(document.querySelectorAll("#sentTareBody tr")).map(tr => {
+    const type = tr.querySelector(".sent-tare-type").value.trim();
+    const qty = num(tr.querySelector(".sent-tare-qty").value);
+    const city = tr.querySelector(".sent-tare-city").value.trim();
+    if (!type && qty === 0 && !city) return null;
+    return `• ${type || "—"}: ${qty} шт.${city ? " → " + city : ""}`;
+  }).filter(Boolean);
+
   const text = [
     `📦 ${config.siteTitle.toUpperCase()}`,
     `📅 ${date} | ⏰ ${time} | ${shift}`,
@@ -1967,7 +2106,7 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     `🤝 Смену сдал: ${to}`,
     ``,
     `📊 Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
-    `⚡ Производительность: ${prod} ед./ч (День: ${prodD} | Ночь: ${prodN}) | всего часов: ${hrs} ч`,
+    `⚡ Производительность: ${prod} ед./ч (День: ${prodD} | Ночь: ${prodN}) | Всего часов задействовано Штат+Аутсорс: ${hrs} ч`,
     ``,
     `👥 Персонал и часы:`,
     staffRows.length ? staffRows.join("\n") : "• Нет данных",
@@ -1981,7 +2120,10 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     `📥 Остатки на приход (непринятый груз): ${incLine}`,
     ``,
     `♻️ Утилизированная тара:`,
-    tareRows.length ? tareRows.join("\n") : "• Нет"
+    tareRows.length ? tareRows.join("\n") : "• Нет",
+    ``,
+    `📤 Отправленная тара:`,
+    sentTareRows.length ? sentTareRows.join("\n") : "• Нет"
   ].join("\n");
 
   try { await navigator.clipboard.writeText(text); } catch {}
@@ -2009,6 +2151,11 @@ rebuildDynamicUI();
 document.getElementById("lateBody").innerHTML = "";
 if (initSaved?.late?.length) initSaved.late.forEach(r => addLateRow(r));
 else addLateRow();
+if (document.getElementById("sentTareBody")) {
+  document.getElementById("sentTareBody").innerHTML = "";
+  if (initSaved?.sentTare?.length) initSaved.sentTare.forEach(r => addSentTareRow(r));
+  else addSentTareRow();
+}
 renderRefsTab();
 renderAdminAll();
 
