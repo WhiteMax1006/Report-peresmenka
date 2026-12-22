@@ -46,7 +46,6 @@
     padding-bottom: 60px;
   }
 
-  /* Frosted Glass Navigation Bar */
   .navbar {
     position: sticky;
     top: 0;
@@ -90,7 +89,6 @@
     color: var(--ios-label);
   }
 
-  /* iOS Segmented Control Tabs */
   .nav-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -120,7 +118,6 @@
     opacity: 0.7;
   }
 
-  /* Buttons */
   .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .btn {
     display: inline-flex;
@@ -145,7 +142,6 @@
   .btn-secondary:hover { background: var(--ios-fill-strong); }
   .btn-danger-soft { background: rgba(255, 59, 48, 0.12); color: var(--ios-red); }
   .btn-danger-soft:hover { background: var(--ios-red); color: #fff; }
-  .btn-green { background: var(--ios-green); color: #fff; }
   .btn-sm { padding: 6px 12px; font-size: 12px; }
   .btn-icon {
     width: 30px; height: 30px; padding: 0; border-radius: 8px;
@@ -156,14 +152,12 @@
   .btn-icon:hover { background: var(--ios-red); color: #fff; }
   .btn-icon:active { transform: scale(0.92); }
 
-  /* Main Container */
   .container {
     max-width: 1280px;
     margin: 0 auto;
     padding: 18px 20px;
   }
 
-  /* Meta Bar (iOS Grouped Inset Card) */
   .meta-card {
     background: var(--ios-card);
     border-radius: var(--radius-lg);
@@ -186,7 +180,6 @@
     padding-left: 2px;
   }
 
-  /* Inputs */
   input, select, textarea {
     font-family: inherit;
     font-size: 14px;
@@ -207,7 +200,6 @@
   }
   input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
 
-  /* KPI Grid */
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -239,7 +231,6 @@
   }
   .kpi-sub { font-size: 12px; font-weight: 500; color: var(--ios-secondary); }
 
-  /* Tabs animation */
   .tab-panel { display: none; }
   .tab-panel.active { display: block; animation: iosFade 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes iosFade {
@@ -247,7 +238,6 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Section Cards */
   .section {
     background: var(--ios-card);
     border-radius: var(--radius-lg);
@@ -269,6 +259,9 @@
     font-weight: 700;
     letter-spacing: -0.015em;
     color: var(--ios-label);
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
   .badge {
     font-size: 11px;
@@ -280,7 +273,6 @@
   }
   .section-body { padding: 12px 16px 16px; overflow-x: auto; }
 
-  /* Tables (Clean Apple Style) */
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th {
     color: var(--ios-secondary);
@@ -306,18 +298,15 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .center { text-align: center; }
 
-  /* Progress bar */
   .bar-wrap { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
   .bar-track { width: 88px; height: 7px; background: var(--ios-fill); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
   .bar-fill { height: 100%; background: var(--ios-blue); border-radius: 999px; transition: width 0.25s ease; }
 
-  /* Charts */
   .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-bottom: 16px; }
   .chart-box { background: var(--ios-card); border-radius: var(--radius-lg); padding: 16px 18px; box-shadow: var(--shadow-card); }
   .chart-box h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.01em; }
   .chart-canvas-wrap { position: relative; height: 270px; }
 
-  /* Admin Panel Visual Builder */
   .admin-subtabs {
     display: flex;
     flex-wrap: wrap;
@@ -380,7 +369,6 @@
     border-radius: 7px;
   }
 
-  /* Toast */
   .toast {
     position: fixed;
     bottom: 24px;
@@ -408,7 +396,6 @@
     .section, .kpi-card, .meta-card { box-shadow: none; border: 1px solid #E5E5EA; break-inside: avoid; }
   }
 
-  /* Richer Apple-style Color Accents & Spring Animations */
   .navbar {
     background: rgba(255, 255, 255, 0.72);
     border-bottom: 1px solid rgba(88, 86, 214, 0.15);
@@ -480,14 +467,7 @@
   @keyframes appleRipple {
     to { transform: scale(4); opacity: 0; }
   }
-  @keyframes kpiPop {
-    0% { transform: scale(1); }
-    45% { transform: scale(1.04); }
-    100% { transform: scale(1); }
-  }
-  .kpi-pop { animation: kpiPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-  /* Author Badge "by Maxim" */
   .author-badge {
     position: fixed;
     top: 12px;
@@ -524,6 +504,29 @@
   @media (max-width: 720px) {
     .author-badge { top: 8px; right: 10px; font-size: 10.5px; padding: 4px 10px; }
   }
+  
+  .history-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #666;
+  }
+  .history-content {
+    white-space: pre-wrap;
+    font-size: 13px;
+    color: #333;
+  }
 </style>
 </head>
 <body>
@@ -541,6 +544,7 @@
       <button class="tab-btn" data-tab="charts">Графики</button>
       <button class="tab-btn" data-tab="refs">Справочники</button>
       <button class="tab-btn" data-tab="admin">Панель управления (не лезь)</button>
+      <button class="tab-btn" data-tab="history">История</button>
     </nav>
 
     <div class="nav-actions">
@@ -590,7 +594,7 @@
         <span class="kpi-dot" style="background: var(--ios-orange);"></span>
       </div>
       <div class="kpi-val" id="kpiRem">0</div>
-      <div class="kpi-sub">мест / кг</div>
+      <div class="kpi-sub">мест</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-top">
@@ -606,15 +610,15 @@
         <span class="kpi-dot" style="background: var(--ios-green);"></span>
       </div>
       <div class="kpi-val" id="kpiProd">0.00</div>
-      <div class="kpi-sub">ед. / чел-час</div>
+      <div class="kpi-sub" id="kpiProdSub">ед. / чел-час<br>День: 0.00 | Ночь: 0.00</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-top">
-        <span class="kpi-lbl">Персонал и часы</span>
+        <span class="kpi-lbl">Часы персонала</span>
         <span class="kpi-dot" style="background: var(--ios-indigo);"></span>
       </div>
-      <div class="kpi-val" id="kpiStaff">0</div>
-      <div class="kpi-sub" id="kpiStaffSub">0.0 ч всего</div>
+      <div class="kpi-val" id="kpiStaff">0.0</div>
+      <div class="kpi-sub" id="kpiStaffSub">Факт людей: 0 (План: 0)</div>
     </div>
   </div>
 
@@ -658,30 +662,30 @@
       </div>
     </section>
 
-    <!-- Block 2 -->
+    <!-- Block 2: People and Hours Split -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle2">2. Персонал, часы и аутсорс / ГПХ</span>
-        <span class="badge">Авторасчёт</span>
+        <span class="section-title" id="secTitle2">2. Персонал и часы</span>
+        <span class="badge">План vs Факт</span>
       </div>
       <div class="section-body">
         <table>
           <thead>
             <tr>
-              <th style="width:30%;">Категория / компания</th>
-              <th class="num">Людей (День)</th>
-              <th class="num">Часы (День)</th>
-              <th class="num">Людей (Ночь)</th>
-              <th class="num">Часы (Ночь)</th>
-              <th class="num">Итого часов</th>
+              <th style="width:25%;">Категория / компания</th>
+              <th class="num" style="width:12%;">Люди (План)</th>
+              <th class="num" style="width:12%;">Люди (Факт)</th>
+              <th class="num" style="width:13%;">Часы (День)</th>
+              <th class="num" style="width:13%;">Часы (Ночь)</th>
+              <th class="num" style="width:15%;">Итого часов</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Штатный персонал</strong></td>
-              <td><input type="number" min="0" step="1" id="stPeopleD" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeoplePlanD" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeopleFactD" value="0"></td>
               <td><input type="number" min="0" step="0.5" id="stHoursD" value="0"></td>
-              <td><input type="number" min="0" step="1" id="stPeopleN" value="0"></td>
               <td><input type="number" min="0" step="0.5" id="stHoursN" value="0"></td>
               <td class="num"><strong id="stTotalH">0.0</strong></td>
             </tr>
@@ -690,9 +694,9 @@
           <tfoot>
             <tr class="total-row">
               <td>ИТОГО</td>
-              <td class="num" id="totPeopleD">0</td>
+              <td class="num" id="totPeoplePlan">0</td>
+              <td class="num" id="totPeopleFact">0</td>
               <td class="num" id="totHoursD">0.0</td>
-              <td class="num" id="totPeopleN">0</td>
               <td class="num" id="totHoursN">0.0</td>
               <td class="num" id="totHoursAll">0.0</td>
             </tr>
@@ -792,7 +796,14 @@
 
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title">🚚 Из Тюмени (ПОГРУЗКА)</span>
+        <span class="section-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 12H5M19 12L13 6M19 12L13 18" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="2" y="15" width="4" height="2" rx="1" fill="#007AFF"/>
+            <rect x="18" y="15" width="4" height="2" rx="1" fill="#007AFF"/>
+          </svg>
+          Из Тюмени (ПОГРУЗКА)
+        </span>
         <span class="badge">Исходящие рейсы</span>
       </div>
       <div class="section-body">
@@ -804,7 +815,6 @@
               <th class="num" style="width:14%;">Прибытие</th>
               <th class="num" style="width:14%;">Отправление</th>
               <th style="width:14%;">Статус</th>
-              <th class="center no-print" style="width:44px;"></th>
             </tr>
           </thead>
           <tbody id="schedOutBody"></tbody>
@@ -814,7 +824,14 @@
 
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title">📥 В Тюмень (ВЫГРУЗКА)</span>
+        <span class="section-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 12H19M5 12L11 6M5 12L11 18" stroke="#34C759" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="2" y="15" width="4" height="2" rx="1" fill="#34C759"/>
+            <rect x="18" y="15" width="4" height="2" rx="1" fill="#34C759"/>
+          </svg>
+          В Тюмень (ВЫГРУЗКА)
+        </span>
         <span class="badge" style="background: rgba(52, 199, 89, 0.12); color: #248A3D;">Входящие рейсы</span>
       </div>
       <div class="section-body">
@@ -826,7 +843,6 @@
               <th class="num" style="width:14%;">Прибытие</th>
               <th class="num" style="width:14%;">Отправление</th>
               <th style="width:14%;">Статус</th>
-              <th class="center no-print" style="width:44px;"></th>
             </tr>
           </thead>
           <tbody id="schedInBody"></tbody>
@@ -868,7 +884,6 @@
           <button class="admin-pill" data-apane="schedule">Расписание</button>
         </div>
 
-        <!-- General -->
         <div class="admin-pane active" id="apane-general">
           <div class="meta-grid" style="margin-bottom:14px;">
             <div class="field-group">
@@ -902,7 +917,6 @@
           </div>
         </div>
 
-        <!-- Supervisors -->
         <div class="admin-pane" id="apane-sups">
           <div class="add-row-bar">
             <input type="text" id="admNewSup" placeholder="Новое ФИО руководителя">
@@ -911,7 +925,6 @@
           <div class="ios-list" id="admListSups"></div>
         </div>
 
-        <!-- Directions -->
         <div class="admin-pane" id="apane-dirs">
           <div class="add-row-bar">
             <input type="text" id="admNewDir" placeholder="Новое направление (например, Пермь)">
@@ -920,7 +933,6 @@
           <div class="ios-list" id="admListDirs"></div>
         </div>
 
-        <!-- Outsource -->
         <div class="admin-pane" id="apane-outsource">
           <div class="add-row-bar">
             <input type="text" id="admNewOut" placeholder="Новая компания / категория">
@@ -929,7 +941,6 @@
           <div class="ios-list" id="admListOut"></div>
         </div>
 
-        <!-- Tare -->
         <div class="admin-pane" id="apane-tare">
           <div class="add-row-bar">
             <input type="text" id="admNewTare" placeholder="Новый вид тары">
@@ -938,7 +949,6 @@
           <div class="ios-list" id="admListTare"></div>
         </div>
 
-        <!-- Schedule -->
         <div class="admin-pane" id="apane-schedule">
           <div style="margin-bottom:12px;">
             <button class="btn btn-primary btn-sm" onclick="addAdmScheduleRow()">+ Добавить рейс в расписание</button>
@@ -959,6 +969,19 @@
       </div>
     </section>
   </div>
+
+  <!-- TAB 5: HISTORY -->
+  <div class="tab-panel" id="tab-history">
+    <section class="section">
+      <div class="section-hdr">
+        <span class="section-title">🕒 История сохраненных отчётов</span>
+        <button class="btn btn-danger-soft btn-sm" id="btnClearHistory">Очистить историю</button>
+      </div>
+      <div class="section-body" id="historyList">
+        <p style="color: #666;">История пока пуста. Нажмите «Копировать для MAX», чтобы сохранить отчёт.</p>
+      </div>
+    </section>
+  </div>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -967,7 +990,7 @@
 const DEFAULT_CONFIG = {
   siteTitle: "Отчёт по пересменке склада",
   sec1: "1. Обработано за смену и производительность",
-  sec2: "2. Персонал, часы и аутсорс / ГПХ",
+  sec2: "2. Персонал и часы",
   sec3: "3. Опоздавшие магистрали",
   sec4: "4. Готовый, но не отгруженный груз",
   sec5: "5. Утилизированная тара",
@@ -1030,8 +1053,9 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v7";
-const STORAGE_REPORT = "cdek_ios_report_v4";
+const STORAGE_CONFIG = "cdek_ios_config_v8";
+const STORAGE_REPORT = "cdek_ios_report_v5";
+const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
 let chartProc = null, chartHrs = null, chartRem = null;
@@ -1083,6 +1107,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
     if (btn.dataset.tab === "charts") updateCharts();
     if (btn.dataset.tab === "admin") renderAdminAll();
+    if (btn.dataset.tab === "history") renderHistory();
   });
 });
 
@@ -1096,13 +1121,10 @@ document.querySelectorAll(".admin-pill").forEach(pill => {
   });
 });
 
-// Render Dynamic Report Tables (preserving current input values when possible)
 function rebuildDynamicUI() {
-  // Preserve report data temporarily
   saveReport();
   const saved = getSavedReportObj();
 
-  // Supervisor dropdowns
   ["metaSupervisor", "metaHandoverTo"].forEach(id => {
     const sel = document.getElementById(id);
     const cur = sel.value || (saved && saved[id]) || "";
@@ -1111,19 +1133,17 @@ function rebuildDynamicUI() {
     if (config.supervisors.includes(cur)) sel.value = cur;
   });
 
-  // Outsource table
   document.getElementById("outsourceBody").innerHTML = config.outsource.map((name, i) => `
     <tr>
       <td><input type="text" class="out-name" data-i="${i}" value="${escapeHtml(name)}"></td>
-      <td><input type="number" min="0" step="1" class="out-pd" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="out-ppd" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="out-pfd" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="0.5" class="out-hd" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="1" class="out-pn" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="0.5" class="out-hn" data-i="${i}" value="0"></td>
       <td class="num"><strong id="outTotH_${i}">0.0</strong></td>
     </tr>
   `).join("");
 
-  // Remainders table
   document.getElementById("remBody").innerHTML = config.directions.map((dir, i) => `
     <tr>
       <td><strong>${escapeHtml(dir)}</strong></td>
@@ -1138,7 +1158,6 @@ function rebuildDynamicUI() {
     </tr>
   `).join("");
 
-  // Tare table (ONLY Утилизировано & Примечание)
   document.getElementById("tareBody").innerHTML = config.tareTypes.map((name, i) => `
     <tr>
       <td><strong>${escapeHtml(name)}</strong></td>
@@ -1147,10 +1166,8 @@ function rebuildDynamicUI() {
     </tr>
   `).join("");
 
-  // Schedule table (Charts tab)
   renderChartsSchedule();
 
-  // Restore saved values
   if (saved) applyReportObj(saved);
   recalculateAll();
 }
@@ -1178,17 +1195,10 @@ function renderChartsSchedule() {
     outBody.innerHTML = (config.scheduleOut || []).map((s, i) => `
       <tr>
         <td><strong>${escapeHtml(s.from)}</strong></td>
-        <td><input type="text" value="${escapeHtml(s.to)}" onchange="config.scheduleOut[${i}].to=this.value; saveConfigSilent();"></td>
-        <td class="num"><input type="time" value="${s.arr || ""}" onchange="config.scheduleOut[${i}].arr=this.value; saveConfigSilent();"></td>
-        <td class="num"><input type="time" value="${s.dep || ""}" onchange="config.scheduleOut[${i}].dep=this.value; saveConfigSilent();"></td>
-        <td>
-          <select onchange="config.scheduleOut[${i}].status=this.value; saveConfigSilent();">
-            <option ${s.status === "По графику" ? "selected" : ""}>По графику</option>
-            <option ${s.status === "Задержка" ? "selected" : ""}>Задержка</option>
-            <option ${s.status === "Отправлена" ? "selected" : ""}>Отправлена</option>
-          </select>
-        </td>
-        <td class="center no-print"><button class="btn-icon" onclick="config.scheduleOut.splice(${i},1); saveConfig();">✕</button></td>
+        <td>${escapeHtml(s.to)}</td>
+        <td class="num">${s.arr || ""}</td>
+        <td class="num">${s.dep || ""}</td>
+        <td>${escapeHtml(s.status || "")}</td>
       </tr>
     `).join("");
   }
@@ -1196,18 +1206,11 @@ function renderChartsSchedule() {
   if (inBody) {
     inBody.innerHTML = (config.scheduleIn || []).map((s, i) => `
       <tr>
-        <td><input type="text" value="${escapeHtml(s.from)}" onchange="config.scheduleIn[${i}].from=this.value; saveConfigSilent();"></td>
+        <td>${escapeHtml(s.from)}</td>
         <td><strong>${escapeHtml(s.to)}</strong></td>
-        <td class="num"><input type="time" value="${s.arr || ""}" onchange="config.scheduleIn[${i}].arr=this.value; saveConfigSilent();"></td>
-        <td class="num"><input type="time" value="${s.dep || ""}" onchange="config.scheduleIn[${i}].dep=this.value; saveConfigSilent();"></td>
-        <td>
-          <select onchange="config.scheduleIn[${i}].status=this.value; saveConfigSilent();">
-            <option ${s.status === "По графику" ? "selected" : ""}>По графику</option>
-            <option ${s.status === "Задержка" ? "selected" : ""}>Задержка</option>
-            <option ${s.status === "Прибыла" ? "selected" : ""}>Прибыла</option>
-          </select>
-        </td>
-        <td class="center no-print"><button class="btn-icon" onclick="config.scheduleIn.splice(${i},1); saveConfig();">✕</button></td>
+        <td class="num">${s.arr || ""}</td>
+        <td class="num">${s.dep || ""}</td>
+        <td>${escapeHtml(s.status || "")}</td>
       </tr>
     `).join("");
   }
@@ -1217,7 +1220,6 @@ function saveConfigSilent() {
   localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
 }
 
-// Refs Tab
 function renderRefsTab() {
   const listEl = document.getElementById("supRefList");
   listEl.innerHTML = config.supervisors.map((name, i) => `
@@ -1238,7 +1240,6 @@ document.getElementById("btnAddSup").addEventListener("click", () => {
   showToast("Руководитель добавлен");
 });
 
-// Admin Panel Visual Controls
 function renderAdminAll() {
   document.getElementById("cfgSiteTitle").value = config.siteTitle;
   document.getElementById("cfgSec1").value = config.sec1;
@@ -1328,27 +1329,26 @@ document.getElementById("btnRestoreDefaults").addEventListener("click", () => {
   showToast("Настройки сброшены к стандартным");
 });
 
-// Recalculate
 function recalculateAll() {
   const procD = num(document.getElementById("procDay").value);
   const procN = num(document.getElementById("procNight").value);
   const procAll = procD + procN;
 
-  const stPD = num(document.getElementById("stPeopleD").value);
+  const stPPlanD = num(document.getElementById("stPeoplePlanD").value);
+  const stPFactD = num(document.getElementById("stPeopleFactD").value);
   const stHD = num(document.getElementById("stHoursD").value);
-  const stPN = num(document.getElementById("stPeopleN").value);
   const stHN = num(document.getElementById("stHoursN").value);
   document.getElementById("stTotalH").textContent = (stHD + stHN).toFixed(1);
 
-  let totPD = stPD, totHD = stHD, totPN = stPN, totHN = stHN;
+  let totPPlan = stPPlanD, totPFact = stPFactD, totHD = stHD, totHN = stHN;
   config.outsource.forEach((_, i) => {
-    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`)?.value);
+    const ppd = num(document.querySelector(`.out-ppd[data-i="${i}"]`)?.value);
+    const pfd = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value);
     const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
-    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`)?.value);
     const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
     const totEl = document.getElementById(`outTotH_${i}`);
     if (totEl) totEl.textContent = (hd + hn).toFixed(1);
-    totPD += pd; totHD += hd; totPN += pn; totHN += hn;
+    totPPlan += ppd; totPFact += pfd; totHD += hd; totHN += hn;
   });
 
   const totHAll = totHD + totHN;
@@ -1356,9 +1356,9 @@ function recalculateAll() {
   const prodN = totHN > 0 ? procN / totHN : 0;
   const prodAll = totHAll > 0 ? procAll / totHAll : 0;
 
-  document.getElementById("totPeopleD").textContent = totPD;
+  document.getElementById("totPeoplePlan").textContent = totPPlan;
+  document.getElementById("totPeopleFact").textContent = totPFact;
   document.getElementById("totHoursD").textContent = totHD.toFixed(1);
-  document.getElementById("totPeopleN").textContent = totPN;
   document.getElementById("totHoursN").textContent = totHN.toFixed(1);
   document.getElementById("totHoursAll").textContent = totHAll.toFixed(1);
 
@@ -1388,8 +1388,9 @@ function recalculateAll() {
   document.getElementById("kpiProc").textContent = procAll;
   document.getElementById("kpiProcSub").textContent = `День: ${procD} | Ночь: ${procN}`;
   document.getElementById("kpiProd").textContent = prodAll.toFixed(2);
-  document.getElementById("kpiStaff").textContent = totPD + totPN;
-  document.getElementById("kpiStaffSub").textContent = `${totHAll.toFixed(1)} ч всего`;
+  document.getElementById("kpiProdSub").innerHTML = `ед. / чел-час<br>День: ${prodD.toFixed(2)} | Ночь: ${prodN.toFixed(2)}`;
+  document.getElementById("kpiStaff").textContent = totHAll.toFixed(1);
+  document.getElementById("kpiStaffSub").textContent = `Факт людей: ${totPFact} (План: ${totPPlan})`;
 
   saveReport();
   if (document.getElementById("tab-charts").classList.contains("active")) updateCharts();
@@ -1408,15 +1409,17 @@ function saveReport() {
     metaHandoverTo: document.getElementById("metaHandoverTo").value,
     procDay: document.getElementById("procDay").value,
     procNight: document.getElementById("procNight").value,
-    stPeopleD: document.getElementById("stPeopleD").value,
+    stPeoplePlanD: document.getElementById("stPeoplePlanD").value,
+    stPeopleFactD: document.getElementById("stPeopleFactD").value,
     stHoursD: document.getElementById("stHoursD").value,
-    stPeopleN: document.getElementById("stPeopleN").value,
+    stPeoplePlanN: 0, 
+    stPeopleFactN: 0,
     stHoursN: document.getElementById("stHoursN").value,
     outsource: config.outsource.map((_, i) => ({
       name: document.querySelector(`.out-name[data-i="${i}"]`)?.value ?? config.outsource[i],
-      pd: document.querySelector(`.out-pd[data-i="${i}"]`)?.value ?? 0,
+      ppd: document.querySelector(`.out-ppd[data-i="${i}"]`)?.value ?? 0,
+      pfd: document.querySelector(`.out-pfd[data-i="${i}"]`)?.value ?? 0,
       hd: document.querySelector(`.out-hd[data-i="${i}"]`)?.value ?? 0,
-      pn: document.querySelector(`.out-pn[data-i="${i}"]`)?.value ?? 0,
       hn: document.querySelector(`.out-hn[data-i="${i}"]`)?.value ?? 0
     })),
     late: Array.from(document.querySelectorAll("#lateBody tr")).map(tr => ({
@@ -1447,17 +1450,17 @@ function applyReportObj(d) {
   if (d.metaHandoverTo && config.supervisors.includes(d.metaHandoverTo)) document.getElementById("metaHandoverTo").value = d.metaHandoverTo;
   document.getElementById("procDay").value = d.procDay ?? 0;
   document.getElementById("procNight").value = d.procNight ?? 0;
-  document.getElementById("stPeopleD").value = d.stPeopleD ?? 0;
+  document.getElementById("stPeoplePlanD").value = d.stPeoplePlanD ?? 0;
+  document.getElementById("stPeopleFactD").value = d.stPeopleFactD ?? 0;
   document.getElementById("stHoursD").value = d.stHoursD ?? 0;
-  document.getElementById("stPeopleN").value = d.stPeopleN ?? 0;
   document.getElementById("stHoursN").value = d.stHoursN ?? 0;
 
   if (d.outsource) d.outsource.forEach((o, i) => {
-    const pd = document.querySelector(`.out-pd[data-i="${i}"]`);
-    if (pd) {
-      pd.value = o.pd ?? 0;
+    const ppd = document.querySelector(`.out-ppd[data-i="${i}"]`);
+    if (ppd) {
+      ppd.value = o.ppd ?? 0;
+      document.querySelector(`.out-pfd[data-i="${i}"]`).value = o.pfd ?? 0;
       document.querySelector(`.out-hd[data-i="${i}"]`).value = o.hd ?? 0;
-      document.querySelector(`.out-pn[data-i="${i}"]`).value = o.pn ?? 0;
       document.querySelector(`.out-hn[data-i="${i}"]`).value = o.hn ?? 0;
     }
   });
@@ -1526,9 +1529,61 @@ function updateCharts() {
   });
 }
 
+// History logic
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_HISTORY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(text) {
+  const history = loadHistory();
+  history.unshift({
+    date: new Date().toLocaleString(),
+    content: text
+  });
+  if (history.length > 50) history.pop();
+  localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
+}
+
+function renderHistory() {
+  const listEl = document.getElementById("historyList");
+  const history = loadHistory();
+  
+  if (history.length === 0) {
+    listEl.innerHTML = '<p style="color: #666;">История пока пуста. Нажмите «Копировать для MAX», чтобы сохранить отчёт.</p>';
+    return;
+  }
+
+  listEl.innerHTML = history.map(item => `
+    <div class="history-card">
+      <div class="history-header">
+        <span>Запись от ${item.date}</span>
+        <button class="btn btn-sm btn-secondary" onclick="copyHistoryItem(this)">Скопировать текст</button>
+      </div>
+      <div class="history-content">${escapeHtml(item.content)}</div>
+    </div>
+  `).join("");
+}
+
+function copyHistoryItem(btn) {
+  const content = btn.parentElement.nextElementSibling.textContent;
+  navigator.clipboard.writeText(content).then(() => {
+    showToast("Текст скопирован из истории");
+  });
+}
+
+document.getElementById("btnClearHistory").addEventListener("click", () => {
+  if (!confirm("Очистить всю историю?")) return;
+  localStorage.removeItem(STORAGE_HISTORY);
+  renderHistory();
+  showToast("История очищена");
+});
+
 // Actions
 document.getElementById("btnAddLate").addEventListener("click", () => { addLateRow(); saveReport(); });
-const _bas = document.getElementById("btnAddSched"); if (_bas) _bas.addEventListener("click", () => { window.addAdmScheduleRow(); });
 document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
 document.getElementById("btnReset").addEventListener("click", () => {
@@ -1554,18 +1609,19 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const hrs = document.getElementById("hrsTotalDisplay").textContent;
 
   const staffRows = [];
-  const stPD = num(document.getElementById("stPeopleD").value);
+  const stPPlanD = num(document.getElementById("stPeoplePlanD").value);
+  const stPFactD = num(document.getElementById("stPeopleFactD").value);
   const stHD = num(document.getElementById("stHoursD").value);
-  const stPN = num(document.getElementById("stPeopleN").value);
   const stHN = num(document.getElementById("stHoursN").value);
-  if (stPD || stHD || stPN || stHN) staffRows.push(`• Штат: День ${stPD} чел. / ${stHD} ч | Ночь ${stPN} чел. / ${stHN} ч`);
+  if (stPPlanD || stPFactD || stHD || stHN) staffRows.push(`• Штат: План ${stPPlanD} / Факт ${stPFactD} | Часы День ${stHD} / Ночь ${stHN}`);
+  
   config.outsource.forEach((_, i) => {
     const name = document.querySelector(`.out-name[data-i="${i}"]`)?.value?.trim() || config.outsource[i];
-    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`)?.value);
+    const ppd = num(document.querySelector(`.out-ppd[data-i="${i}"]`)?.value);
+    const pfd = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value);
     const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
-    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`)?.value);
     const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
-    if (pd || hd || pn || hn) staffRows.push(`• ${name}: День ${pd} чел. / ${hd} ч | Ночь ${pn} чел. / ${hn} ч`);
+    if (ppd || pfd || hd || hn) staffRows.push(`• ${name}: План ${ppd} / Факт ${pfd} | Часы День ${hd} / Ночь ${hn}`);
   });
 
   const lateRows = Array.from(document.querySelectorAll("#lateBody tr")).map(tr => {
@@ -1615,7 +1671,9 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   ].join("\n");
 
   try { await navigator.clipboard.writeText(text); } catch {}
-  showToast("✓ Полный отчёт скопирован для MAX");
+  
+  saveHistory(text);
+  showToast("✓ Полный отчёт скопирован для MAX и сохранён в Историю");
 });
 
 document.addEventListener("input", (e) => {
