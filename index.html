@@ -310,6 +310,7 @@
       <button class="tab-btn active" data-tab="report">Отчёт</button>
       <button class="tab-btn" data-tab="charts">Графики</button>
       <button class="tab-btn" data-tab="refs">Справочники</button>
+      <button class="tab-btn" data-tab="admin">Панель управления (не лезь)</button>
     </nav>
     <div class="nav-actions">
       <button class="btn btn-teal" id="btnCopyMax">Копировать для MAX</button>
@@ -352,7 +353,7 @@
   <!-- KPI Cards -->
   <div class="kpi-grid">
     <div class="kpi-card blue" id="cardRem">
-      <div class="kpi-lbl">Остатки неотгруженного груза</div>
+      <div class="kpi-lbl">Готовый, но не отгруженный груз</div>
       <div class="kpi-val" id="kpiRem">0</div>
       <div class="kpi-sub" id="kpiRemSub">мест / кг</div>
     </div>
@@ -479,10 +480,10 @@
       </div>
     </section>
 
-    <!-- Block 4: Остатки неотгруженного груза -->
+    <!-- Block 4: Готовый, но не отгруженный груз -->
     <section class="section">
       <div class="section-hdr">
-        <span>4. Остатки неотгруженного груза</span>
+        <span>4. Готовый, но не отгруженный груз</span>
         <span class="badge">По направлениям</span>
       </div>
       <div class="section-body">
@@ -508,19 +509,17 @@
       </div>
     </section>
 
-    <!-- Block 5: Тара и паллеты -->
+    <!-- Block 5: Утилизированная тара -->
     <section class="section">
       <div class="section-hdr">
-        <span>5. Тара и паллеты</span>
+        <span>5. Утилизированная тара</span>
       </div>
       <div class="section-body">
         <table>
           <thead>
             <tr>
-              <th style="width:36%;">Вид тары</th>
-              <th class="num">Принято</th>
-              <th class="num">Отгружено</th>
-              <th class="num">Остаток на складе</th>
+              <th style="width:40%;">Вид тары</th>
+              <th class="num" style="width:20%;">Утилизировано</th>
               <th>Примечание</th>
             </tr>
           </thead>
@@ -543,7 +542,7 @@
       </div>
     </div>
     <div class="chart-box" style="margin-bottom:16px;">
-      <h3>Остатки неотгруженного груза по направлениям</h3>
+      <h3>Готовый, но не отгруженный груз по направлениям</h3>
       <div class="chart-canvas-wrap"><canvas id="chartRemainders"></canvas></div>
     </div>
 
@@ -593,6 +592,31 @@
       </div>
     </section>
   </div>
+
+  <!-- Tab 4: Панель управления (не лезь) -->
+  <div class="tab-panel" id="tab-admin">
+    <div class="card" style="padding:20px; margin-bottom:16px;">
+      <h2 style="margin-top:0; font-size:18px; color:#0F172A;">⚙️ Панель управления (не лезь)</h2>
+      <p style="color:#475569; font-size:13px; margin-bottom:16px;">
+        Здесь можно вручную редактировать списки руководителей смен, расписание машин и дополнительные параметры. Все изменения сохраняются в браузере (localStorage) и сразу применяются в отчёте.
+      </p>
+      <div style="display:grid; gap:16px;">
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:6px; font-size:13px;">Руководители смен (по одному ФИО на строку):</label>
+          <textarea id="admin-supervisors" rows="5" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px; font-family:inherit; font-size:13px;"></textarea>
+        </div>
+        <div>
+          <label style="display:block; font-weight:600; margin-bottom:6px; font-size:13px;">Расписание машин / направлений (JSON-формат или через запятую):</label>
+          <textarea id="admin-schedule" rows="6" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px; font-family:Consolas,monospace; font-size:12px;"></textarea>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="saveAdminSettings()">💾 Сохранить настройки</button>
+          <button type="button" class="btn btn-secondary" onclick="loadAdminSettings()">🔄 Обновить из памяти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <div class="toast" id="toast"></div>
@@ -716,9 +740,7 @@ function buildTareTable() {
   tbody.innerHTML = TARE_TYPES.map((name, i) => `
     <tr>
       <td><strong>${name}</strong></td>
-      <td><input type="number" min="0" step="1" class="calc-input tare-in" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="1" class="calc-input tare-out" data-i="${i}" value="0"></td>
-      <td class="num"><strong id="tareBal_${i}">0</strong></td>
       <td><input type="text" class="tare-note" data-i="${i}" placeholder="—"></td>
     </tr>
   `).join("");
@@ -876,12 +898,7 @@ function recalculateAll(pulse = false) {
     document.getElementById(`remPct_${i}`).textContent = pct.toFixed(0) + "%";
   });
 
-  // Tare
-  TARE_TYPES.forEach((_, i) => {
-    const tin = num(document.querySelector(`.tare-in[data-i="${i}"]`).value);
-    const tout = num(document.querySelector(`.tare-out[data-i="${i}"]`).value);
-    document.getElementById(`tareBal_${i}`).textContent = tin - tout;
-  });
+  // Tare: only 'Утилизировано' and 'Примечание' remain
 
   // KPI cards
   document.getElementById("kpiRem").textContent = remTotal;
@@ -936,7 +953,6 @@ function saveReport() {
       note: document.querySelector(`.rem-note[data-i="${i}"]`).value
     })),
     tare: TARE_TYPES.map((_, i) => ({
-      in: document.querySelector(`.tare-in[data-i="${i}"]`).value,
       out: document.querySelector(`.tare-out[data-i="${i}"]`).value,
       note: document.querySelector(`.tare-note[data-i="${i}"]`).value
     }))
@@ -984,10 +1000,9 @@ function loadReport() {
     }
   });
   if (d.tare) d.tare.forEach((t, i) => {
-    const el = document.querySelector(`.tare-in[data-i="${i}"]`);
+    const el = document.querySelector(`.tare-out[data-i="${i}"]`);
     if (el) {
-      el.value = t.in ?? 0;
-      document.querySelector(`.tare-out[data-i="${i}"]`).value = t.out ?? 0;
+      el.value = t.out ?? 0;
       document.querySelector(`.tare-note[data-i="${i}"]`).value = t.note || "";
     }
   });
@@ -1108,6 +1123,50 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const prod = document.getElementById("prodTotal").textContent;
   const hrs = document.getElementById("hrsTotalDisplay").textContent;
 
+  const lateRows = Array.from(document.querySelectorAll("#lateBody tr")).map(tr => {
+    const dir = tr.querySelector(".late-dir")?.value?.trim() || "";
+    const carrier = tr.querySelector(".late-carrier")?.value?.trim() || "";
+    const plan = tr.querySelector(".late-plan")?.value?.trim() || "";
+    const fact = tr.querySelector(".late-fact")?.value?.trim() || "";
+    const note = tr.querySelector(".late-note")?.value?.trim() || "";
+    if (!dir && !carrier && !plan && !fact && !note) return null;
+    return `• ${dir || "—"} (${carrier || "—"}, план: ${plan || "—"}, факт: ${fact || "—"})${note ? " — " + note : ""}`;
+  }).filter(Boolean);
+
+  const remRows = DIRECTIONS.map((dir, i) => {
+    const val = num(document.querySelector(`.rem-val[data-i="${i}"]`)?.value);
+    const note = document.querySelector(`.rem-note[data-i="${i}"]`)?.value?.trim() || "";
+    if (val === 0 && !note) return null;
+    return `• ${dir}: ${val} мест${note ? " (" + note + ")" : ""}`;
+  }).filter(Boolean);
+
+  const staffRows = [];
+  const stPD = num(document.getElementById("stPeopleD")?.value);
+  const stHD = num(document.getElementById("stHoursD")?.value);
+  const stPN = num(document.getElementById("stPeopleN")?.value);
+  const stHN = num(document.getElementById("stHoursN")?.value);
+  if (stPD || stHD || stPN || stHN) {
+    staffRows.push(`• Штат: День ${stPD} чел. / ${stHD} ч | Ночь ${stPN} чел. / ${stHN} ч`);
+  }
+  OUTSOURCE_NAMES.forEach((_, i) => {
+    const name = document.querySelector(`.out-name[data-i="${i}"]`)?.value?.trim() || OUTSOURCE_NAMES[i];
+    const pd = num(document.querySelector(`.out-pd[data-i="${i}"]`)?.value);
+    const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
+    const pn = num(document.querySelector(`.out-pn[data-i="${i}"]`)?.value);
+    const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
+    if (pd || hd || pn || hn) {
+      staffRows.push(`• ${name}: День ${pd} чел. / ${hd} ч | Ночь ${pn} чел. / ${hn} ч`);
+    }
+  });
+
+  const tareRows = Array.from(document.querySelectorAll("#tareBody tr")).map(tr => {
+    const name = tr.querySelector("strong")?.textContent || "";
+    const util = num(tr.querySelector(".tare-out")?.value);
+    const note = tr.querySelector(".tare-note")?.value?.trim() || "";
+    if (util === 0 && !note) return null;
+    return `• ${name}: ${util} шт.${note ? " (" + note + ")" : ""}`;
+  }).filter(Boolean);
+
   const text = [
     `📦 ОТЧЁТ ПО ПЕРЕСМЕНКЕ СКЛАДА`,
     `📅 ${date} | ⏰ ${time} | ${shift}`,
@@ -1115,8 +1174,19 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     `🤝 Смену сдал: ${to}`,
     ``,
     `📊 Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
-    `⚡ Производительность: ${prod} ед./ч (${hrs} ч)`,
-    `⏳ Остатки неотгруженного груза: ${remTot}`
+    `⚡ Производительность: ${prod} ед./ч (всего часов: ${hrs} ч)`,
+    ``,
+    `👥 Персонал и часы:`,
+    staffRows.length ? staffRows.join("\n") : "• Нет данных",
+    ``,
+    `🚛 Опоздавшие магистрали:`,
+    lateRows.length ? lateRows.join("\n") : "• Нет",
+    ``,
+    `⏳ Готовый, но не отгруженный груз (итого: ${remTot}):`,
+    remRows.length ? remRows.join("\n") : "• Нет",
+    ``,
+    `♻️ Утилизированная тара:`,
+    tareRows.length ? tareRows.join("\n") : "• Нет"
   ].join("\n");
 
   try { await navigator.clipboard.writeText(text); } catch {}
@@ -1147,6 +1217,42 @@ document.getElementById("schedBody").innerHTML = "";
 refs.schedule.forEach(s => addSchedRow(s));
 loadReport();
 recalculateAll(false);
+
+function loadAdminSettings() {
+  let refs = { supervisors: [], schedule: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_REFS));
+    if (saved) refs = saved;
+  } catch (e) {}
+  const supEl = document.getElementById("admin-supervisors");
+  const schEl = document.getElementById("admin-schedule");
+  if (supEl) supEl.value = (refs.supervisors || []).join("\n");
+  if (schEl) schEl.value = JSON.stringify(refs.schedule || [], null, 2);
+}
+
+function saveAdminSettings() {
+  const supEl = document.getElementById("admin-supervisors");
+  const schEl = document.getElementById("admin-schedule");
+  const supervisors = supEl ? supEl.value.split("\n").map(s => s.trim()).filter(Boolean) : [];
+  let schedule = [];
+  if (schEl && schEl.value.trim()) {
+    try {
+      schedule = JSON.parse(schEl.value);
+    } catch (e) {
+      alert("Ошибка в формате расписания (JSON). Проверьте скобки и кавычки.");
+      return;
+    }
+  }
+  localStorage.setItem(STORAGE_REFS, JSON.stringify({ supervisors, schedule }));
+  if (typeof renderRefs === "function") renderRefs();
+  if (typeof loadRefs === "function") loadRefs();
+  alert("Настройки сохранены!");
+}
+
+document.querySelectorAll('.tab-btn[data-tab="admin"]').forEach(btn => {
+  btn.addEventListener('click', loadAdminSettings);
+});
+
 </script>
 </body>
 </html>
