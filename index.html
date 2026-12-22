@@ -486,9 +486,48 @@
     100% { transform: scale(1); }
   }
   .kpi-pop { animation: kpiPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  /* Author Badge "by Maxim" */
+  .author-badge {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    z-index: 200;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(0, 122, 255, 0.92) 0%, rgba(88, 86, 214, 0.92) 55%, rgba(175, 82, 222, 0.92) 100%);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 14px rgba(88, 86, 214, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    user-select: none;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+  }
+  .author-badge:hover {
+    transform: scale(1.06) translateY(-1px);
+    box-shadow: 0 6px 20px rgba(88, 86, 214, 0.42);
+  }
+  .author-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34C759;
+    box-shadow: 0 0 8px #34C759;
+  }
+  @media (max-width: 720px) {
+    .author-badge { top: 8px; right: 10px; font-size: 10.5px; padding: 4px 10px; }
+  }
 </style>
 </head>
 <body>
+<div class="author-badge no-print" title="Разработано специально для склада"><span class="dot"></span>✨ by Maxim</div>
 
 <header class="navbar">
   <div class="navbar-inner">
@@ -527,8 +566,8 @@
       <div class="field-group">
         <label for="metaShift">Смена</label>
         <select id="metaShift">
-          <option value="День (08:00–20:00)">День (08:00–20:00)</option>
-          <option value="Ночь (20:00–08:00)">Ночь (20:00–08:00)</option>
+          <option value="День (07:00–19:00)">День (07:00–19:00)</option>
+          <option value="Ночь (19:00–07:00)">Ночь (19:00–07:00)</option>
           <option value="Сутки (День + Ночь)">Сутки (День + Ночь)</option>
         </select>
       </div>
@@ -753,22 +792,44 @@
 
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title">Расписание отправки машин</span>
-        <button class="btn btn-sm btn-primary no-print" id="btnAddSched">+ Добавить машину</button>
+        <span class="section-title">🚚 Из Тюмени (ПОГРУЗКА)</span>
+        <span class="badge">Исходящие рейсы</span>
       </div>
       <div class="section-body">
         <table>
           <thead>
             <tr>
-              <th style="width:24%;">Направление</th>
-              <th style="width:15%;">Время</th>
-              <th style="width:22%;">Перевозчик</th>
-              <th style="width:18%;">Статус</th>
-              <th>Примечание</th>
-              <th class="center no-print" style="width:46px;"></th>
+              <th style="width:16%;">Откуда</th>
+              <th style="width:36%;">Куда / перевозчик</th>
+              <th class="num" style="width:14%;">Прибытие</th>
+              <th class="num" style="width:14%;">Отправление</th>
+              <th style="width:14%;">Статус</th>
+              <th class="center no-print" style="width:44px;"></th>
             </tr>
           </thead>
-          <tbody id="schedBody"></tbody>
+          <tbody id="schedOutBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-hdr">
+        <span class="section-title">📥 В Тюмень (ВЫГРУЗКА)</span>
+        <span class="badge" style="background: rgba(52, 199, 89, 0.12); color: #248A3D;">Входящие рейсы</span>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%;">Откуда / перевозчик</th>
+              <th style="width:16%;">Куда</th>
+              <th class="num" style="width:14%;">Прибытие</th>
+              <th class="num" style="width:14%;">Отправление</th>
+              <th style="width:14%;">Статус</th>
+              <th class="center no-print" style="width:44px;"></th>
+            </tr>
+          </thead>
+          <tbody id="schedInBody"></tbody>
         </table>
       </div>
     </section>
@@ -933,15 +994,43 @@ const DEFAULT_CONFIG = {
     "Короба возвратные",
     "Клетки / тележки"
   ],
-  schedule: [
-    { dir: "Москва", time: "21:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" },
-    { dir: "Сургут", time: "22:30", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
-    { dir: "Новосибирск", time: "23:15", carrier: "СДЭК-Глобал", status: "По графику", note: "" },
-    { dir: "Екб", time: "01:00", carrier: "АЛЬТА-СЕРВИС", status: "По графику", note: "" }
-  ]
+  scheduleOut: [
+    { from: "Тюмень", to: "Ишим (Кивелева Надежда Васильевна)", arr: "01:00", dep: "02:00", status: "По графику" },
+    { from: "Тюмень", to: "Екатеринбург-Москва (Делко)", arr: "03:00", dep: "05:00", status: "По графику" },
+    { from: "Тюмень", to: "Екатеринбург-Казань-Москва (Делко)", arr: "06:00", dep: "07:00", status: "По графику" },
+    { from: "Тюмень", to: "Уват-Сургут (ИП Яковлева)", arr: "08:00", dep: "09:00", status: "По графику" },
+    { from: "Тюмень", to: "Новосибирск (Делко)", arr: "09:00", dep: "10:00", status: "По графику" },
+    { from: "Тюмень", to: "Винзили (ИП Вшивцева)", arr: "10:00", dep: "10:30", status: "По графику" },
+    { from: "Тюмень", to: "Самара-Москва (ТК-Технология движения)", arr: "10:30", dep: "11:30", status: "По графику" },
+    { from: "Тюмень", to: "Тавда (ИП Лошманов) пн-ср-пт", arr: "11:10", dep: "12:00", status: "По графику" },
+    { from: "Тюмень", to: "Сургут (ИП Яковлева)", arr: "17:40", dep: "19:00", status: "По графику" },
+    { from: "Тюмень", to: "Екатеринбург-Челябинск (СДЭК-Глобал)", arr: "18:00", dep: "21:00", status: "По графику" },
+    { from: "Тюмень", to: "Омск (Мурадян Гриша Гамлетович)", arr: "19:00", dep: "20:00", status: "По графику" },
+    { from: "Тюмень", to: "Курган-Челябинск (ИП Карачинцев)", arr: "20:00", dep: "21:00", status: "По графику" },
+    { from: "Тюмень", to: "Ханты-Мансийск (ИП Кивилева)", arr: "21:00", dep: "22:00", status: "По графику" },
+    { from: "Тюмень", to: "Тобольск (ИП Карачинцев)", arr: "22:30", dep: "23:30", status: "По графику" }
+  ],
+  scheduleIn: [
+    { from: "Москва (Делко)", to: "Тюмень", arr: "03:00", dep: "05:00", status: "По графику" },
+    { from: "Сургут (ИП Яковлева)", to: "Тюмень", arr: "05:00", dep: "05:30", status: "По графику" },
+    { from: "Ханты-Мансийск (ИП Кивилева)", to: "Тюмень", arr: "06:00", dep: "06:30", status: "По графику" },
+    { from: "Омск (Делко)", to: "Тюмень", arr: "06:00", dep: "07:00", status: "По графику" },
+    { from: "Курган-Челябинск (ИП Карачинцев)", to: "Тюмень", arr: "06:30", dep: "07:00", status: "По графику" },
+    { from: "Тобольск (ИП Карачинцев)", to: "Тюмень", arr: "08:00", dep: "08:30", status: "По графику" },
+    { from: "Екатеринбург (ИП Яковлева)", to: "Тюмень", arr: "08:00", dep: "08:30", status: "По графику" },
+    { from: "Пермь (Делко)", to: "Тюмень", arr: "09:00", dep: "10:00", status: "По графику" },
+    { from: "Новосибирск (ТК-Технология движения)", to: "Тюмень", arr: "10:30", dep: "11:30", status: "По графику" },
+    { from: "Москва (Первая ТРАНСКОМПАНИЯ)", to: "Тюмень", arr: "11:00", dep: "11:30", status: "По графику" },
+    { from: "Сургут (ИП Яковлева)", to: "Тюмень", arr: "13:00", dep: "13:30", status: "По графику" },
+    { from: "Ишим (Кивелева Надежда Васильевна)", to: "Тюмень", arr: "16:00", dep: "16:30", status: "По графику" },
+    { from: "Тавда (ИП Лошманов)", to: "Тюмень", arr: "16:30", dep: "17:00", status: "По графику" },
+    { from: "Новосибирск (СДЭК-Глобал)", to: "Тюмень", arr: "19:30", dep: "21:00", status: "По графику" },
+    { from: "Екатеринбург (И.Е.Иваненко)", to: "Тюмень", arr: "22:30", dep: "23:30", status: "По графику" }
+  ],
+  schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v4";
+const STORAGE_CONFIG = "cdek_ios_config_v7";
 const STORAGE_REPORT = "cdek_ios_report_v4";
 
 let config = loadConfig();
@@ -1084,23 +1173,44 @@ function addLateRow(data = { dir: "", carrier: "", plan: "", fact: "", note: "" 
 }
 
 function renderChartsSchedule() {
-  const tbody = document.getElementById("schedBody");
-  tbody.innerHTML = config.schedule.map((s, i) => `
-    <tr>
-      <td><input type="text" value="${escapeHtml(s.dir)}" onchange="config.schedule[${i}].dir=this.value; saveConfigSilent();"></td>
-      <td><input type="time" value="${s.time || ""}" onchange="config.schedule[${i}].time=this.value; saveConfigSilent();"></td>
-      <td><input type="text" value="${escapeHtml(s.carrier)}" onchange="config.schedule[${i}].carrier=this.value; saveConfigSilent();"></td>
-      <td>
-        <select onchange="config.schedule[${i}].status=this.value; saveConfigSilent();">
-          <option ${s.status === "По графику" ? "selected" : ""}>По графику</option>
-          <option ${s.status === "Задержка" ? "selected" : ""}>Задержка</option>
-          <option ${s.status === "Отправлена" ? "selected" : ""}>Отправлена</option>
-        </select>
-      </td>
-      <td><input type="text" value="${escapeHtml(s.note || "")}" onchange="config.schedule[${i}].note=this.value; saveConfigSilent();"></td>
-      <td class="center no-print"><button class="btn-icon" onclick="config.schedule.splice(${i},1); saveConfig();">✕</button></td>
-    </tr>
-  `).join("");
+  const outBody = document.getElementById("schedOutBody");
+  if (outBody) {
+    outBody.innerHTML = (config.scheduleOut || []).map((s, i) => `
+      <tr>
+        <td><strong>${escapeHtml(s.from)}</strong></td>
+        <td><input type="text" value="${escapeHtml(s.to)}" onchange="config.scheduleOut[${i}].to=this.value; saveConfigSilent();"></td>
+        <td class="num"><input type="time" value="${s.arr || ""}" onchange="config.scheduleOut[${i}].arr=this.value; saveConfigSilent();"></td>
+        <td class="num"><input type="time" value="${s.dep || ""}" onchange="config.scheduleOut[${i}].dep=this.value; saveConfigSilent();"></td>
+        <td>
+          <select onchange="config.scheduleOut[${i}].status=this.value; saveConfigSilent();">
+            <option ${s.status === "По графику" ? "selected" : ""}>По графику</option>
+            <option ${s.status === "Задержка" ? "selected" : ""}>Задержка</option>
+            <option ${s.status === "Отправлена" ? "selected" : ""}>Отправлена</option>
+          </select>
+        </td>
+        <td class="center no-print"><button class="btn-icon" onclick="config.scheduleOut.splice(${i},1); saveConfig();">✕</button></td>
+      </tr>
+    `).join("");
+  }
+  const inBody = document.getElementById("schedInBody");
+  if (inBody) {
+    inBody.innerHTML = (config.scheduleIn || []).map((s, i) => `
+      <tr>
+        <td><input type="text" value="${escapeHtml(s.from)}" onchange="config.scheduleIn[${i}].from=this.value; saveConfigSilent();"></td>
+        <td><strong>${escapeHtml(s.to)}</strong></td>
+        <td class="num"><input type="time" value="${s.arr || ""}" onchange="config.scheduleIn[${i}].arr=this.value; saveConfigSilent();"></td>
+        <td class="num"><input type="time" value="${s.dep || ""}" onchange="config.scheduleIn[${i}].dep=this.value; saveConfigSilent();"></td>
+        <td>
+          <select onchange="config.scheduleIn[${i}].status=this.value; saveConfigSilent();">
+            <option ${s.status === "По графику" ? "selected" : ""}>По графику</option>
+            <option ${s.status === "Задержка" ? "selected" : ""}>Задержка</option>
+            <option ${s.status === "Прибыла" ? "selected" : ""}>Прибыла</option>
+          </select>
+        </td>
+        <td class="center no-print"><button class="btn-icon" onclick="config.scheduleIn.splice(${i},1); saveConfig();">✕</button></td>
+      </tr>
+    `).join("");
+  }
 }
 
 function saveConfigSilent() {
@@ -1418,7 +1528,7 @@ function updateCharts() {
 
 // Actions
 document.getElementById("btnAddLate").addEventListener("click", () => { addLateRow(); saveReport(); });
-document.getElementById("btnAddSched").addEventListener("click", () => { window.addAdmScheduleRow(); });
+const _bas = document.getElementById("btnAddSched"); if (_bas) _bas.addEventListener("click", () => { window.addAdmScheduleRow(); });
 document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
 document.getElementById("btnReset").addEventListener("click", () => {
