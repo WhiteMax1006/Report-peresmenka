@@ -121,8 +121,7 @@
     color: #CBD5E1;
     border: none;
     padding: 7px 14px;
-16:34
-border-radius: 7px;
+    border-radius: 7px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -237,8 +236,7 @@ border-radius: 7px;
     padding: 9px 10px;
     border: 1px solid var(--border-card);
     text-align: left;
-16:34
-font-size: 12.5px;
+    font-size: 12.5px;
   }
   td {
     padding: 7px 9px;
@@ -343,8 +341,7 @@ font-size: 12.5px;
       <label for="metaSupervisor">Руководитель</label>
       <select id="metaSupervisor"></select>
     </div>
-16:34
-<div class="meta-field">
+    <div class="meta-field">
       <label for="metaHandoverTo">Смену сдал (кому)</label>
       <select id="metaHandoverTo"></select>
     </div>
@@ -440,8 +437,7 @@ font-size: 12.5px;
               <td><input type="number" min="0" step="1" id="stPeopleD" class="calc-input" value="0"></td>
               <td><input type="number" min="0" step="0.5" id="stHoursD" class="calc-input" value="0"></td>
               <td><input type="number" min="0" step="1" id="stPeopleN" class="calc-input" value="0"></td>
-16:34
-<td><input type="number" min="0" step="0.5" id="stHoursN" class="calc-input" value="0"></td>
+              <td><input type="number" min="0" step="0.5" id="stHoursN" class="calc-input" value="0"></td>
               <td class="num"><strong id="stTotalH">0.0</strong></td>
             </tr>
           </tbody>
@@ -560,8 +556,7 @@ font-size: 12.5px;
         <table>
           <thead>
             <tr>
-16:34
-<th style="width:24%;">Направление</th>
+              <th style="width:24%;">Направление</th>
               <th style="width:16%;">Время отправки</th>
               <th style="width:22%;">Перевозчик</th>
               <th style="width:18%;">Статус</th>
@@ -689,8 +684,7 @@ function buildOutsourceTable() {
   const tbody = document.getElementById("outsourceBody");
   tbody.innerHTML = OUTSOURCE_NAMES.map((name, i) => `
     <tr>
-16:34
-<td><input type="text" class="out-name" data-i="${i}" value="${name}"></td>
+      <td><input type="text" class="out-name" data-i="${i}" value="${name}"></td>
       <td><input type="number" min="0" step="1" class="calc-input out-pd" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="0.5" class="calc-input out-hd" data-i="${i}" value="0"></td>
       <td><input type="number" min="0" step="1" class="calc-input out-pn" data-i="${i}" value="0"></td>
@@ -773,8 +767,7 @@ function loadRefs() {
 }
 
 function saveRefs() {
-16:34
-const supervisors = Array.from(document.querySelectorAll(".sup-ref-name")).map(el => el.textContent.trim()).filter(Boolean);
+  const supervisors = Array.from(document.querySelectorAll(".sup-ref-name")).map(el => el.textContent.trim()).filter(Boolean);
   const schedule = Array.from(document.querySelectorAll("#schedBody tr")).map(tr => ({
     dir: tr.querySelector(".sc-dir").value,
     time: tr.querySelector(".sc-time").value,
@@ -866,8 +859,7 @@ function recalculateAll(pulse = false) {
   document.getElementById("hrsDayDisplay").textContent = totHD.toFixed(1);
   document.getElementById("hrsNightDisplay").textContent = totHN.toFixed(1);
   document.getElementById("hrsTotalDisplay").textContent = totHAll.toFixed(1);
-16:34
-document.getElementById("prodSplitDisplay").textContent = `Д: ${prodD.toFixed(2)} | Н: ${prodN.toFixed(2)}`;
+  document.getElementById("prodSplitDisplay").textContent = `Д: ${prodD.toFixed(2)} | Н: ${prodN.toFixed(2)}`;
 
   // Remainders
   let remTotal = 0;
@@ -962,8 +954,7 @@ function loadReport() {
     addLateRow();
     return;
   }
-16:34
-document.getElementById("metaDate").value = d.metaDate || "";
+  document.getElementById("metaDate").value = d.metaDate || "";
   document.getElementById("metaTime").value = d.metaTime || "";
   document.getElementById("metaShift").value = d.metaShift || "День (08:00–20:00)";
   document.getElementById("metaSupervisor").value = d.metaSupervisor || "";
@@ -1061,8 +1052,7 @@ function updateCharts() {
 
   const remData = DIRECTIONS.map((_, i) => num(document.querySelector(`.rem-val[data-i="${i}"]`).value));
   if (chartRem) chartRem.destroy();
-16:34
-chartRem = new Chart(document.getElementById("chartRemainders"), {
+  chartRem = new Chart(document.getElementById("chartRemainders"), {
     type: "bar",
     data: {
       labels: DIRECTIONS,
@@ -1119,14 +1109,14 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const hrs = document.getElementById("hrsTotalDisplay").textContent;
 
   const text = [
-    `📦   ОТЧЁТ ПО ПЕРЕСМЕНКЕ СКЛАДА`,
-    `📅   ${date} | ⏰   ${time} | ${shift}`,
-    `👤   Руководитель: ${sup}`,
-    `🤝   Смену сдал: ${to}`,
+    `📦 ОТЧЁТ ПО ПЕРЕСМЕНКЕ СКЛАДА`,
+    `📅 ${date} | ⏰ ${time} | ${shift}`,
+    `👤 Руководитель: ${sup}`,
+    `🤝 Смену сдал: ${to}`,
     ``,
-    `📊   Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
-    `⚡   Производительность: ${prod} ед./ч (${hrs} ч)`,
-    `⏳   Остатки неотгруженного груза: ${remTot}`
+    `📊 Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
+    `⚡ Производительность: ${prod} ед./ч (${hrs} ч)`,
+    `⏳ Остатки неотгруженного груза: ${remTot}`
   ].join("\n");
 
   try { await navigator.clipboard.writeText(text); } catch {}
