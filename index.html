@@ -6,6 +6,7 @@
 <title>Отчёт по пересменке склада</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root {
     --ios-bg: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 45%, #ECFDF5 100%);
@@ -1370,7 +1371,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v14";
+const STORAGE_CONFIG = "cdek_ios_config_v15";
 const STORAGE_REPORT = "cdek_ios_report_v8";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -2012,7 +2013,51 @@ document.getElementById("btnClearHistory").addEventListener("click", () => {
 document.getElementById("btnAddLate").addEventListener("click", () => { addLateRow(); saveReport(); });
 const _bast = document.getElementById("btnAddSentTare");
 if (_bast) _bast.addEventListener("click", () => { addSentTareRow(); saveReport(); });
-document.getElementById("btnPrint").addEventListener("click", () => window.print());
+document.getElementById("btnPrint").addEventListener("click", async () => {
+  if (!window.html2pdf) {
+    showToast("Библиотека PDF не загружена — открываю печать");
+    window.print();
+    return;
+  }
+  const dateVal = document.getElementById("metaDate").value || new Date().toISOString().slice(0, 10);
+  const fileName = `otchet_smeny_${dateVal}.pdf`;
+  const element = document.querySelector("main.container");
+  const prevActive = document.querySelector(".tab-btn.active")?.dataset.tab;
+
+  // Ensure report tab is active for PDF snapshot
+  if (prevActive !== "report") {
+    document.querySelector('.tab-btn[data-tab="report"]').click();
+  }
+
+  // Temporarily hide .no-print elements inside main
+  const hiddenEls = [];
+  element.querySelectorAll(".no-print").forEach(el => {
+    hiddenEls.push([el, el.style.display]);
+    el.style.display = "none";
+  });
+
+  showToast("⏳ Формирую цветной PDF...");
+  try {
+    await html2pdf().set({
+      margin: [5, 5, 5, 5],
+      filename: fileName,
+      image: { type: "jpeg", quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#EEF2FF" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+    }).from(element).save();
+    showToast(`✓ PDF скачан: ${fileName}`);
+  } catch (err) {
+    console.error(err);
+    showToast("Ошибка при создании PDF — открываю печать");
+    window.print();
+  } finally {
+    hiddenEls.forEach(([el, disp]) => { el.style.display = disp; });
+    if (prevActive && prevActive !== "report") {
+      document.querySelector(`.tab-btn[data-tab="${prevActive}"]`).click();
+    }
+  }
+});
 
 document.getElementById("btnReset").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_REPORT);
