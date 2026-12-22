@@ -8,28 +8,29 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <style>
   :root {
-    --ios-bg: #F2F2F7;
-    --ios-card: #FFFFFF;
-    --ios-card-elevated: rgba(255, 255, 255, 0.82);
-    --ios-label: #000000;
-    --ios-secondary: #3C3C4399;
-    --ios-tertiary: #3C3C434D;
-    --ios-separator: rgba(60, 60, 67, 0.14);
+    --ios-bg: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 45%, #ECFDF5 100%);
+    --ios-card: rgba(255, 255, 255, 0.9);
+    --ios-card-elevated: rgba(255, 255, 255, 0.95);
+    --ios-label: #1C1C1E;
+    --ios-secondary: #48484A;
+    --ios-tertiary: #8E8E93;
+    --ios-separator: rgba(88, 86, 214, 0.12);
     --ios-blue: #007AFF;
-    --ios-blue-hover: #0066D6;
+    --ios-blue-hover: #0055D4;
     --ios-green: #34C759;
     --ios-orange: #FF9500;
     --ios-red: #FF3B30;
     --ios-indigo: #5856D6;
-    --ios-teal: #30B0C7;
-    --ios-fill: rgba(120, 120, 128, 0.12);
-    --ios-fill-strong: rgba(120, 120, 128, 0.2);
-    --ios-input-bg: #F9F9FB;
-    --radius-lg: 18px;
-    --radius-md: 12px;
-    --radius-sm: 9px;
-    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.045), 0 0.5px 1px rgba(0, 0, 0, 0.04);
-    --shadow-nav: 0 1px 0 rgba(60, 60, 67, 0.14);
+    --ios-purple: #AF52DE;
+    --ios-teal: #00B4D8;
+    --ios-fill: rgba(88, 86, 214, 0.09);
+    --ios-fill-strong: rgba(88, 86, 214, 0.16);
+    --ios-input-bg: #F8FAFC;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(88, 86, 214, 0.08);
+    --shadow-nav: 0 4px 20px rgba(88, 86, 214, 0.1);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -37,6 +38,8 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--ios-bg);
+    background-attachment: fixed;
+    min-height: 100vh;
     color: var(--ios-label);
     line-height: 1.42;
     -webkit-font-smoothing: antialiased;
@@ -404,6 +407,85 @@
     body { background: #fff; padding: 0; }
     .section, .kpi-card, .meta-card { box-shadow: none; border: 1px solid #E5E5EA; break-inside: avoid; }
   }
+
+  /* Richer Apple-style Color Accents & Spring Animations */
+  .navbar {
+    background: rgba(255, 255, 255, 0.72);
+    border-bottom: 1px solid rgba(88, 86, 214, 0.15);
+  }
+  .btn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, opacity 0.18s ease, background 0.18s ease;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 122, 255, 0.24);
+  }
+  .btn:active {
+    transform: scale(0.92);
+    box-shadow: 0 2px 6px rgba(0, 122, 255, 0.18);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+    box-shadow: 0 4px 14px rgba(88, 86, 214, 0.34);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #0066D6 0%, #4A48C4 100%);
+  }
+  .tab-btn {
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .tab-btn:active { transform: scale(0.94); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(88, 86, 214, 0.3);
+  }
+  .kpi-card {
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  }
+  .kpi-card:nth-child(1) { background: linear-gradient(145deg, rgba(255,247,237,0.95), rgba(255,255,255,0.92)); border-top: 3px solid #FF9500; }
+  .kpi-card:nth-child(2) { background: linear-gradient(145deg, rgba(239,246,255,0.95), rgba(255,255,255,0.92)); border-top: 3px solid #007AFF; }
+  .kpi-card:nth-child(3) { background: linear-gradient(145deg, rgba(236,253,245,0.95), rgba(255,255,255,0.92)); border-top: 3px solid #34C759; }
+  .kpi-card:nth-child(4) { background: linear-gradient(145deg, rgba(245,243,255,0.95), rgba(255,255,255,0.92)); border-top: 3px solid #5856D6; }
+  .kpi-card:hover {
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: 0 14px 28px rgba(88, 86, 214, 0.14);
+  }
+  .section {
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .section-hdr {
+    background: linear-gradient(90deg, rgba(0, 122, 255, 0.06) 0%, rgba(88, 86, 214, 0.04) 100%);
+  }
+  .meta-card {
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .btn-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(0);
+    animation: appleRipple 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  @keyframes appleRipple {
+    to { transform: scale(4); opacity: 0; }
+  }
+  @keyframes kpiPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  .kpi-pop { animation: kpiPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 </style>
 </head>
 <body>
@@ -1447,6 +1529,20 @@ if (initSaved?.late?.length) initSaved.late.forEach(r => addLateRow(r));
 else addLateRow();
 renderRefsTab();
 renderAdminAll();
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".btn, .tab-btn, .admin-pill");
+  if (!btn) return;
+  const r = document.createElement("span");
+  r.className = "btn-ripple";
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  r.style.width = r.style.height = size + "px";
+  r.style.left = (e.clientX - rect.left - size / 2) + "px";
+  r.style.top = (e.clientY - rect.top - size / 2) + "px";
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 580);
+});
 </script>
 </body>
 </html>
