@@ -1132,8 +1132,8 @@
               <th class="num" style="width:10%;">Люди факт (Д)</th>
               <th class="num" style="width:10%;">Люди план (Н)</th>
               <th class="num" style="width:10%;">Люди факт (Н)</th>
-              <th class="num" style="width:12%;">Часы (День)</th>
-              <th class="num" style="width:12%;">Часы (Ночь)</th>
+              <th class="num" style="width:12%;">Часы-Факт (День)</th>
+              <th class="num" style="width:12%;">Часы-Факт (Ночь)</th>
               <th class="num" style="width:14%;">Итого часов</th>
             </tr>
           </thead>
@@ -1247,30 +1247,32 @@
       </div>
     </section>
 
-    <!-- Block 5: Остатки на приход (special color-coded alert block) -->
+    <!-- Block 6: Остатки на приход (special color-coded alert block with dynamic rows) -->
     <section class="section section-incoming level-green" id="secIncoming">
       <div class="section-hdr">
         <span class="section-title" id="secTitle5">6. Остатки на приход (непринятый груз)</span>
-        <span class="inc-badge level-green" id="incStatusBadge">НОРМА (до 15)</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="inc-badge level-green" id="incStatusBadge">НОРМА (до 15)</span>
+          <button class="btn btn-sm btn-primary no-print" id="btnAddIncoming">+ Добавить строку</button>
+        </div>
       </div>
       <div class="section-body">
         <table>
           <thead>
             <tr>
-              <th style="width:28%;">Показатель</th>
-              <th class="num" style="width:16%;">Количество (мест)</th>
-              <th style="width:24%;">Остаток с какого времени</th>
+              <th class="num" style="width:18%;">Кол-во (мест)</th>
+              <th style="width:26%;">Остаток с какого времени</th>
               <th>Комментарий / причина задержки приёмки</th>
+              <th class="center no-print" style="width:46px;"></th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>Непринятый груз (не должно быть)</strong></td>
-              <td><input type="number" min="0" step="1" id="incomingRem" value="" placeholder="0" style="font-weight:700; font-size:16px;"></td>
-              <td><input type="datetime-local" id="incomingRemSince"></td>
-              <td><input type="text" id="incomingRemNote" placeholder="Если > 0, укажите причину..."></td>
+          <tbody id="incomingBody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td class="num" id="incomingTotal">0</td>
+              <td colspan="3"><strong>Итого непринятого груза (мест)</strong></td>
             </tr>
-          </tbody>
+          </tfoot>
         </table>
       </div>
     </section>
@@ -1307,6 +1309,11 @@
               </tr>
             </thead>
             <tbody id="sentTareBody"></tbody>
+          <datalist id="sentTareCities">
+            <option value="Екатеринбург"></option>
+            <option value="Москва"></option>
+            <option value="Новосибирск"></option>
+          </datalist>
           </table>
         </div>
       </div>
@@ -1550,7 +1557,6 @@ const DEFAULT_CONFIG = {
     "Грузчиков-Пермь",
     "Смарт-Стафф",
     "Азбука труда",
-    "Аутсорс 4 (резерв)",
     "ГПХ"
   ],
   directions: [
@@ -1599,8 +1605,8 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v21";
-const STORAGE_REPORT = "cdek_ios_report_v9";
+const STORAGE_CONFIG = "cdek_ios_config_v23";
+const STORAGE_REPORT = "cdek_ios_report_v10";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
@@ -1774,10 +1780,24 @@ function addSentTareRow(data = { type: "", qty: 0, city: "" }) {
   tr.innerHTML = `
     <td><input type="text" class="sent-tare-type" value="${escapeHtml(data.type || "")}" placeholder="Вид тары (паллеты, мешки...)"></td>
     <td><input type="number" min="0" step="1" class="sent-tare-qty" value="${data.qty ? data.qty : ""}" placeholder="0"></td>
-    <td><input type="text" class="sent-tare-city" value="${escapeHtml(data.city || "")}" placeholder="Город назначения"></td>
+    <td>
+      <input type="text" class="sent-tare-city" list="sentTareCities" value="${escapeHtml(data.city || "")}" placeholder="Выберите или введите город...">
+    </td>
     <td class="center no-print"><button class="btn-icon" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
   `;
   const body = document.getElementById("sentTareBody");
+  if (body) body.appendChild(tr);
+}
+
+function addIncomingRow(data = { qty: "", since: "", note: "" }) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td><input type="number" min="0" step="1" class="inc-qty" value="${data.qty ? data.qty : ""}" placeholder="0" style="font-weight:700; font-size:15px;"></td>
+    <td><input type="datetime-local" class="inc-since" value="${data.since || ""}"></td>
+    <td><input type="text" class="inc-note" value="${escapeHtml(data.note || "")}" placeholder="Причина / комментарий..."></td>
+    <td class="center no-print"><button class="btn-icon" onclick="this.closest('tr').remove(); recalculateAll();">✕</button></td>
+  `;
+  const body = document.getElementById("incomingBody");
   if (body) body.appendChild(tr);
 }
 
@@ -2014,7 +2034,12 @@ function recalculateAll() {
   });
 
   // Update Block 5 & KPI Card: Остатки на приход (color indication)
-  const incVal = num(document.getElementById("incomingRem")?.value);
+  let incVal = 0;
+  document.querySelectorAll("#incomingBody tr").forEach(tr => {
+    incVal += num(tr.querySelector(".inc-qty")?.value);
+  });
+  const incTotEl = document.getElementById("incomingTotal");
+  if (incTotEl) incTotEl.textContent = incVal;
   let incLevel = "level-green";
   let incLabel = "НОРМА (до 15)";
   let incIconCls = "kpi-icon-green";
@@ -2116,9 +2141,11 @@ function saveReport() {
       transit: document.querySelector(`.rem-transit[data-i="${i}"]`)?.value ?? 0,
       note: document.querySelector(`.rem-note[data-i="${i}"]`)?.value ?? ""
     })),
-    incomingRem: document.getElementById("incomingRem")?.value ?? "",
-    incomingRemSince: document.getElementById("incomingRemSince")?.value ?? "",
-    incomingRemNote: document.getElementById("incomingRemNote")?.value ?? "",
+    incoming: Array.from(document.querySelectorAll("#incomingBody tr")).map(tr => ({
+      qty: tr.querySelector(".inc-qty").value,
+      since: tr.querySelector(".inc-since").value,
+      note: tr.querySelector(".inc-note").value
+    })),
     tare: config.tareTypes.map((_, i) => ({
       out: document.querySelector(`.tare-out[data-i="${i}"]`)?.value ?? 0,
       note: document.querySelector(`.tare-note[data-i="${i}"]`)?.value ?? ""
@@ -2172,9 +2199,7 @@ function applyReportObj(d) {
       document.querySelector(`.rem-note[data-i="${i}"]`).value = r.note || "";
     }
   });
-  if (document.getElementById("incomingRem")) document.getElementById("incomingRem").value = (d.incomingRem && d.incomingRem != 0) ? d.incomingRem : "";
-  if (document.getElementById("incomingRemSince")) document.getElementById("incomingRemSince").value = d.incomingRemSince ?? "";
-  if (document.getElementById("incomingRemNote")) document.getElementById("incomingRemNote").value = d.incomingRemNote ?? "";
+
   if (d.tare) d.tare.forEach((t, i) => {
     const el = document.querySelector(`.tare-out[data-i="${i}"]`);
     if (el) { el.value = t.out ?? 0; document.querySelector(`.tare-note[data-i="${i}"]`).value = t.note || ""; }
@@ -2413,6 +2438,8 @@ document.getElementById("btnClearHistory").addEventListener("click", () => {
 document.getElementById("btnAddLate").addEventListener("click", () => { addLateRow(); saveReport(); });
 const _bast = document.getElementById("btnAddSentTare");
 if (_bast) _bast.addEventListener("click", () => { addSentTareRow(); saveReport(); });
+const _bai = document.getElementById("btnAddIncoming");
+if (_bai) _bai.addEventListener("click", () => { addIncomingRow(); saveReport(); });
 document.getElementById("btnPrint").addEventListener("click", async () => {
   if (!window.html2pdf) {
     showToast("Библиотека PDF не загружена — открываю печать");
@@ -2535,6 +2562,10 @@ document.getElementById("btnReset").addEventListener("click", () => {
     document.getElementById("sentTareBody").innerHTML = "";
     addSentTareRow();
   }
+  if (document.getElementById("incomingBody")) {
+    document.getElementById("incomingBody").innerHTML = "";
+    addIncomingRow();
+  }
   recalculateAll();
   showToast("Отчёт сброшен (наименования компаний сохранены)");
 });
@@ -2630,10 +2661,15 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     return `• ${dir}: ${val} мест (Собр: ${loc}, Габ: ${ov}, Транзит: ${tr})${note ? " — " + note : ""}`;
   }).filter(Boolean);
 
-  const incVal = num(document.getElementById("incomingRem")?.value);
-  const incSince = document.getElementById("incomingRemSince")?.value?.trim().replace("T", " ") || "";
-  const incNote = document.getElementById("incomingRemNote")?.value?.trim() || "";
-  const incLine = `${incVal} мест${incSince ? " (с " + incSince + ")" : ""}${incNote ? " — " + incNote : ""}`;
+  let incTotal = 0;
+  const incRows = Array.from(document.querySelectorAll("#incomingBody tr")).map(tr => {
+    const qty = num(tr.querySelector(".inc-qty").value);
+    const since = tr.querySelector(".inc-since").value.trim().replace("T", " ");
+    const note = tr.querySelector(".inc-note").value.trim();
+    incTotal += qty;
+    if (qty === 0 && !since && !note) return null;
+    return `• ${qty} мест${since ? " (с " + since + ")" : ""}${note ? " — " + note : ""}`;
+  }).filter(Boolean);
 
   const tareRows = config.tareTypes.map((name, i) => {
     const util = num(document.querySelector(`.tare-out[data-i="${i}"]`)?.value);
@@ -2677,7 +2713,8 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     `⏳ Готовый, но не отгруженный груз (итого: ${remTot}):`,
     remRows.length ? remRows.join("\n") : "• Нет",
     ``,
-    `📥 Остатки на приход (непринятый груз): ${incLine}`,
+    `📥 Остатки на приход (непринятый груз, итого: ${incTotal} мест):`,
+    incRows.length ? incRows.join("\n") : "• 0 мест",
     ``,
     `♻️ Утилизированная тара:`,
     tareRows.length ? tareRows.join("\n") : "• Нет",
@@ -2734,6 +2771,20 @@ if (document.getElementById("sentTareBody")) {
   document.getElementById("sentTareBody").innerHTML = "";
   if (initSaved?.sentTare?.length) initSaved.sentTare.forEach(r => addSentTareRow(r));
   else addSentTareRow();
+}
+if (document.getElementById("incomingBody")) {
+  document.getElementById("incomingBody").innerHTML = "";
+  if (initSaved?.incoming?.length) {
+    initSaved.incoming.forEach(r => addIncomingRow(r));
+  } else if (initSaved?.incomingRem || initSaved?.incomingRemSince || initSaved?.incomingRemNote) {
+    addIncomingRow({
+      qty: initSaved.incomingRem,
+      since: initSaved.incomingRemSince,
+      note: initSaved.incomingRemNote
+    });
+  } else {
+    addIncomingRow();
+  }
 }
 renderRefsTab();
 renderAdminAll();
