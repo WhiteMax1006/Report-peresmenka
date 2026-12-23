@@ -730,6 +730,34 @@
     background: linear-gradient(145deg, rgba(254,242,242,0.96), rgba(255,255,255,0.94));
     border-top: 3px solid #FF3B30;
   }
+
+  /* Productivity color indicators */
+  .kpi-card.kpi-prod {
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .kpi-card.kpi-prod.level-green {
+    background: linear-gradient(145deg, rgba(236,253,245,0.96), rgba(255,255,255,0.94));
+    border-top: 3px solid #34C759;
+  }
+  .kpi-card.kpi-prod.level-yellow {
+    background: linear-gradient(145deg, rgba(255,247,237,0.96), rgba(255,255,255,0.94));
+    border-top: 3px solid #FF9500;
+  }
+  .kpi-card.kpi-prod.level-red {
+    background: linear-gradient(145deg, rgba(254,242,242,0.96), rgba(255,255,255,0.94));
+    border-top: 3px solid #FF3B30;
+  }
+  .prod-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .prod-pill.level-green { background: #34C759; }
+  .prod-pill.level-yellow { background: #FF9500; }
+  .prod-pill.level-red { background: #FF3B30; }
+
   .kpi-icon-red { background: rgba(255, 59, 48, 0.14); color: #FF3B30; }
   .kpi-grid {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -829,10 +857,10 @@
       <div class="kpi-val" id="kpiProc">0</div>
       <div class="kpi-sub" id="kpiProcSub">День: 0 | Ночь: 0</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card kpi-prod level-red" id="kpiProdCard">
       <div class="kpi-top">
         <span class="kpi-lbl">Производительность</span>
-        <span class="kpi-icon-badge kpi-icon-green" aria-hidden="true">
+        <span class="kpi-icon-badge kpi-icon-red" id="kpiProdIcon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 14l4-4"/>
             <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
@@ -854,7 +882,7 @@
         </span>
       </div>
       <div class="kpi-val" id="kpiStaff">0.0</div>
-      <div class="kpi-sub" id="kpiStaffSub">Выход: Д 0/0 | Н 0/0</div>
+      <div class="kpi-sub" id="kpiStaffSub">Факт: Д 0/0 | Н 0/0</div>
     </div>
     <div class="kpi-card kpi-incoming level-green" id="kpiIncomingCard">
       <div class="kpi-top">
@@ -894,10 +922,10 @@
           <tbody>
             <tr>
               <td><strong>Обработано груза</strong></td>
-              <td><input type="number" min="0" step="1" id="procDay" value="0"></td>
-              <td><input type="number" min="0" step="1" id="procNight" value="0"></td>
+              <td><input type="number" min="0" step="1" id="procDay" value="" placeholder="0"></td>
+              <td><input type="number" min="0" step="1" id="procNight" value="" placeholder="0"></td>
               <td class="num"><strong id="procTotal">0</strong></td>
-              <td class="num"><strong id="prodTotal">0.00</strong></td>
+              <td class="num"><span id="prodTotal" class="prod-pill level-red">0.00</span></td>
             </tr>
             <tr>
               <td>Всего отработанных часов</td>
@@ -905,6 +933,33 @@
               <td class="num" id="hrsNightDisplay">0.0</td>
               <td class="num"><strong id="hrsTotalDisplay">0.0</strong></td>
               <td class="num" id="prodSplitDisplay">Д: 0.00 | Н: 0.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- Block 2 (NEW): Полнота выдачи на ПВЗ -->
+    <section class="section">
+      <div class="section-hdr">
+        <span class="section-title" id="secTitlePvz">2. Полнота выдачи на ПВЗ</span>
+        <span class="badge">%</span>
+      </div>
+      <div class="section-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%;">Показатель</th>
+              <th class="num" style="width:20%;">Сколько процентов (%)</th>
+              <th>Примечание</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Полнота выдачи на ПВЗ</strong></td>
+              <td><input type="number" min="0" max="100" step="0.1" id="pvzPercent" value="" placeholder="0"></td>
+              <td><input type="text" id="pvzNote" placeholder="Примечание..."></td>
             </tr>
           </tbody>
         </table>
@@ -923,9 +978,9 @@
             <tr>
               <th style="width:22%;">Категория / компания</th>
               <th class="num" style="width:10%;">Люди план (Д)</th>
-              <th class="num" style="width:10%;">Люди выход (Д)</th>
+              <th class="num" style="width:10%;">Люди факт (Д)</th>
               <th class="num" style="width:10%;">Люди план (Н)</th>
-              <th class="num" style="width:10%;">Люди выход (Н)</th>
+              <th class="num" style="width:10%;">Люди факт (Н)</th>
               <th class="num" style="width:12%;">Часы (День)</th>
               <th class="num" style="width:12%;">Часы (Ночь)</th>
               <th class="num" style="width:14%;">Итого часов</th>
@@ -934,12 +989,12 @@
           <tbody>
             <tr>
               <td><strong>Штатный персонал</strong></td>
-              <td><input type="number" min="0" step="1" id="stPeoplePlanD" value="0"></td>
-              <td><input type="number" min="0" step="1" id="stPeopleFactD" value="0"></td>
-              <td><input type="number" min="0" step="1" id="stPeoplePlanN" value="0"></td>
-              <td><input type="number" min="0" step="1" id="stPeopleFactN" value="0"></td>
-              <td><input type="number" min="0" step="0.5" id="stHoursD" value="0"></td>
-              <td><input type="number" min="0" step="0.5" id="stHoursN" value="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeoplePlanD" value="" placeholder="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeopleFactD" value="" placeholder="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeoplePlanN" value="" placeholder="0"></td>
+              <td><input type="number" min="0" step="1" id="stPeopleFactN" value="" placeholder="0"></td>
+              <td><input type="number" min="0" step="0.5" id="stHoursD" value="" placeholder="0"></td>
+              <td><input type="number" min="0" step="0.5" id="stHoursN" value="" placeholder="0"></td>
               <td class="num"><strong id="stTotalH">0.0</strong></td>
             </tr>
           </tbody>
@@ -1040,15 +1095,17 @@
         <table>
           <thead>
             <tr>
-              <th style="width:36%;">Показатель</th>
-              <th class="num" style="width:20%;">Количество (мест)</th>
+              <th style="width:28%;">Показатель</th>
+              <th class="num" style="width:16%;">Количество (мест)</th>
+              <th style="width:24%;">Остаток с какого времени</th>
               <th>Комментарий / причина задержки приёмки</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><strong>Непринятый груз (не должно быть)</strong></td>
-              <td><input type="number" min="0" step="1" id="incomingRem" value="0" style="font-weight:700; font-size:16px;"></td>
+              <td><input type="number" min="0" step="1" id="incomingRem" value="" placeholder="0" style="font-weight:700; font-size:16px;"></td>
+              <td><input type="datetime-local" id="incomingRemSince"></td>
               <td><input type="text" id="incomingRemNote" placeholder="Если > 0, укажите причину..."></td>
             </tr>
           </tbody>
@@ -1371,8 +1428,8 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v15";
-const STORAGE_REPORT = "cdek_ios_report_v8";
+const STORAGE_CONFIG = "cdek_ios_config_v16";
+const STORAGE_REPORT = "cdek_ios_report_v9";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
@@ -1380,6 +1437,34 @@ let chartProc = null, chartHrs = null, chartRem = null;
 if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
 
 function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function toDativeFio(fio) {
+  if (!fio || fio === "—") return fio;
+  const parts = fio.trim().split(/\s+/);
+  const res = parts.map((w, idx) => {
+    const low = w.toLowerCase();
+    // Surname (idx 0)
+    if (idx === 0) {
+      if (/(ов|ев|ёв|ин|ын)$/.test(low)) return w + "у";
+      if (/(ий|ый)$/.test(low)) return w.slice(0, -2) + "ому";
+      if (/(ой)$/.test(low)) return w.slice(0, -2) + "ому";
+      if (/(ова|ева|ёва|ина|ына)$/.test(low)) return w.slice(0, -1) + "ой";
+      if (/(ая)$/.test(low)) return w.slice(0, -2) + "ой";
+      if (/[ьй]$/.test(low)) return w.slice(0, -1) + "ю";
+      return w;
+    }
+    // First name & Patronymic
+    if (/(вич)$/.test(low)) return w + "у";
+    if (/(вна)$/.test(low)) return w.slice(0, -1) + "е";
+    if (/(ий)$/.test(low)) return w.slice(0, -1) + "ю";
+    if (/(й|ь)$/.test(low)) return w.slice(0, -1) + "ю";
+    if (/(а|я)$/.test(low)) return w.slice(0, -1) + (low.endsWith("я") ? "е" : "е");
+    if (/[бвгджзклмнпрстфхцчшщ]$/.test(low)) return w + "у";
+    return w;
+  });
+  return res.join(" ");
+}
+
 function num(v) { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) || n < 0 ? 0 : n; }
 
 function showToast(msg) {
@@ -1455,12 +1540,12 @@ function rebuildDynamicUI() {
   document.getElementById("outsourceBody").innerHTML = config.outsource.map((name, i) => `
     <tr>
       <td><input type="text" class="out-name" data-i="${i}" value="${escapeHtml(name)}"></td>
-      <td><input type="number" min="0" step="1" class="out-ppd" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="1" class="out-pfd" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="1" class="out-ppn" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="1" class="out-pfn" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="0.5" class="out-hd" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="0.5" class="out-hn" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="out-ppd" data-i="${i}" value="" placeholder="0"></td>
+      <td><input type="number" min="0" step="1" class="out-pfd" data-i="${i}" value="" placeholder="0"></td>
+      <td><input type="number" min="0" step="1" class="out-ppn" data-i="${i}" value="" placeholder="0"></td>
+      <td><input type="number" min="0" step="1" class="out-pfn" data-i="${i}" value="" placeholder="0"></td>
+      <td><input type="number" min="0" step="0.5" class="out-hd" data-i="${i}" value="" placeholder="0"></td>
+      <td><input type="number" min="0" step="0.5" class="out-hn" data-i="${i}" value="" placeholder="0"></td>
       <td class="num"><strong id="outTotH_${i}">0.0</strong></td>
     </tr>
   `).join("");
@@ -1468,9 +1553,9 @@ function rebuildDynamicUI() {
   document.getElementById("remBody").innerHTML = config.directions.map((dir, i) => `
     <tr>
       <td><strong>${escapeHtml(dir)}</strong></td>
-      <td><input type="number" min="0" step="1" class="rem-local" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="1" class="rem-oversize" data-i="${i}" value="0"></td>
-      <td><input type="number" min="0" step="1" class="rem-transit" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="rem-local" data-i="${i}" value="" placeholder="0"></td>
+      <td><input type="number" min="0" step="1" class="rem-oversize" data-i="${i}" value="" placeholder="0"></td>
+      <td><input type="number" min="0" step="1" class="rem-transit" data-i="${i}" value="" placeholder="0"></td>
       <td class="num"><strong id="remRowTot_${i}">0</strong></td>
       <td class="num">
         <div class="bar-wrap">
@@ -1485,7 +1570,7 @@ function rebuildDynamicUI() {
   document.getElementById("tareBody").innerHTML = config.tareTypes.map((name, i) => `
     <tr>
       <td><strong>${escapeHtml(name)}</strong></td>
-      <td><input type="number" min="0" step="1" class="tare-out" data-i="${i}" value="0"></td>
+      <td><input type="number" min="0" step="1" class="tare-out" data-i="${i}" value="" placeholder="0"></td>
       <td><input type="text" class="tare-note" data-i="${i}" placeholder="—"></td>
     </tr>
   `).join("");
@@ -1517,7 +1602,7 @@ function addSentTareRow(data = { type: "", qty: 0, city: "" }) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
     <td><input type="text" class="sent-tare-type" value="${escapeHtml(data.type || "")}" placeholder="Вид тары (паллеты, мешки...)"></td>
-    <td><input type="number" min="0" step="1" class="sent-tare-qty" value="${data.qty ?? 0}"></td>
+    <td><input type="number" min="0" step="1" class="sent-tare-qty" value="${data.qty ? data.qty : ""}" placeholder="0"></td>
     <td><input type="text" class="sent-tare-city" value="${escapeHtml(data.city || "")}" placeholder="Город назначения"></td>
     <td class="center no-print"><button class="btn-icon" onclick="this.closest('tr').remove(); saveReport();">✕</button></td>
   `;
@@ -1790,10 +1875,27 @@ function recalculateAll() {
   document.getElementById("kpiRem").textContent = remTotal;
   document.getElementById("kpiProc").textContent = procAll;
   document.getElementById("kpiProcSub").textContent = `День: ${procD} | Ночь: ${procN}`;
+  // Productivity color indicator: >= 63.4 green, 61..63.39 yellow, < 61 red
+  let prodLevel = "level-red";
+  let prodIconCls = "kpi-icon-red";
+  if (prodAll >= 63.4) {
+    prodLevel = "level-green";
+    prodIconCls = "kpi-icon-green";
+  } else if (prodAll >= 61) {
+    prodLevel = "level-yellow";
+    prodIconCls = "kpi-icon-orange";
+  }
+  const kpiProdCard = document.getElementById("kpiProdCard");
+  const kpiProdIcon = document.getElementById("kpiProdIcon");
+  const prodPillEl = document.getElementById("prodTotal");
+  if (kpiProdCard) kpiProdCard.className = `kpi-card kpi-prod ${prodLevel}`;
+  if (kpiProdIcon) kpiProdIcon.className = `kpi-icon-badge ${prodIconCls}`;
+  if (prodPillEl) prodPillEl.className = `prod-pill ${prodLevel}`;
+
   document.getElementById("kpiProd").textContent = prodAll.toFixed(2);
   document.getElementById("kpiProdSub").innerHTML = `ед. / чел-час<br>День: ${prodD.toFixed(2)} | Ночь: ${prodN.toFixed(2)}`;
   document.getElementById("kpiStaff").textContent = totHAll.toFixed(1);
-  document.getElementById("kpiStaffSub").textContent = `Выход: Д ${totPFactD}/${totPPlanD} | Н ${totPFactN}/${totPPlanN}`;
+  document.getElementById("kpiStaffSub").textContent = `Факт: Д ${totPFactD}/${totPPlanD} | Н ${totPFactN}/${totPPlanN}`;
 
   saveReport();
   if (document.getElementById("tab-charts").classList.contains("active")) updateCharts();
@@ -1812,6 +1914,8 @@ function saveReport() {
     metaHandoverTo: document.getElementById("metaHandoverTo").value,
     procDay: document.getElementById("procDay").value,
     procNight: document.getElementById("procNight").value,
+    pvzPercent: document.getElementById("pvzPercent")?.value ?? "",
+    pvzNote: document.getElementById("pvzNote")?.value ?? "",
     stPeoplePlanD: document.getElementById("stPeoplePlanD").value,
     stPeopleFactD: document.getElementById("stPeopleFactD").value,
     stPeoplePlanN: document.getElementById("stPeoplePlanN").value,
@@ -1840,7 +1944,8 @@ function saveReport() {
       transit: document.querySelector(`.rem-transit[data-i="${i}"]`)?.value ?? 0,
       note: document.querySelector(`.rem-note[data-i="${i}"]`)?.value ?? ""
     })),
-    incomingRem: document.getElementById("incomingRem")?.value ?? 0,
+    incomingRem: document.getElementById("incomingRem")?.value ?? "",
+    incomingRemSince: document.getElementById("incomingRemSince")?.value ?? "",
     incomingRemNote: document.getElementById("incomingRemNote")?.value ?? "",
     tare: config.tareTypes.map((_, i) => ({
       out: document.querySelector(`.tare-out[data-i="${i}"]`)?.value ?? 0,
@@ -1863,7 +1968,9 @@ function applyReportObj(d) {
   if (d.metaSupervisor && config.supervisors.includes(d.metaSupervisor)) document.getElementById("metaSupervisor").value = d.metaSupervisor;
   if (d.metaHandoverTo && config.supervisors.includes(d.metaHandoverTo)) document.getElementById("metaHandoverTo").value = d.metaHandoverTo;
   document.getElementById("procDay").value = d.procDay ?? 0;
-  document.getElementById("procNight").value = d.procNight ?? 0;
+  document.getElementById("procNight").value = (d.procNight && d.procNight != 0) ? d.procNight : "";
+  if (document.getElementById("pvzPercent")) document.getElementById("pvzPercent").value = (d.pvzPercent && d.pvzPercent != 0) ? d.pvzPercent : "";
+  if (document.getElementById("pvzNote")) document.getElementById("pvzNote").value = d.pvzNote ?? "";
   document.getElementById("stPeoplePlanD").value = d.stPeoplePlanD ?? 0;
   document.getElementById("stPeopleFactD").value = d.stPeopleFactD ?? 0;
   document.getElementById("stPeoplePlanN").value = d.stPeoplePlanN ?? 0;
@@ -1893,7 +2000,8 @@ function applyReportObj(d) {
       document.querySelector(`.rem-note[data-i="${i}"]`).value = r.note || "";
     }
   });
-  if (document.getElementById("incomingRem")) document.getElementById("incomingRem").value = d.incomingRem ?? 0;
+  if (document.getElementById("incomingRem")) document.getElementById("incomingRem").value = (d.incomingRem && d.incomingRem != 0) ? d.incomingRem : "";
+  if (document.getElementById("incomingRemSince")) document.getElementById("incomingRemSince").value = d.incomingRemSince ?? "";
   if (document.getElementById("incomingRemNote")) document.getElementById("incomingRemNote").value = d.incomingRemNote ?? "";
   if (d.tare) d.tare.forEach((t, i) => {
     const el = document.querySelector(`.tare-out[data-i="${i}"]`);
@@ -2061,7 +2169,7 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
 
 document.getElementById("btnReset").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_REPORT);
-  document.querySelectorAll('#tab-report input[type="number"]').forEach(el => el.value = 0);
+  document.querySelectorAll('#tab-report input[type="number"]').forEach(el => el.value = "");
   document.querySelectorAll('#tab-report input[type="text"], #tab-report input[type="time"], #tab-report input[type="datetime-local"]').forEach(el => el.value = "");
   document.getElementById("lateBody").innerHTML = "";
   addLateRow();
@@ -2078,7 +2186,10 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const time = document.getElementById("metaTime").value;
   const shift = document.getElementById("metaShift").value;
   const sup = document.getElementById("metaSupervisor").value || "—";
-  const to = document.getElementById("metaHandoverTo").value || "—";
+  const toRaw = document.getElementById("metaHandoverTo").value || "—";
+  const to = toDativeFio(toRaw);
+  const pvzPct = document.getElementById("pvzPercent")?.value?.trim();
+  const pvzNote = document.getElementById("pvzNote")?.value?.trim() || "";
   const procD = num(document.getElementById("procDay").value);
   const procN = num(document.getElementById("procNight").value);
   const remTot = document.getElementById("remTotal").textContent;
@@ -2095,13 +2206,20 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   const stHD = num(document.getElementById("stHoursD").value);
   const stHN = num(document.getElementById("stHoursN").value);
   if (stPFactD || stPFactN || stHD || stHN) staffRows.push(`• Штат: Д ${stPFactD} чел. (${stHD} ч) | Н ${stPFactN} чел. (${stHN} ч)`);
-  
+
+  let gphPD = 0, gphPN = 0, gphHD = 0, gphHN = 0;
+  let outPD = 0, outPN = 0, outHD = 0, outHN = 0;
   config.outsource.forEach((_, i) => {
     const name = document.querySelector(`.out-name[data-i="${i}"]`)?.value?.trim() || config.outsource[i];
     const pfd = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value);
     const pfn = num(document.querySelector(`.out-pfn[data-i="${i}"]`)?.value);
     const hd = num(document.querySelector(`.out-hd[data-i="${i}"]`)?.value);
     const hn = num(document.querySelector(`.out-hn[data-i="${i}"]`)?.value);
+    if (name.toLowerCase().includes("гпх")) {
+      gphPD += pfd; gphPN += pfn; gphHD += hd; gphHN += hn;
+    } else {
+      outPD += pfd; outPN += pfn; outHD += hd; outHN += hn;
+    }
     if (pfd || pfn || hd || hn) staffRows.push(`• ${name}: Д ${pfd} чел. (${hd} ч) | Н ${pfn} чел. (${hn} ч)`);
   });
 
@@ -2126,8 +2244,9 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
   }).filter(Boolean);
 
   const incVal = num(document.getElementById("incomingRem")?.value);
+  const incSince = document.getElementById("incomingRemSince")?.value?.trim().replace("T", " ") || "";
   const incNote = document.getElementById("incomingRemNote")?.value?.trim() || "";
-  const incLine = `${incVal} мест${incNote ? " (" + incNote + ")" : ""}`;
+  const incLine = `${incVal} мест${incSince ? " (с " + incSince + ")" : ""}${incNote ? " — " + incNote : ""}`;
 
   const tareRows = config.tareTypes.map((name, i) => {
     const util = num(document.querySelector(`.tare-out[data-i="${i}"]`)?.value);
@@ -2151,9 +2270,15 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     `🤝 Смену сдал: ${to}`,
     ``,
     `📊 Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
-    `⚡ Производительность: ${prod} ед./ч (День: ${prodD} | Ночь: ${prodN}) | Всего часов задействовано Штат+Аутсорс: ${hrs} ч`,
+    `⚡ Производительность: ${prod} ед./ч (День: ${prodD} | Ночь: ${prodN})`,
+    `⏱ Всего часов задействовано (Штат + Аутсорс + ГПХ): ${hrs} ч`,
+    `   • Штат: Д ${stPFactD} чел. (${stHD} ч) | Н ${stPFactN} чел. (${stHN} ч)`,
+    `   • Аутсорс (без Штат и ГПХ): Д ${outPD} чел. (${outHD} ч) | Н ${outPN} чел. (${outHN} ч)`,
+    `   • ГПХ: Д ${gphPD} чел. (${gphHD} ч) | Н ${gphPN} чел. (${gphHN} ч)`,
     ``,
-    `👥 Персонал и часы:`,
+    `📈 Полнота выдачи на ПВЗ: ${pvzPct ? pvzPct + "%" : "—"}${pvzNote ? " (" + pvzNote + ")" : ""}`,
+    ``,
+    `👥 Персонал и часы (подробно):`,
     staffRows.length ? staffRows.join("\n") : "• Нет данных",
     ``,
     `🚛 Опоздавшие магистрали:`,
