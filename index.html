@@ -855,6 +855,65 @@
     .ny-garland, .ny-snow-layer { display: none !important; }
   }
 
+
+  /* Outsource Plan vs Fact Mini Chart inside Block 2 */
+  .out-chart-card {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(245, 243, 255, 0.92) 100%);
+    border: 1px solid rgba(88, 86, 214, 0.16);
+    box-shadow: 0 4px 16px rgba(88, 86, 214, 0.07);
+  }
+  .out-chart-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .out-chart-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ios-label);
+    letter-spacing: -0.01em;
+  }
+  .out-chart-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .out-pct-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(88, 86, 214, 0.1);
+    color: var(--ios-indigo);
+    font-variant-numeric: tabular-nums;
+  }
+  .out-pct-badge.level-green { background: rgba(52, 199, 89, 0.16); color: #1E7E34; }
+  .out-pct-badge.level-yellow { background: rgba(255, 149, 0, 0.18); color: #B25E00; }
+  .out-pct-badge.level-red { background: rgba(255, 59, 48, 0.15); color: #C62828; }
+  .out-chart-wrap {
+    position: relative;
+    height: 220px;
+    width: 100%;
+  }
+  @media print {
+    .out-chart-card {
+      margin-top: 6px !important;
+      padding: 6px 10px !important;
+      border-radius: 8px !important;
+      box-shadow: none !important;
+      break-inside: avoid !important;
+    }
+    .out-chart-wrap { height: 150px !important; }
+    .out-chart-title { font-size: 8.5px !important; }
+    .out-pct-badge { font-size: 7px !important; padding: 1.5px 5px !important; }
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -1114,6 +1173,17 @@
             <div class="staff-screen-title">🏢 Все сторонние компании (без штата)</div>
             <div class="staff-screen-main" id="screenOutPeople">0 чел.</div>
             <div class="staff-screen-sub" id="screenOutHours">Часы: 0.0 ч (Д: 0.0 | Н: 0.0)</div>
+          </div>
+        </div>
+        <div class="out-chart-card">
+          <div class="out-chart-hdr">
+            <span class="out-chart-title">📊 Анализ выхода аутсорса: План vs Факт (% выполнения)</span>
+            <div class="out-chart-badges" id="outChartBadges">
+              <span class="out-pct-badge">Итого: 0%</span>
+            </div>
+          </div>
+          <div class="out-chart-wrap">
+            <canvas id="chartOutsourcePlanFact"></canvas>
           </div>
         </div>
       </div>
@@ -1529,12 +1599,12 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v18";
+const STORAGE_CONFIG = "cdek_ios_config_v19";
 const STORAGE_REPORT = "cdek_ios_report_v9";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
-let chartProc = null, chartHrs = null, chartRem = null;
+let chartProc = null, chartHrs = null, chartRem = null, chartOutPF = null;
 if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
 
 function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -1999,6 +2069,7 @@ function recalculateAll() {
   document.getElementById("kpiStaffSub").textContent = `Факт: Д ${totPFactD}/${totPPlanD} | Н ${totPFactN}/${totPPlanN}`;
 
   saveReport();
+  updateOutsourcePlanFactChart();
   if (document.getElementById("tab-charts").classList.contains("active")) updateCharts();
 }
 
@@ -2111,6 +2182,126 @@ function applyReportObj(d) {
 }
 
 // Charts
+
+function updateOutsourcePlanFactChart() {
+  const canvas = document.getElementById("chartOutsourcePlanFact");
+  const badgesEl = document.getElementById("outChartBadges");
+  if (!canvas || !window.Chart) return;
+
+  const targets = [
+    { key: "смарт", label: "Смарт-Стафф" },
+    { key: "азбука", label: "Азбука труда" },
+    { key: "грузчик", label: "Грузчиков-Пермь" }
+  ];
+
+  const dataMap = targets.map(t => ({ label: t.label, plan: 0, fact: 0 }));
+
+  config.outsource.forEach((_, i) => {
+    const nameRaw = (document.querySelector(`.out-name[data-i="${i}"]`)?.value || config.outsource[i] || "").toLowerCase();
+    const plan = num(document.querySelector(`.out-ppd[data-i="${i}"]`)?.value) + num(document.querySelector(`.out-ppn[data-i="${i}"]`)?.value);
+    const fact = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value) + num(document.querySelector(`.out-pfn[data-i="${i}"]`)?.value);
+    targets.forEach((t, idx) => {
+      if (nameRaw.includes(t.key)) {
+        dataMap[idx].plan += plan;
+        dataMap[idx].fact += fact;
+      }
+    });
+  });
+
+  const totPlan = dataMap.reduce((s, x) => s + x.plan, 0);
+  const totFact = dataMap.reduce((s, x) => s + x.fact, 0);
+
+  const labels = [...dataMap.map(x => x.label), "Общий итог"];
+  const planArr = [...dataMap.map(x => x.plan), totPlan];
+  const factArr = [...dataMap.map(x => x.fact), totFact];
+  const pctArr = labels.map((_, idx) => planArr[idx] > 0 ? Math.round((factArr[idx] / planArr[idx]) * 100) : 0);
+
+  if (badgesEl) {
+    badgesEl.innerHTML = labels.map((lbl, idx) => {
+      const p = planArr[idx];
+      const f = factArr[idx];
+      const pct = pctArr[idx];
+      let cls = "";
+      if (p > 0) {
+        if (pct >= 100) cls = "level-green";
+        else if (pct >= 80) cls = "level-yellow";
+        else cls = "level-red";
+      }
+      const shortLbl = lbl === "Общий итог" ? "Общий" : lbl;
+      return `<span class="out-pct-badge ${cls}">${shortLbl}: ${p > 0 ? pct + "%" : "—"} (${f}/${p})</span>`;
+    }).join("");
+  }
+
+  if (chartOutPF) chartOutPF.destroy();
+  chartOutPF = new Chart(canvas, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: "План (чел.)",
+          data: planArr,
+          backgroundColor: "rgba(88, 86, 214, 0.32)",
+          borderColor: "#5856D6",
+          borderWidth: 1.5,
+          borderRadius: 8
+        },
+        {
+          label: "Факт (чел.)",
+          data: factArr,
+          backgroundColor: factArr.map((f, idx) => {
+            const p = planArr[idx];
+            if (p === 0) return "rgba(0, 122, 255, 0.75)";
+            const pct = (f / p) * 100;
+            if (pct >= 100) return "rgba(52, 199, 89, 0.88)";
+            if (pct >= 80) return "rgba(255, 149, 0, 0.88)";
+            return "rgba(255, 59, 48, 0.88)";
+          }),
+          borderRadius: 8
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: "top",
+          labels: { font: { size: 11, weight: "600" }, boxWidth: 12, usePointStyle: true }
+        },
+        datalabels: {
+          anchor: "end",
+          align: "top",
+          color: "#1C1C1E",
+          font: { weight: "700", size: 10 },
+          formatter: (val, ctx) => {
+            if (ctx.datasetIndex === 1) {
+              const p = planArr[ctx.dataIndex];
+              if (p > 0) return `${val} (${Math.round((val / p) * 100)}%)`;
+            }
+            return val > 0 ? val : "";
+          }
+        },
+        tooltip: {
+          callbacks: {
+            afterBody: (items) => {
+              const idx = items[0].dataIndex;
+              const p = planArr[idx];
+              const f = factArr[idx];
+              return p > 0 ? `Выполнение плана: ${((f / p) * 100).toFixed(1)}%` : "План не задан";
+            }
+          }
+        }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: "rgba(88, 86, 214, 0.08)" } },
+        x: { ticks: { font: { size: 11, weight: "600" } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
 function updateCharts() {
   if (!window.Chart) return;
   const procD = num(document.getElementById("procDay").value);
