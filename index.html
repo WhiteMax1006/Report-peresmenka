@@ -1599,7 +1599,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v20";
+const STORAGE_CONFIG = "cdek_ios_config_v21";
 const STORAGE_REPORT = "cdek_ios_report_v9";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -2581,6 +2581,35 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     if (pfd || pfn || hd || hn) staffRows.push(`• ${name}: Д ${pfd} чел. (${hd} ч) | Н ${pfn} чел. (${hn} ч)`);
   });
 
+  // Outsource Plan vs Fact analysis for MAX (Смарт-Стафф, Азбука труда, Грузчиков-Пермь + Итого)
+  const pfTargets = [
+    { key: "смарт", label: "Смарт-Стафф" },
+    { key: "азбука", label: "Азбука труда" },
+    { key: "грузчик", label: "Грузчиков-Пермь" }
+  ];
+  const pfMap = pfTargets.map(t => ({ label: t.label, plan: 0, fact: 0 }));
+  config.outsource.forEach((_, i) => {
+    const nameRaw = (document.querySelector(`.out-name[data-i="${i}"]`)?.value || config.outsource[i] || "").toLowerCase();
+    const p = num(document.querySelector(`.out-ppd[data-i="${i}"]`)?.value) + num(document.querySelector(`.out-ppn[data-i="${i}"]`)?.value);
+    const f = num(document.querySelector(`.out-pfd[data-i="${i}"]`)?.value) + num(document.querySelector(`.out-pfn[data-i="${i}"]`)?.value);
+    pfTargets.forEach((t, idx) => {
+      if (nameRaw.includes(t.key)) {
+        pfMap[idx].plan += p;
+        pfMap[idx].fact += f;
+      }
+    });
+  });
+  const pfTotP = pfMap.reduce((s, x) => s + x.plan, 0);
+  const pfTotF = pfMap.reduce((s, x) => s + x.fact, 0);
+  const makePfLine = (lbl, f, p, isTotal = false) => {
+    if (p === 0) return `${isTotal ? "∑" : "•"} ${lbl}: ${f}/0 чел. (план не задан)`;
+    const pct = Math.round((f / p) * 100);
+    const icon = pct >= 100 ? "🟢" : (pct >= 80 ? "🟡" : "🔴");
+    return `${isTotal ? "∑" : "•"} ${lbl}: ${icon} ${pct}% (${f} из ${p} чел.)`;
+  };
+  const outAnalysisLines = pfMap.map(x => makePfLine(x.label, x.fact, x.plan));
+  outAnalysisLines.push(makePfLine("Общий итог", pfTotF, pfTotP, true));
+
   const lateRows = Array.from(document.querySelectorAll("#lateBody tr")).map(tr => {
     const dir = tr.querySelector(".late-dir").value.trim();
     const carrier = tr.querySelector(".late-carrier").value.trim();
@@ -2638,6 +2667,9 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     ``,
     `👥 Персонал и часы (подробно):`,
     staffRows.length ? staffRows.join("\n") : "• Нет данных",
+    ``,
+    `📊 Анализ выхода аутсорса (План / Факт):`,
+    outAnalysisLines.join("\n"),
     ``,
     `🚛 Опоздавшие магистрали:`,
     lateRows.length ? lateRows.join("\n") : "• Нет",
