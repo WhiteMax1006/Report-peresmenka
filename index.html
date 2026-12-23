@@ -1120,7 +1120,7 @@
     <!-- Block 2: People and Hours Split -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle2">2. Персонал и часы</span>
+        <span class="section-title" id="secTitle2">3. Персонал и часы</span>
         <span class="badge">План vs Факт</span>
       </div>
       <div class="section-body">
@@ -1192,7 +1192,7 @@
     <!-- Block 3 -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle3">3. Опоздавшие магистрали</span>
+        <span class="section-title" id="secTitle3">4. Опоздавшие магистрали</span>
         <button class="btn btn-sm btn-primary no-print" id="btnAddLate">+ Добавить рейс</button>
       </div>
       <div class="section-body">
@@ -1215,7 +1215,7 @@
     <!-- Block 4 -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle4">4. Готовый, но не отгруженный груз</span>
+        <span class="section-title" id="secTitle4">5. Готовый, но не отгруженный груз</span>
         <span class="badge">По направлениям</span>
       </div>
       <div class="section-body">
@@ -1250,7 +1250,7 @@
     <!-- Block 5: Остатки на приход (special color-coded alert block) -->
     <section class="section section-incoming level-green" id="secIncoming">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle5">5. Остатки на приход (непринятый груз)</span>
+        <span class="section-title" id="secTitle5">6. Остатки на приход (непринятый груз)</span>
         <span class="inc-badge level-green" id="incStatusBadge">НОРМА (до 15)</span>
       </div>
       <div class="section-body">
@@ -1278,7 +1278,7 @@
     <!-- Block 6 -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle6">6. Утилизированная тара</span>
+        <span class="section-title" id="secTitle6">7. Утилизированная тара</span>
       </div>
       <div class="section-body">
         <table>
@@ -1535,11 +1535,11 @@
 const DEFAULT_CONFIG = {
   siteTitle: "Отчёт по пересменке склада",
   sec1: "1. Обработано за смену и производительность",
-  sec2: "2. Персонал и часы",
-  sec3: "3. Опоздавшие магистрали",
-  sec4: "4. Готовый, но не отгруженный груз",
-  sec5: "5. Остатки на приход (непринятый груз)",
-  sec6: "6. Утилизированная тара",
+  sec2: "3. Персонал и часы",
+  sec3: "4. Опоздавшие магистрали",
+  sec4: "5. Готовый, но не отгруженный груз",
+  sec5: "6. Остатки на приход (непринятый груз)",
+  sec6: "7. Утилизированная тара",
   supervisors: [
     "Зубарев Николай Николаевич",
     "Мальцев Вадим Александрович",
@@ -1599,7 +1599,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v19";
+const STORAGE_CONFIG = "cdek_ios_config_v20";
 const STORAGE_REPORT = "cdek_ios_report_v9";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -1670,7 +1670,7 @@ function applyTitles() {
   document.getElementById("secTitle3").textContent = config.sec3;
   document.getElementById("secTitle4").textContent = config.sec4;
   document.getElementById("secTitle5").textContent = config.sec5;
-  if (document.getElementById("secTitle6")) document.getElementById("secTitle6").textContent = config.sec6 || "6. Утилизированная тара";
+  if (document.getElementById("secTitle6")) document.getElementById("secTitle6").textContent = config.sec6 || "7. Утилизированная тара";
 }
 
 // Main Tabs
@@ -2139,16 +2139,16 @@ function applyReportObj(d) {
   if (d.metaShift) document.getElementById("metaShift").value = d.metaShift;
   if (d.metaSupervisor && config.supervisors.includes(d.metaSupervisor)) document.getElementById("metaSupervisor").value = d.metaSupervisor;
   if (d.metaHandoverTo && config.supervisors.includes(d.metaHandoverTo)) document.getElementById("metaHandoverTo").value = d.metaHandoverTo;
-  document.getElementById("procDay").value = d.procDay ?? 0;
+  document.getElementById("procDay").value = (d.procDay && d.procDay != 0) ? d.procDay : "";
   document.getElementById("procNight").value = (d.procNight && d.procNight != 0) ? d.procNight : "";
   if (document.getElementById("pvzPercent")) document.getElementById("pvzPercent").value = (d.pvzPercent && d.pvzPercent != 0) ? d.pvzPercent : "";
   if (document.getElementById("pvzNote")) document.getElementById("pvzNote").value = d.pvzNote ?? "";
-  document.getElementById("stPeoplePlanD").value = d.stPeoplePlanD ?? 0;
-  document.getElementById("stPeopleFactD").value = d.stPeopleFactD ?? 0;
-  document.getElementById("stPeoplePlanN").value = d.stPeoplePlanN ?? 0;
-  document.getElementById("stPeopleFactN").value = d.stPeopleFactN ?? 0;
-  document.getElementById("stHoursD").value = d.stHoursD ?? 0;
-  document.getElementById("stHoursN").value = d.stHoursN ?? 0;
+  document.getElementById("stPeoplePlanD").value = (d.stPeoplePlanD && d.stPeoplePlanD != 0) ? d.stPeoplePlanD : "";
+  document.getElementById("stPeopleFactD").value = (d.stPeopleFactD && d.stPeopleFactD != 0) ? d.stPeopleFactD : "";
+  document.getElementById("stPeoplePlanN").value = (d.stPeoplePlanN && d.stPeoplePlanN != 0) ? d.stPeoplePlanN : "";
+  document.getElementById("stPeopleFactN").value = (d.stPeopleFactN && d.stPeopleFactN != 0) ? d.stPeopleFactN : "";
+  document.getElementById("stHoursD").value = (d.stHoursD && d.stHoursD != 0) ? d.stHoursD : "";
+  document.getElementById("stHoursN").value = (d.stHoursN && d.stHoursN != 0) ? d.stHoursN : "";
 
   if (d.outsource) d.outsource.forEach((o, i) => {
     const ppd = document.querySelector(`.out-ppd[data-i="${i}"]`);
@@ -2523,7 +2523,12 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
 document.getElementById("btnReset").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_REPORT);
   document.querySelectorAll('#tab-report input[type="number"]').forEach(el => el.value = "");
-  document.querySelectorAll('#tab-report input[type="text"], #tab-report input[type="time"], #tab-report input[type="datetime-local"]').forEach(el => el.value = "");
+  document.querySelectorAll('#tab-report input[type="text"]:not(.out-name), #tab-report input[type="time"], #tab-report input[type="datetime-local"]').forEach(el => el.value = "");
+  // Restore company names in Block 2 from config just in case
+  config.outsource.forEach((name, i) => {
+    const el = document.querySelector(`.out-name[data-i="${i}"]`);
+    if (el) el.value = name;
+  });
   document.getElementById("lateBody").innerHTML = "";
   addLateRow();
   if (document.getElementById("sentTareBody")) {
@@ -2531,7 +2536,7 @@ document.getElementById("btnReset").addEventListener("click", () => {
     addSentTareRow();
   }
   recalculateAll();
-  showToast("Отчёт сброшен");
+  showToast("Отчёт сброшен (наименования компаний сохранены)");
 });
 
 document.getElementById("btnCopyMax").addEventListener("click", async function() {
@@ -2661,6 +2666,25 @@ document.addEventListener("input", (e) => {
 document.addEventListener("change", (e) => {
   if (e.target.closest("#tab-report") || e.target.closest(".meta-card")) recalculateAll();
 });
+
+
+// Prevent leading zeros in all number inputs (e.g. "0123" -> "123", keeps "0.5" intact)
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.matches('input[type="number"]')) {
+    let val = e.target.value;
+    if (val.length > 1 && val.startsWith("0") && !val.startsWith("0.")) {
+      // Remove leading zeros, keep single zero if all zeros
+      const cleaned = val.replace(/^0+(?=\d)/, "");
+      if (cleaned !== val) {
+        e.target.value = cleaned;
+      }
+    }
+    // Also prevent negative numbers on min="0" fields
+    if (val.startsWith("-") && e.target.getAttribute("min") === "0") {
+      e.target.value = val.replace(/^-+/, "");
+    }
+  }
+}, true);
 
 // Init
 applyTitles();
