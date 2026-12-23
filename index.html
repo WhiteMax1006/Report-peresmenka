@@ -9,7 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root {
-    --ios-bg: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 45%, #ECFDF5 100%);
+    --ios-bg: linear-gradient(135deg, #E8F1FF 0%, #F2F0FF 48%, #EAFBF5 100%);
     --ios-card: rgba(255, 255, 255, 0.9);
     --ios-card-elevated: rgba(255, 255, 255, 0.95);
     --ios-label: #1C1C1E;
@@ -817,6 +817,44 @@
     .secret-corner { display: none !important; }
   }
 
+
+  /* Minimalist New Year accents (hidden in PDF/print) */
+  .ny-garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 150;
+    background: linear-gradient(90deg, #007AFF 0%, #5856D6 25%, #34C759 50%, #FF9500 75%, #FF3B30 100%);
+    opacity: 0.78;
+    pointer-events: none;
+  }
+  .ny-snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .ny-flake {
+    position: absolute;
+    top: -12px;
+    color: rgba(88, 86, 214, 0.22);
+    user-select: none;
+    pointer-events: none;
+    animation: nyFall linear infinite;
+  }
+  @keyframes nyFall {
+    0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 0.9; }
+    100% { transform: translateY(105vh) translateX(18px) rotate(180deg); opacity: 0; }
+  }
+  @media print {
+    .ny-garland, .ny-snow-layer { display: none !important; }
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -825,12 +863,14 @@
 </style>
 </head>
 <body>
-<a class="author-badge no-print" id="authorBadgeLink" href="https://max.ru/u/f9LHodD0cOLWsHdpP-3a-MUPCjMy-2HS6q0Yms3VYow7fXRMiSFrJVOAQFk" target="_blank" rel="noopener" title="Открыть профиль в MAX"><span class="dot"></span>✨ by Maxim</a>
+<div class="ny-garland no-print" aria-hidden="true"></div>
+<div class="ny-snow-layer no-print" id="nySnowLayer" aria-hidden="true"></div>
+<a class="author-badge no-print" id="authorBadgeLink" href="https://max.ru/u/f9LHodD0cOLWsHdpP-3a-MUPCjMy-2HS6q0Yms3VYow7fXRMiSFrJVOAQFk" target="_blank" rel="noopener" title="Открыть профиль в MAX"><span class="dot"></span>❄️ by Maxim</a>
 
 <header class="navbar">
   <div class="navbar-inner">
     <div class="brand">
-      <div class="brand-icon">📦</div>
+      <div class="brand-icon" title="С наступающим Новым годом!">🎄</div>
       <h1 id="siteTitleDisplay">Отчёт по пересменке склада</h1>
     </div>
 
@@ -1489,7 +1529,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v17";
+const STORAGE_CONFIG = "cdek_ios_config_v18";
 const STORAGE_REPORT = "cdek_ios_report_v9";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -2495,6 +2535,25 @@ document.addEventListener("click", (e) => {
 
   if (btnAdm) btnAdm.addEventListener("click", () => openHiddenTab("admin"));
   if (btnHist) btnHist.addEventListener("click", () => openHiddenTab("history"));
+})();
+
+
+// Minimalist New Year snowflakes (subtle & non-distracting)
+(function() {
+  const layer = document.getElementById("nySnowLayer");
+  if (!layer) return;
+  const glyphs = ["❄", "❅", "·"];
+  const count = 16;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    el.className = "ny-flake";
+    el.textContent = glyphs[i % glyphs.length];
+    el.style.left = (Math.random() * 100).toFixed(1) + "vw";
+    el.style.fontSize = (i % 3 === 2 ? 16 : 9 + Math.random() * 7).toFixed(0) + "px";
+    el.style.animationDuration = (14 + Math.random() * 14).toFixed(1) + "s";
+    el.style.animationDelay = (-Math.random() * 20).toFixed(1) + "s";
+    layer.appendChild(el);
+  }
 })();
 
 </script>
