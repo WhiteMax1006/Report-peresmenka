@@ -915,93 +915,6 @@
   }
 
 
-  /* Compact Trucks Processed Block (between 4 and 5) */
-  .trucks-split {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
-    gap: 12px;
-  }
-  .trucks-sub {
-    background: rgba(248, 250, 252, 0.72);
-    border: 1px solid rgba(88, 86, 214, 0.14);
-    border-radius: 14px;
-    padding: 10px 12px;
-  }
-  .trucks-sub-hdr {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-  }
-  .trucks-sub-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--ios-label);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .trucks-tbl {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
-  .trucks-tbl th {
-    font-size: 10.5px;
-    padding: 5px 5px;
-    color: var(--ios-secondary);
-    border-bottom: 1px solid var(--ios-separator);
-    white-space: nowrap;
-  }
-  .trucks-tbl td {
-    padding: 4px 5px;
-    border-bottom: 0.5px solid var(--ios-separator);
-    vertical-align: middle;
-  }
-  .trucks-tbl tr:last-child td { border-bottom: none; }
-  .trucks-tbl input[type="time"],
-  .trucks-tbl input[type="text"] {
-    font-size: 12px;
-    padding: 4px 6px;
-    border-radius: 7px;
-  }
-  .trucks-tbl input[readonly],
-  .trucks-tbl input:disabled {
-    background: rgba(142, 142, 147, 0.12);
-    color: var(--ios-secondary);
-    border-color: transparent;
-    cursor: not-allowed;
-    font-weight: 600;
-  }
-  .truck-route-txt {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: var(--ios-label);
-    line-height: 1.25;
-  }
-  .truck-badge-extra {
-    font-size: 9.5px;
-    font-weight: 700;
-    color: #fff;
-    background: #5856D6;
-    padding: 1px 5px;
-    border-radius: 999px;
-    margin-left: 4px;
-  }
-  @media (max-width: 600px) {
-    .trucks-split { grid-template-columns: 1fr; }
-  }
-  @media print {
-    .trucks-split { grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
-    .trucks-sub { padding: 5px 6px !important; }
-    .trucks-tbl { font-size: 7.5px !important; }
-    .trucks-tbl th { font-size: 6.5px !important; padding: 2px 3px !important; }
-    .trucks-tbl td { padding: 2px 3px !important; }
-    .truck-route-txt { font-size: 7.5px !important; }
-  }
-
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -1301,65 +1214,10 @@
     </section>
 
 
-    <!-- Block 5 (NEW): Обработано машин за смену -->
-    <section class="section">
-      <div class="section-hdr">
-        <span class="section-title" id="secTitleTrucks">5. Обработано машин за смену</span>
-        <span class="badge" id="trucksCountBadge">Исх: 0 | Вх: 0</span>
-      </div>
-      <div class="section-body">
-        <div class="trucks-split">
-          <!-- Исходящие (Из Тюмени) -->
-          <div class="trucks-sub">
-            <div class="trucks-sub-hdr">
-              <span class="trucks-sub-title">
-                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#007AFF;"></span>
-                Исходящие (Из Тюмени)
-              </span>
-              <button class="btn btn-sm btn-primary no-print" id="btnAddTruckOut" style="padding:4px 10px;font-size:11px;">+ Доп. транспорт</button>
-            </div>
-            <table class="trucks-tbl">
-              <thead>
-                <tr>
-                  <th>Куда / перевозчик</th>
-                  <th style="width:76px;">План</th>
-                  <th style="width:88px;">Факт приб.</th>
-                  <th class="center no-print" style="width:28px;"></th>
-                </tr>
-              </thead>
-              <tbody id="trucksOutBody"></tbody>
-            </table>
-          </div>
-
-          <!-- Входящие (В Тюмень) -->
-          <div class="trucks-sub">
-            <div class="trucks-sub-hdr">
-              <span class="trucks-sub-title">
-                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#34C759;"></span>
-                Входящие (В Тюмень)
-              </span>
-              <button class="btn btn-sm btn-primary no-print" id="btnAddTruckIn" style="padding:4px 10px;font-size:11px;background:linear-gradient(135deg,#34C759,#00B4D8);">+ Доп. транспорт</button>
-            </div>
-            <table class="trucks-tbl">
-              <thead>
-                <tr>
-                  <th>Откуда / перевозчик</th>
-                  <th style="width:76px;">План</th>
-                  <th style="width:88px;">Факт приб.</th>
-                  <th class="center no-print" style="width:28px;"></th>
-                </tr>
-              </thead>
-              <tbody id="trucksInBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Block 4 -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle4">6. Готовый, но не отгруженный груз</span>
+        <span class="section-title" id="secTitle4">5. Готовый, но не отгруженный груз</span>
         <span class="badge">По направлениям</span>
       </div>
       <div class="section-body">
@@ -1394,7 +1252,7 @@
     <!-- Block 6: Остатки на приход (special color-coded alert block with dynamic rows) -->
     <section class="section section-incoming level-green" id="secIncoming">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle5">7. Остатки на приход (непринятый груз)</span>
+        <span class="section-title" id="secTitle5">6. Остатки на приход (непринятый груз)</span>
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="inc-badge level-green" id="incStatusBadge">НОРМА (до 15)</span>
           <button class="btn btn-sm btn-primary no-print" id="btnAddIncoming">+ Добавить строку</button>
@@ -1424,7 +1282,7 @@
     <!-- Block 6 -->
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title" id="secTitle6">8. Утилизированная тара</span>
+        <span class="section-title" id="secTitle6">7. Утилизированная тара</span>
       </div>
       <div class="section-body">
         <table>
@@ -1688,9 +1546,9 @@ const DEFAULT_CONFIG = {
   sec1: "1. Обработано за смену и производительность",
   sec2: "3. Персонал и часы",
   sec3: "4. Опоздавшие магистрали",
-  sec4: "6. Готовый, но не отгруженный груз",
-  sec5: "7. Остатки на приход (непринятый груз)",
-  sec6: "8. Утилизированная тара",
+  sec4: "5. Готовый, но не отгруженный груз",
+  sec5: "6. Остатки на приход (непринятый груз)",
+  sec6: "7. Утилизированная тара",
   supervisors: [
     "Зубарев Николай Николаевич",
     "Мальцев Вадим Александрович",
@@ -1749,8 +1607,8 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v26";
-const STORAGE_REPORT = "cdek_ios_report_v11";
+const STORAGE_CONFIG = "cdek_ios_config_v27";
+const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
 let config = loadConfig();
@@ -1820,7 +1678,7 @@ function applyTitles() {
   document.getElementById("secTitle3").textContent = config.sec3;
   document.getElementById("secTitle4").textContent = config.sec4;
   document.getElementById("secTitle5").textContent = config.sec5;
-  if (document.getElementById("secTitle6")) document.getElementById("secTitle6").textContent = config.sec6 || "8. Утилизированная тара";
+  if (document.getElementById("secTitle6")) document.getElementById("secTitle6").textContent = config.sec6 || "7. Утилизированная тара";
 }
 
 // Main Tabs
@@ -1945,64 +1803,6 @@ function addIncomingRow(data = { qty: "", since: "", note: "" }) {
   if (body) body.appendChild(tr);
 }
 
-
-function renderTrucksTables(savedTrucks = null) {
-  const outBody = document.getElementById("trucksOutBody");
-  const inBody = document.getElementById("trucksInBody");
-  if (!outBody || !inBody) return;
-
-  const outFacts = (savedTrucks && savedTrucks.outFacts) || {};
-  const inFacts = (savedTrucks && savedTrucks.inFacts) || {};
-
-  outBody.innerHTML = (config.scheduleOut || []).map((s, i) => `
-    <tr data-kind="sched" data-idx="${i}">
-      <td><div class="truck-route-txt">${escapeHtml(s.to)}</div></td>
-      <td><input type="time" value="${s.arr || ""}" readonly tabindex="-1"></td>
-      <td><input type="time" class="truck-fact-out" data-idx="${i}" value="${outFacts[i] || ""}"></td>
-      <td class="center no-print"></td>
-    </tr>
-  `).join("");
-
-  inBody.innerHTML = (config.scheduleIn || []).map((s, i) => `
-    <tr data-kind="sched" data-idx="${i}">
-      <td><div class="truck-route-txt">${escapeHtml(s.from)}</div></td>
-      <td><input type="time" value="${s.arr || ""}" readonly tabindex="-1"></td>
-      <td><input type="time" class="truck-fact-in" data-idx="${i}" value="${inFacts[i] || ""}"></td>
-      <td class="center no-print"></td>
-    </tr>
-  `).join("");
-
-  if (savedTrucks && Array.isArray(savedTrucks.extraOut)) {
-    savedTrucks.extraOut.forEach(r => addExtraTruckRow("out", r));
-  }
-  if (savedTrucks && Array.isArray(savedTrucks.extraIn)) {
-    savedTrucks.extraIn.forEach(r => addExtraTruckRow("in", r));
-  }
-  updateTrucksBadge();
-}
-
-function addExtraTruckRow(dir, data = { route: "", plan: "", fact: "" }) {
-  const body = document.getElementById(dir === "out" ? "trucksOutBody" : "trucksInBody");
-  if (!body) return;
-  const tr = document.createElement("tr");
-  tr.dataset.kind = "extra";
-  tr.innerHTML = `
-    <td><input type="text" class="truck-extra-route" value="${escapeHtml(data.route || "")}" placeholder="${dir === "out" ? "Куда / перевозчик (доп.)" : "Откуда / перевозчик (доп.)"}"></td>
-    <td><input type="time" class="truck-extra-plan" value="${data.plan || ""}"></td>
-    <td><input type="time" class="truck-extra-fact" value="${data.fact || ""}"></td>
-    <td class="center no-print"><button class="btn-icon" style="width:24px;height:24px;font-size:11px;" onclick="this.closest('tr').remove(); updateTrucksBadge(); saveReport();">✕</button></td>
-  `;
-  body.appendChild(tr);
-  updateTrucksBadge();
-}
-
-function updateTrucksBadge() {
-  const badge = document.getElementById("trucksCountBadge");
-  if (!badge) return;
-  const outDone = Array.from(document.querySelectorAll("#trucksOutBody .truck-fact-out, #trucksOutBody .truck-extra-fact")).filter(el => el.value).length;
-  const inDone = Array.from(document.querySelectorAll("#trucksInBody .truck-fact-in, #trucksInBody .truck-extra-fact")).filter(el => el.value).length;
-  badge.textContent = `Факт: Исх ${outDone} | Вх ${inDone}`;
-}
 
 function renderChartsSchedule() {
   const outBody = document.getElementById("schedOutBody");
@@ -2296,7 +2096,6 @@ function recalculateAll() {
   document.getElementById("kpiStaff").textContent = totHAll.toFixed(1);
   document.getElementById("kpiStaffSub").textContent = `Факт: Д ${totPFactD}/${totPPlanD} | Н ${totPFactN}/${totPPlanN}`;
 
-  updateTrucksBadge();
   saveReport();
   updateOutsourcePlanFactChart();
   if (document.getElementById("tab-charts").classList.contains("active")) updateCharts();
@@ -2358,21 +2157,7 @@ function saveReport() {
       type: tr.querySelector(".sent-tare-type").value,
       qty: tr.querySelector(".sent-tare-qty").value,
       city: tr.querySelector(".sent-tare-city").value
-    })),
-    trucks: {
-      outFacts: Object.fromEntries(Array.from(document.querySelectorAll("#trucksOutBody .truck-fact-out")).map(el => [el.dataset.idx, el.value])),
-      inFacts: Object.fromEntries(Array.from(document.querySelectorAll("#trucksInBody .truck-fact-in")).map(el => [el.dataset.idx, el.value])),
-      extraOut: Array.from(document.querySelectorAll('#trucksOutBody tr[data-kind="extra"]')).map(tr => ({
-        route: tr.querySelector(".truck-extra-route").value,
-        plan: tr.querySelector(".truck-extra-plan").value,
-        fact: tr.querySelector(".truck-extra-fact").value
-      })),
-      extraIn: Array.from(document.querySelectorAll('#trucksInBody tr[data-kind="extra"]')).map(tr => ({
-        route: tr.querySelector(".truck-extra-route").value,
-        plan: tr.querySelector(".truck-extra-plan").value,
-        fact: tr.querySelector(".truck-extra-fact").value
-      }))
-    }
+    }))
   };
   localStorage.setItem(STORAGE_REPORT, JSON.stringify(data));
 }
@@ -2658,10 +2443,6 @@ const _bast = document.getElementById("btnAddSentTare");
 if (_bast) _bast.addEventListener("click", () => { addSentTareRow(); saveReport(); });
 const _bai = document.getElementById("btnAddIncoming");
 if (_bai) _bai.addEventListener("click", () => { addIncomingRow(); saveReport(); });
-const _bto = document.getElementById("btnAddTruckOut");
-if (_bto) _bto.addEventListener("click", () => { addExtraTruckRow("out"); saveReport(); });
-const _bti = document.getElementById("btnAddTruckIn");
-if (_bti) _bti.addEventListener("click", () => { addExtraTruckRow("in"); saveReport(); });
 document.getElementById("btnPrint").addEventListener("click", async () => {
   if (!window.html2pdf) {
     showToast("Библиотека PDF не загружена — открываю печать");
@@ -2697,17 +2478,6 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
     const trv = num(tr.querySelector(".rem-transit")?.value);
     const note = tr.querySelector(".rem-note")?.value?.trim() || "";
     if (loc + ov + trv === 0 && !note) {
-      hiddenEls.push([tr, tr.style.display]);
-      tr.style.display = "none";
-    }
-  });
-
-  // Hide unfilled directions/routes in Block 5 (Обработано машин за смену) for PDF
-  document.querySelectorAll("#trucksOutBody tr, #trucksInBody tr").forEach(tr => {
-    const isExtra = tr.dataset.kind === "extra";
-    const fact = tr.querySelector(isExtra ? ".truck-extra-fact" : ".truck-fact-out, .truck-fact-in")?.value?.trim() || "";
-    const route = isExtra ? (tr.querySelector(".truck-extra-route")?.value?.trim() || "") : "";
-    if ((!isExtra && !fact) || (isExtra && !fact && !route)) {
       hiddenEls.push([tr, tr.style.display]);
       tr.style.display = "none";
     }
@@ -2811,7 +2581,6 @@ document.getElementById("btnReset").addEventListener("click", () => {
     document.getElementById("incomingBody").innerHTML = "";
     addIncomingRow();
   }
-  renderTrucksTables(null);
   recalculateAll();
   showToast("Отчёт сброшен (наименования компаний сохранены)");
 });
@@ -2897,35 +2666,6 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     return `• ${dir || "—"} (${carrier || "—"}, план: ${plan || "—"}, факт: ${fact || "—"})${note ? " — " + note : ""}`;
   }).filter(Boolean);
 
-  // Block 5: Обработано машин за смену (Исходящие и Входящие + Доп. транспорт)
-  const truckOutRows = [];
-  document.querySelectorAll('#trucksOutBody tr[data-kind="sched"]').forEach(tr => {
-    const route = tr.querySelector(".truck-route-txt")?.textContent?.trim() || "—";
-    const plan = tr.querySelector('input[readonly]')?.value?.trim() || "—";
-    const fact = tr.querySelector(".truck-fact-out")?.value?.trim() || "";
-    if (fact) truckOutRows.push(`• ${route} (план: ${plan}, факт: ${fact})`);
-  });
-  document.querySelectorAll('#trucksOutBody tr[data-kind="extra"]').forEach(tr => {
-    const route = tr.querySelector(".truck-extra-route")?.value?.trim() || "";
-    const plan = tr.querySelector(".truck-extra-plan")?.value?.trim() || "—";
-    const fact = tr.querySelector(".truck-extra-fact")?.value?.trim() || "";
-    if (route || fact) truckOutRows.push(`• [Доп.] ${route || "—"} (план: ${plan}, факт: ${fact || "—"})`);
-  });
-
-  const truckInRows = [];
-  document.querySelectorAll('#trucksInBody tr[data-kind="sched"]').forEach(tr => {
-    const route = tr.querySelector(".truck-route-txt")?.textContent?.trim() || "—";
-    const plan = tr.querySelector('input[readonly]')?.value?.trim() || "—";
-    const fact = tr.querySelector(".truck-fact-in")?.value?.trim() || "";
-    if (fact) truckInRows.push(`• ${route} (план: ${plan}, факт: ${fact})`);
-  });
-  document.querySelectorAll('#trucksInBody tr[data-kind="extra"]').forEach(tr => {
-    const route = tr.querySelector(".truck-extra-route")?.value?.trim() || "";
-    const plan = tr.querySelector(".truck-extra-plan")?.value?.trim() || "—";
-    const fact = tr.querySelector(".truck-extra-fact")?.value?.trim() || "";
-    if (route || fact) truckInRows.push(`• [Доп.] ${route || "—"} (план: ${plan}, факт: ${fact || "—"})`);
-  });
-
   const remRows = config.directions.map((dir, i) => {
     const loc = num(document.querySelector(`.rem-local[data-i="${i}"]`)?.value);
     const ov = num(document.querySelector(`.rem-oversize[data-i="${i}"]`)?.value);
@@ -2984,12 +2724,6 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     ``,
     `🚛 Опоздавшие магистрали:`,
     lateRows.length ? lateRows.join("\n") : "• Нет",
-    ``,
-    `🚚 Обработано машин за смену (Исх: ${truckOutRows.length} | Вх: ${truckInRows.length}):`,
-    `Исходящие (Из Тюмени):`,
-    truckOutRows.length ? truckOutRows.join("\n") : "• Нет",
-    `Входящие (В Тюмень):`,
-    truckInRows.length ? truckInRows.join("\n") : "• Нет",
     ``,
     `⏳ Готовый, но не отгруженный груз (итого: ${remTot}):`,
     remRows.length ? remRows.join("\n") : "• Нет",
@@ -3067,7 +2801,6 @@ if (document.getElementById("incomingBody")) {
     addIncomingRow();
   }
 }
-renderTrucksTables(initSaved?.trucks || null);
 renderRefsTab();
 renderAdminAll();
 
