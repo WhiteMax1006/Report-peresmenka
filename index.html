@@ -1749,7 +1749,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v24";
+const STORAGE_CONFIG = "cdek_ios_config_v26";
 const STORAGE_REPORT = "cdek_ios_report_v11";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -2690,6 +2690,29 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
     el.style.display = "none";
   });
 
+  // Hide unfilled directions in Block 6 (Готовый, но не отгруженный груз) for PDF
+  document.querySelectorAll("#remBody tr").forEach(tr => {
+    const loc = num(tr.querySelector(".rem-local")?.value);
+    const ov = num(tr.querySelector(".rem-oversize")?.value);
+    const trv = num(tr.querySelector(".rem-transit")?.value);
+    const note = tr.querySelector(".rem-note")?.value?.trim() || "";
+    if (loc + ov + trv === 0 && !note) {
+      hiddenEls.push([tr, tr.style.display]);
+      tr.style.display = "none";
+    }
+  });
+
+  // Hide unfilled directions/routes in Block 5 (Обработано машин за смену) for PDF
+  document.querySelectorAll("#trucksOutBody tr, #trucksInBody tr").forEach(tr => {
+    const isExtra = tr.dataset.kind === "extra";
+    const fact = tr.querySelector(isExtra ? ".truck-extra-fact" : ".truck-fact-out, .truck-fact-in")?.value?.trim() || "";
+    const route = isExtra ? (tr.querySelector(".truck-extra-route")?.value?.trim() || "") : "";
+    if ((!isExtra && !fact) || (isExtra && !fact && !route)) {
+      hiddenEls.push([tr, tr.style.display]);
+      tr.style.display = "none";
+    }
+  });
+
   // Expand container cleanly to avoid horizontal/vertical clipping in html2canvas
   element.style.maxWidth = "1280px";
   element.style.width = "1280px";
@@ -2874,6 +2897,35 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     return `• ${dir || "—"} (${carrier || "—"}, план: ${plan || "—"}, факт: ${fact || "—"})${note ? " — " + note : ""}`;
   }).filter(Boolean);
 
+  // Block 5: Обработано машин за смену (Исходящие и Входящие + Доп. транспорт)
+  const truckOutRows = [];
+  document.querySelectorAll('#trucksOutBody tr[data-kind="sched"]').forEach(tr => {
+    const route = tr.querySelector(".truck-route-txt")?.textContent?.trim() || "—";
+    const plan = tr.querySelector('input[readonly]')?.value?.trim() || "—";
+    const fact = tr.querySelector(".truck-fact-out")?.value?.trim() || "";
+    if (fact) truckOutRows.push(`• ${route} (план: ${plan}, факт: ${fact})`);
+  });
+  document.querySelectorAll('#trucksOutBody tr[data-kind="extra"]').forEach(tr => {
+    const route = tr.querySelector(".truck-extra-route")?.value?.trim() || "";
+    const plan = tr.querySelector(".truck-extra-plan")?.value?.trim() || "—";
+    const fact = tr.querySelector(".truck-extra-fact")?.value?.trim() || "";
+    if (route || fact) truckOutRows.push(`• [Доп.] ${route || "—"} (план: ${plan}, факт: ${fact || "—"})`);
+  });
+
+  const truckInRows = [];
+  document.querySelectorAll('#trucksInBody tr[data-kind="sched"]').forEach(tr => {
+    const route = tr.querySelector(".truck-route-txt")?.textContent?.trim() || "—";
+    const plan = tr.querySelector('input[readonly]')?.value?.trim() || "—";
+    const fact = tr.querySelector(".truck-fact-in")?.value?.trim() || "";
+    if (fact) truckInRows.push(`• ${route} (план: ${plan}, факт: ${fact})`);
+  });
+  document.querySelectorAll('#trucksInBody tr[data-kind="extra"]').forEach(tr => {
+    const route = tr.querySelector(".truck-extra-route")?.value?.trim() || "";
+    const plan = tr.querySelector(".truck-extra-plan")?.value?.trim() || "—";
+    const fact = tr.querySelector(".truck-extra-fact")?.value?.trim() || "";
+    if (route || fact) truckInRows.push(`• [Доп.] ${route || "—"} (план: ${plan}, факт: ${fact || "—"})`);
+  });
+
   const remRows = config.directions.map((dir, i) => {
     const loc = num(document.querySelector(`.rem-local[data-i="${i}"]`)?.value);
     const ov = num(document.querySelector(`.rem-oversize[data-i="${i}"]`)?.value);
@@ -2932,6 +2984,12 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     ``,
     `🚛 Опоздавшие магистрали:`,
     lateRows.length ? lateRows.join("\n") : "• Нет",
+    ``,
+    `🚚 Обработано машин за смену (Исх: ${truckOutRows.length} | Вх: ${truckInRows.length}):`,
+    `Исходящие (Из Тюмени):`,
+    truckOutRows.length ? truckOutRows.join("\n") : "• Нет",
+    `Входящие (В Тюмень):`,
+    truckInRows.length ? truckInRows.join("\n") : "• Нет",
     ``,
     `⏳ Готовый, но не отгруженный груз (итого: ${remTot}):`,
     remRows.length ? remRows.join("\n") : "• Нет",
