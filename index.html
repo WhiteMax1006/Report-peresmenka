@@ -1899,31 +1899,15 @@
 
         <div class="emp-period-chips" id="empPeriodChips"></div>
 
-        <!-- Mini Analytics Dashboard Strip -->
-        <div class="emp-mini-dash">
-          <div class="emp-mini-card">
-            <div class="emp-mini-title"><span>🎯 Распределение по KPI</span><span id="miniDistText">—</span></div>
-            <div class="emp-mini-canvas"><canvas id="chartEmpMiniDist"></canvas></div>
-          </div>
-          <div class="emp-mini-card">
-            <div class="emp-mini-title"><span>📈 Операции по месяцам</span><span id="miniOpsText">—</span></div>
-            <div class="emp-mini-canvas"><canvas id="chartEmpMiniOps"></canvas></div>
-          </div>
-          <div class="emp-mini-card">
-            <div class="emp-mini-title"><span>⏱ Часы vs Норма (62/ч)</span><span id="miniRateText">—</span></div>
-            <div class="emp-mini-canvas"><canvas id="chartEmpMiniRate"></canvas></div>
-          </div>
-        </div>
-
         <!-- TOP-3 Лучший из лучших -->
         <div class="top3-panel">
           <div class="top3-hdr">
             <span class="top3-title">👑 Топ-3 «Лучший из лучших»</span>
             <div class="top3-tabs" role="tablist">
-              <button class="top3-tab active" data-t3="week">Неделя</button>
-              <button class="top3-tab" data-t3="month">Месяц</button>
+              <button class="top3-tab active" data-t3="year">Год</button>
               <button class="top3-tab" data-t3="quarter">Квартал</button>
-              <button class="top3-tab" data-t3="year">Год</button>
+              <button class="top3-tab" data-t3="month">Месяц</button>
+              <button class="top3-tab" data-t3="week">Неделя</button>
             </div>
           </div>
           <div class="top3-grid" id="empTop3Grid"></div>
@@ -1964,7 +1948,11 @@
         </div>
 
         <!-- Rating Table -->
-        <div id="empRatingWrap" style="overflow-x:auto;">
+        <div id="empRatingWrap" style="overflow-x:auto; background:rgba(255,255,255,0.92); border:1.5px solid rgba(88,86,214,0.22); border-radius:16px; padding:14px 16px; box-shadow:0 6px 20px rgba(88,86,214,0.08);">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid rgba(88,86,214,0.14);">
+            <h3 id="empResultsTitle" style="font-size:15.5px; font-weight:800; color:var(--ios-label); margin:0;">📊 Результаты за весь период</h3>
+            <span class="badge" id="empResultsBadge">Все месяцы</span>
+          </div>
           <table>
             <thead>
               <tr>
@@ -2193,7 +2181,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v32";
+const STORAGE_CONFIG = "cdek_ios_config_v33";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3468,7 +3456,7 @@ let empActivePeriodId = "ALL";
 let chartEmpRating = null;
 let chartEmpTrend = null;
 let empShowMatrix = false;
-let empTop3Mode = "week";
+let empTop3Mode = "year";
 let chartEmpMiniDist = null;
 let chartEmpMiniOps = null;
 let chartEmpMiniRate = null;
@@ -3601,7 +3589,37 @@ function renderEmpKpiView() {
     `)
   ].join("");
 
-  const rows = getAggregatedRows(periods, empActivePeriodId, norm, sortBy);
+  let activeTargetPeriods = periods;
+  let resultsTitle = "📊 Результаты за весь период";
+  let resultsBadge = `Все месяцы (${periods.length})`;
+
+  if (empActivePeriodId !== "ALL") {
+    activeTargetPeriods = periods.filter(p => p.id === empActivePeriodId);
+    const pName = activeTargetPeriods[0]?.name || "";
+    resultsTitle = `📊 Результаты за период: ${pName}`;
+    resultsBadge = pName;
+  } else if (empTop3Mode === "quarter") {
+    activeTargetPeriods = periods.slice(-3);
+    resultsTitle = "📊 Результаты за квартал (последние 3 мес.)";
+    resultsBadge = activeTargetPeriods.map(p => p.name).join(", ");
+  } else if (empTop3Mode === "month") {
+    activeTargetPeriods = periods.length ? [periods[periods.length - 1]] : [];
+    const pName = activeTargetPeriods[0]?.name || "";
+    resultsTitle = `📊 Результаты за месяц${pName ? " (" + pName + ")" : ""}`;
+    resultsBadge = pName || "Месяц";
+  } else if (empTop3Mode === "week") {
+    activeTargetPeriods = periods.length ? [periods[periods.length - 1]] : [];
+    const pName = activeTargetPeriods[0]?.name || "";
+    resultsTitle = `📊 Результаты за неделю${pName ? " (срез: " + pName + ")" : ""}`;
+    resultsBadge = pName ? `Неделя (${pName})` : "Неделя";
+  }
+
+  const resTitleEl = document.getElementById("empResultsTitle");
+  const resBadgeEl = document.getElementById("empResultsBadge");
+  if (resTitleEl) resTitleEl.textContent = resultsTitle;
+  if (resBadgeEl) resBadgeEl.textContent = resultsBadge;
+
+  const rows = getAggregatedRows(activeTargetPeriods, "ALL", norm, sortBy);
   const totalOps = rows.reduce((s, r) => s + r.ops, 0);
   const totalHrs = rows.reduce((s, r) => s + r.hrs, 0);
   const avgRate = totalHrs > 0 ? totalOps / totalHrs : 0;
@@ -3714,98 +3732,6 @@ function renderEmpKpiView() {
 
 
 function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
-  // --- Mini Chart 1: KPI distribution donut (>=100 green, 95-99.9 yellow, 90-94.99 orange, <90 red) ---
-  if (window.Chart) {
-    let cG = 0, cY = 0, cO = 0, cR = 0;
-    rows.forEach(r => {
-      if (r.eff >= 100) cG++;
-      else if (r.eff >= 95) cY++;
-      else if (r.eff >= 90) cO++;
-      else cR++;
-    });
-    const distTxt = document.getElementById("miniDistText");
-    if (distTxt) distTxt.textContent = `${cG} в норме`;
-
-    const c1 = document.getElementById("chartEmpMiniDist");
-    if (c1) {
-      if (chartEmpMiniDist) chartEmpMiniDist.destroy();
-      chartEmpMiniDist = new Chart(c1, {
-        type: "doughnut",
-        data: {
-          labels: ["≥100%", "95–99.9%", "90–94.99%", "<90%"],
-          datasets: [{ data: [cG, cY, cO, cR], backgroundColor: ["#34C759", "#FFCC00", "#FF9500", "#FF3B30"], borderWidth: 1 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "62%",
-          plugins: {
-            legend: { position: "right", labels: { boxWidth: 10, font: { size: 9, weight: "600" } } },
-            datalabels: { display: false }
-          }
-        }
-      });
-    }
-
-    // --- Mini Chart 2: Ops by month ---
-    const totOpsAll = periods.reduce((s, p) => s + (p.rows || []).reduce((a, r) => a + Number(r.ops || 0), 0), 0);
-    const opsTxt = document.getElementById("miniOpsText");
-    if (opsTxt) opsTxt.textContent = Math.round(totOpsAll).toLocaleString("ru-RU");
-
-    const c2 = document.getElementById("chartEmpMiniOps");
-    if (c2) {
-      if (chartEmpMiniOps) chartEmpMiniOps.destroy();
-      chartEmpMiniOps = new Chart(c2, {
-        type: "bar",
-        data: {
-          labels: periods.map(p => p.name.split(" ")[0]),
-          datasets: [{
-            data: periods.map(p => (p.rows || []).reduce((a, r) => a + Number(r.ops || 0), 0)),
-            backgroundColor: "rgba(0, 122, 255, 0.78)",
-            borderRadius: 5
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false }, datalabels: { display: false } },
-          scales: { x: { ticks: { font: { size: 9 } }, grid: { display: false } }, y: { display: false, beginAtZero: true } }
-        }
-      });
-    }
-
-    // --- Mini Chart 3: Average rate vs norm ---
-    const rates = periods.map(p => {
-      const q = (p.rows || []).reduce((a, r) => a + Number(r.ops || 0), 0);
-      const h = (p.rows || []).reduce((a, r) => a + Number(r.hrs || 0), 0);
-      return Number((h > 0 ? q / h : 0).toFixed(1));
-    });
-    const lastRate = rates.length ? rates[rates.length - 1] : 0;
-    const rateTxt = document.getElementById("miniRateText");
-    if (rateTxt) rateTxt.textContent = `${lastRate} / ${norm}`;
-
-    const c3 = document.getElementById("chartEmpMiniRate");
-    if (c3) {
-      if (chartEmpMiniRate) chartEmpMiniRate.destroy();
-      chartEmpMiniRate = new Chart(c3, {
-        type: "line",
-        data: {
-          labels: periods.map(p => p.name.split(" ")[0]),
-          datasets: [
-            { data: rates, borderColor: "#34C759", backgroundColor: "rgba(52,199,89,0.14)", fill: true, tension: 0.35, pointRadius: 3 },
-            { data: periods.map(() => norm), borderColor: "#FF3B30", borderDash: [4, 3], pointRadius: 0, fill: false }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false }, datalabels: { display: false } },
-          scales: { x: { ticks: { font: { size: 9 } }, grid: { display: false } }, y: { display: false, beginAtZero: false } }
-        }
-      });
-    }
-  }
-
   // --- TOP-3 "Лучший из лучших" Podium ---
   const gridEl = document.getElementById("empTop3Grid");
   if (!gridEl) return;
@@ -3853,6 +3779,7 @@ document.querySelectorAll(".top3-tab").forEach(btn => {
     document.querySelectorAll(".top3-tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     empTop3Mode = btn.dataset.t3;
+    empActivePeriodId = "ALL";
     renderEmpKpiView();
   });
 });
