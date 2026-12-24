@@ -1520,7 +1520,7 @@
   <div class="tab-panel" id="tab-empkpi">
     <section class="section">
       <div class="section-hdr">
-        <span class="section-title">🏆 Анализ KPI и рейтинг сотрудников</span>
+        <span class="section-title">🏆 Сводный отчёт по KPI кладовщиков</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-sm btn-primary" id="btnEmpCopyMax">Копировать сводку для MAX</button>
           <button class="btn btn-sm btn-secondary" id="btnEmpExportJson">Экспорт базы (JSON)</button>
@@ -1532,13 +1532,21 @@
       </div>
       <div class="section-body">
         <div class="emp-toolbar">
-          <div class="field-group">
-            <label for="empPeriodName">Название периода</label>
-            <input type="text" id="empPeriodName" placeholder="Например: Декабрь 2026 / Неделя 51">
+          <div class="field-group" style="max-width:190px;">
+            <label for="empPeriodName">Месяц (если 1 лист)</label>
+            <input type="text" id="empPeriodName" placeholder="Напр.: Декабрь 26">
+          </div>
+          <div class="field-group" style="max-width:110px;">
+            <label for="empNormInput">Норма (в час)</label>
+            <input type="number" id="empNormInput" min="1" step="1" value="62">
           </div>
           <div class="field-group" style="max-width:190px;">
-            <label for="empPeriodDate">Дата среза</label>
-            <input type="date" id="empPeriodDate">
+            <label for="empSortSelect">Сортировка рейтинга</label>
+            <select id="empSortSelect">
+              <option value="ops">По операциям</option>
+              <option value="eff">По эффективности (%)</option>
+              <option value="hrs">По часам</option>
+            </select>
           </div>
           <div class="field-group" style="flex:0 0 auto;">
             <label>&nbsp;</label>
@@ -1549,59 +1557,68 @@
           </div>
           <div class="field-group" style="flex:0 0 auto;">
             <label>&nbsp;</label>
-            <button class="btn btn-secondary" id="btnEmpDemo">Тестовые данные</button>
+            <button class="btn btn-secondary" id="btnEmpToggleMatrix">Матрица по месяцам</button>
           </div>
         </div>
 
         <div class="emp-period-chips" id="empPeriodChips"></div>
 
-        <div class="emp-kpi-summary" id="empSummaryCards">
+        <div class="emp-kpi-summary">
           <div class="emp-stat-card">
-            <div class="emp-stat-lbl">Сотрудников в периоде</div>
+            <div class="emp-stat-lbl">Сотрудников</div>
             <div class="emp-stat-val" id="empStatCount">0</div>
           </div>
           <div class="emp-stat-card">
-            <div class="emp-stat-lbl">Всего обработано</div>
-            <div class="emp-stat-val" id="empStatTotal">0</div>
+            <div class="emp-stat-lbl">Всего операций</div>
+            <div class="emp-stat-val" id="empStatOps">0</div>
           </div>
           <div class="emp-stat-card">
-            <div class="emp-stat-lbl">Средняя произв. (ед./ч)</div>
-            <div class="emp-stat-val" id="empStatAvgProd">0.00</div>
+            <div class="emp-stat-lbl">Отработано часов</div>
+            <div class="emp-stat-val" id="empStatHrs">0</div>
           </div>
           <div class="emp-stat-card">
-            <div class="emp-stat-lbl">Лидер периода</div>
-            <div class="emp-stat-val" id="empStatLeader" style="font-size:15px; line-height:1.3;">—</div>
+            <div class="emp-stat-lbl">Ср. выработка (в час)</div>
+            <div class="emp-stat-val" id="empStatRate">0.0</div>
+          </div>
+          <div class="emp-stat-card">
+            <div class="emp-stat-lbl">Ср. эффективность</div>
+            <div class="emp-stat-val" id="empStatEff">0.0%</div>
           </div>
         </div>
 
         <div class="charts-grid" style="margin-bottom:14px;">
           <div class="chart-box" style="box-shadow:none; border:1px solid var(--ios-separator);">
-            <h3>Рейтинг сотрудников по эффективности</h3>
-            <div class="chart-canvas-wrap" style="height:240px;"><canvas id="chartEmpRating"></canvas></div>
+            <h3>Топ-15 сотрудников (по выбранной сортировке)</h3>
+            <div class="chart-canvas-wrap" style="height:250px;"><canvas id="chartEmpRating"></canvas></div>
           </div>
           <div class="chart-box" style="box-shadow:none; border:1px solid var(--ios-separator);">
-            <h3>Динамика по сохранённым периодам</h3>
-            <div class="chart-canvas-wrap" style="height:240px;"><canvas id="chartEmpTrend"></canvas></div>
+            <h3>Динамика KPI склада по месяцам</h3>
+            <div class="chart-canvas-wrap" style="height:250px;"><canvas id="chartEmpTrend"></canvas></div>
           </div>
         </div>
 
-        <div style="overflow-x:auto;">
+        <!-- Rating Table -->
+        <div id="empRatingWrap" style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th style="width:52px;" class="center">Место</th>
-                <th style="width:26%;">Сотрудник (ФИО)</th>
-                <th class="num" style="width:12%;">Часы / смены</th>
-                <th class="num" style="width:13%;">Обработано</th>
-                <th class="num" style="width:14%;">Произв. (ед./ч)</th>
-                <th class="num" style="width:12%;">Ошибки</th>
-                <th class="num" style="width:12%;">Индекс KPI</th>
+                <th style="width:28%;">Сотрудник</th>
+                <th class="num" style="width:15%;">Количество операций</th>
+                <th class="num" style="width:14%;">Отработано часов</th>
+                <th class="num" style="width:13%;">Операций в час</th>
+                <th class="num" style="width:9%;">Норма</th>
+                <th class="num" style="width:13%;">Эффективность</th>
               </tr>
             </thead>
-            <tbody id="empTableBody">
-              <tr><td colspan="7" style="text-align:center; color:#8E8E93; padding:20px;">Загрузите Excel/CSV файл с данными сотрудников или нажмите «Тестовые данные» для проверки.</td></tr>
-            </tbody>
+            <tbody id="empTableBody"></tbody>
           </table>
+        </div>
+
+        <!-- Comparative Matrix (hidden by default, toggled by button) -->
+        <div id="empMatrixWrap" style="display:none; overflow-x:auto; margin-top:14px;">
+          <h3 style="font-size:14.5px; margin-bottom:8px;">Сравнительная матрица сотрудников (операции по месяцам и итоги)</h3>
+          <table id="empMatrixTable"></table>
         </div>
       </div>
     </section>
@@ -1802,7 +1819,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v28";
+const STORAGE_CONFIG = "cdek_ios_config_v29";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3067,34 +3084,41 @@ document.addEventListener("click", (e) => {
 
 
 // ==================================================================
-// Employee KPI & Rating Module (Excel/CSV Upload + Saved Periods)
+// Employee KPI & Rating Module — Tailored to "KPI Кладовщики 2026.xlsx"
 // ==================================================================
-const STORAGE_EMP_KPI = "cdek_emp_kpi_periods_v1";
-let empActivePeriodId = null;
+const STORAGE_EMP_KPI = "cdek_emp_kpi_2026_v2";
+const STORAGE_EMP_NORM = "cdek_emp_kpi_norm_v2";
+const EMP_SEED_PERIODS = [{"id": "seed_7", "name": "Июль 26", "date": "2026-07-01", "rows": [{"name": "Рамазанов Э. Ф.", "ops": 17677.0, "hrs": 176.0}, {"name": "Азизов А. Я. Оглы", "ops": 14145.0, "hrs": 176.0}, {"name": "Балабанов С. В.", "ops": 14015.0, "hrs": 165.0}, {"name": "Смирнов В. М.", "ops": 13116.0, "hrs": 165.0}, {"name": "Лапин Е. Ю.", "ops": 12335.0, "hrs": 165.0}, {"name": "Кладовиков Д. Д.", "ops": 11746.0, "hrs": 132.0}, {"name": "Кокшарских А. В.", "ops": 11673.0, "hrs": 165.0}, {"name": "Тимошин Д. А.", "ops": 11350.0, "hrs": 165.0}, {"name": "Куцов А. И.", "ops": 11317.0, "hrs": 176.0}, {"name": "Преснецов Д. Н.", "ops": 10999.0, "hrs": 154.0}, {"name": "Тучинский В. Н.", "ops": 10612.0, "hrs": 176.0}, {"name": "Шабанов Е. Э. оглы", "ops": 10436.0, "hrs": 88.0}, {"name": "Климов А. Н.", "ops": 10400.0, "hrs": 165.0}, {"name": "Колбин Н. С.", "ops": 9890.0, "hrs": 110.0}, {"name": "Кортягов А. С.", "ops": 9852.0, "hrs": 88.0}, {"name": "Царёв С. М.", "ops": 9694.0, "hrs": 143.0}, {"name": "Садыгов А. И. Оглы", "ops": 9185.0, "hrs": 77.0}, {"name": "Гасанов Р. Д. Оглы", "ops": 9142.0, "hrs": 176.0}, {"name": "Минеев П. О.", "ops": 8756.0, "hrs": 110.0}, {"name": "Николаев Е. Ю.", "ops": 8095.0, "hrs": 143.0}, {"name": "Загорулько И. В.", "ops": 6222.0, "hrs": 88.0}, {"name": "Лобанов Н. Е.", "ops": 6217.0, "hrs": 99.0}, {"name": "Трифонов Д. В.", "ops": 5555.0, "hrs": 99.0}, {"name": "Сумкин Е. В.", "ops": 5397.0, "hrs": 77.0}, {"name": "Битков С. С.", "ops": 5233.0, "hrs": 77.0}, {"name": "Третьяков А. С.", "ops": 3390.0, "hrs": 44.0}, {"name": "Коробков В. С.", "ops": 2753.0, "hrs": 33.0}]}, {"id": "seed_8", "name": "Август 26", "date": "2026-08-01", "rows": [{"name": "Рамазанов Э. Ф.", "ops": 18706.0, "hrs": 165.0}, {"name": "Азизов А. Я. Оглы", "ops": 15496.0, "hrs": 165.0}, {"name": "Балабанов С. В.", "ops": 15451.0, "hrs": 176.0}, {"name": "Садыгов А. И. Оглы", "ops": 14780.0, "hrs": 176.0}, {"name": "Кокшарских А. В.", "ops": 14399.0, "hrs": 176.0}, {"name": "Царёв С. М.", "ops": 14155.0, "hrs": 176.0}, {"name": "Лобанов Н. Е.", "ops": 13731.0, "hrs": 165.0}, {"name": "Коробков В. С.", "ops": 13476.0, "hrs": 165.0}, {"name": "Николаев Е. Ю.", "ops": 13399.0, "hrs": 176.0}, {"name": "Тучинский В. Н.", "ops": 13340.0, "hrs": 154.0}, {"name": "Битков С. С.", "ops": 12668.0, "hrs": 176.0}, {"name": "Лапин Е. Ю.", "ops": 12221.0, "hrs": 176.0}, {"name": "Шабанов Е. Э. оглы", "ops": 11971.0, "hrs": 135.0}, {"name": "Сумкин Е. В.", "ops": 11940.0, "hrs": 165.0}, {"name": "Смирнов В. М.", "ops": 11473.0, "hrs": 88.0}, {"name": "Колбин Н. С.", "ops": 10880.0, "hrs": 132.0}, {"name": "Кортягов А. С.", "ops": 10151.0, "hrs": 77.0}, {"name": "Минеев П. О.", "ops": 9580.0, "hrs": 165.0}, {"name": "Преснецов Д. Н.", "ops": 8373.0, "hrs": 120.0}, {"name": "Климов А. Н.", "ops": 7061.0, "hrs": 88.0}, {"name": "Кладовиков Д. Д.", "ops": 6830.0, "hrs": 88.0}, {"name": "Тимошин Д. А.", "ops": 6486.0, "hrs": 88.0}, {"name": "Куцов А. И.", "ops": 5128.0, "hrs": 77.0}, {"name": "Батуев Д. А.", "ops": 3050.0, "hrs": 56.0}, {"name": "Аникин К. Н.", "ops": 2949.0, "hrs": 122.0}, {"name": "Гасанов Р. Д. Оглы", "ops": 1692.0, "hrs": 33.0}, {"name": "Трифонов Д. В.", "ops": 785.0, "hrs": 11.0}, {"name": "Загорулько И. В.", "ops": 750.0, "hrs": 11.0}]}, {"id": "seed_9", "name": "Сентябрь 26", "date": "2026-09-01", "rows": [{"name": "Рамазанов Э. Ф.", "ops": 18396.0, "hrs": 165.0}, {"name": "Смирнов В. М.", "ops": 14695.0, "hrs": 165.0}, {"name": "Азизов А. Я. Оглы", "ops": 14185.0, "hrs": 165.0}, {"name": "Колбин Н. С.", "ops": 14159.0, "hrs": 165.0}, {"name": "Тимошин Д. А.", "ops": 13784.0, "hrs": 165.0}, {"name": "Царёв С. М.", "ops": 12857.0, "hrs": 165.0}, {"name": "Николаев Е. Ю.", "ops": 12691.0, "hrs": 165.0}, {"name": "Лобанов Н. Е.", "ops": 12533.0, "hrs": 165.0}, {"name": "Битков С. С.", "ops": 12161.0, "hrs": 165.0}, {"name": "Сумкин Е. В.", "ops": 12142.0, "hrs": 165.0}, {"name": "Кладовиков Д. Д.", "ops": 11779.0, "hrs": 143.0}, {"name": "Загорулько И. В.", "ops": 10878.0, "hrs": 154.0}, {"name": "Кортягов А. С.", "ops": 10764.0, "hrs": 99.0}, {"name": "Климов А. Н.", "ops": 10697.0, "hrs": 165.0}, {"name": "Гасанов Р. Д. Оглы", "ops": 10590.0, "hrs": 165.0}, {"name": "Минеев П. О.", "ops": 10555.0, "hrs": 165.0}, {"name": "Куцов А. И.", "ops": 10309.0, "hrs": 165.0}, {"name": "Садыгов А. И. Оглы", "ops": 10000.0, "hrs": 77.0}, {"name": "Шабанов Е. Э. оглы", "ops": 9403.0, "hrs": 77.0}, {"name": "Коробков В. С.", "ops": 8066.0, "hrs": 81.0}, {"name": "Кокшарских А. В.", "ops": 6849.0, "hrs": 88.0}, {"name": "Балабанов С. В.", "ops": 6450.0, "hrs": 77.0}, {"name": "Тучинский В. Н.", "ops": 6149.0, "hrs": 88.0}, {"name": "Преснецов Д. Н.", "ops": 5587.0, "hrs": 77.0}, {"name": "Матвеев И. А.", "ops": 3348.0, "hrs": 44.0}, {"name": "Лапин Е. Ю.", "ops": 1874.0, "hrs": 11.0}]}, {"id": "seed_10", "name": "Октябрь 26", "date": "2026-10-01", "rows": [{"name": "Лобанов Н. Е.", "ops": 18789.0, "hrs": 176.0}, {"name": "Матвеев И. А.", "ops": 17112.0, "hrs": 176.0}, {"name": "Азизов А. Я. Оглы", "ops": 15564.0, "hrs": 176.0}, {"name": "Кортягов А. С.", "ops": 15538.0, "hrs": 176.0}, {"name": "Балабанов С. В.", "ops": 14774.0, "hrs": 165.0}, {"name": "Шабанов Е. Э. оглы", "ops": 13898.0, "hrs": 176.0}, {"name": "Садыгов А. И. Оглы", "ops": 13715.0, "hrs": 165.0}, {"name": "Тучинский В. Н.", "ops": 13676.0, "hrs": 176.0}, {"name": "Кокшарских А. В.", "ops": 13393.0, "hrs": 165.0}, {"name": "Смирнов В. М.", "ops": 13201.0, "hrs": 165.0}, {"name": "Преснецов Д. Н.", "ops": 12411.0, "hrs": 176.0}, {"name": "Сумкин Е. В.", "ops": 11941.0, "hrs": 165.0}, {"name": "Куцов А. И.", "ops": 11921.0, "hrs": 176.0}, {"name": "Битков С. С.", "ops": 11859.0, "hrs": 165.0}, {"name": "Тимошин Д. А.", "ops": 11421.0, "hrs": 165.0}, {"name": "Загорулько И. В.", "ops": 11335.0, "hrs": 165.0}, {"name": "Царёв С. М.", "ops": 11161.0, "hrs": 165.0}, {"name": "Рамазанов Э. Ф.", "ops": 11099.0, "hrs": 110.0}, {"name": "Гасанов Р. Д. Оглы", "ops": 10920.0, "hrs": 176.0}, {"name": "Кладовиков Д. Д.", "ops": 10643.0, "hrs": 143.0}, {"name": "Лапин Е. Ю.", "ops": 10577.0, "hrs": 165.0}, {"name": "Колбин Н. С.", "ops": 9135.0, "hrs": 110.0}, {"name": "Минеев П. О.", "ops": 8412.0, "hrs": 132.0}, {"name": "Климов А. Н.", "ops": 8046.0, "hrs": 165.0}, {"name": "Николаев Е. Ю.", "ops": 6140.0, "hrs": 77.0}, {"name": "Габдулин А. Е.", "ops": 4229.0, "hrs": 66.0}, {"name": "Трифонов Д. В.", "ops": 4203.0, "hrs": 77.0}]}, {"id": "seed_11", "name": "Ноябрь 26", "date": "2026-11-01", "rows": [{"name": "Климов А. Н.", "ops": 15328.0, "hrs": 176.0}, {"name": "Кокшарских А. В.", "ops": 14419.0, "hrs": 176.0}, {"name": "Садыгов А. И. Оглы", "ops": 14419.0, "hrs": 176.0}, {"name": "Балабанов С. В.", "ops": 14042.0, "hrs": 176.0}, {"name": "Азизов А. Я. Оглы", "ops": 13974.0, "hrs": 154.0}, {"name": "Царёв С. М.", "ops": 13926.0, "hrs": 176.0}, {"name": "Матвеев И. А.", "ops": 13658.0, "hrs": 154.0}, {"name": "Лобанов Н. Е.", "ops": 12896.0, "hrs": 154.0}, {"name": "Шабанов Е. Э. оглы", "ops": 12398.0, "hrs": 154.0}, {"name": "Загорулько И. В.", "ops": 12342.0, "hrs": 176.0}, {"name": "Смирнов В. М.", "ops": 12274.0, "hrs": 176.0}, {"name": "Лапин Е. Ю.", "ops": 12144.0, "hrs": 176.0}, {"name": "Битков С. С.", "ops": 12064.0, "hrs": 176.0}, {"name": "Николаев Е. Ю.", "ops": 11617.0, "hrs": 176.0}, {"name": "Габдулин А. Е.", "ops": 11605.0, "hrs": 154.0}, {"name": "Кортягов А. С.", "ops": 11496.0, "hrs": 132.0}, {"name": "Сумкин Е. В.", "ops": 11485.0, "hrs": 176.0}, {"name": "Минеев П. О.", "ops": 11335.0, "hrs": 154.0}, {"name": "Тимошин Д. А.", "ops": 11307.0, "hrs": 176.0}, {"name": "Тучинский В. Н.", "ops": 11118.0, "hrs": 154.0}, {"name": "Колбин Н. С.", "ops": 11021.0, "hrs": 154.0}, {"name": "Гасанов Р. Д. Оглы", "ops": 10994.0, "hrs": 154.0}, {"name": "Преснецов Д. Н.", "ops": 10965.0, "hrs": 154.0}, {"name": "Куцов А. И.", "ops": 10799.0, "hrs": 154.0}, {"name": "Шабуков Д. В.", "ops": 7596.0, "hrs": 110.0}, {"name": "Ломов А. А.", "ops": 5076.0, "hrs": 110.0}, {"name": "Кладовиков Д. Д.", "ops": 633.0, "hrs": 11.0}]}];
+
+let empActivePeriodId = "ALL";
 let chartEmpRating = null;
 let chartEmpTrend = null;
+let empShowMatrix = false;
+
+function getEmpNorm() {
+  const inp = document.getElementById("empNormInput");
+  const v = parseFloat(inp ? inp.value : localStorage.getItem(STORAGE_EMP_NORM) || 62);
+  return isNaN(v) || v <= 0 ? 62 : v;
+}
+
+function cleanEmpName(s) {
+  return String(s || "").trim().replace(/\s+\d{3,5}$/, "").trim();
+}
 
 function loadEmpPeriods() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_EMP_KPI)) || [];
-  } catch {
-    return [];
-  }
+    const raw = localStorage.getItem(STORAGE_EMP_KPI);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  localStorage.setItem(STORAGE_EMP_KPI, JSON.stringify(EMP_SEED_PERIODS));
+  return JSON.parse(JSON.stringify(EMP_SEED_PERIODS));
 }
 
 function saveEmpPeriods(arr) {
   localStorage.setItem(STORAGE_EMP_KPI, JSON.stringify(arr));
-}
-
-function empPickValue(row, keywords) {
-  const keys = Object.keys(row);
-  for (const kw of keywords) {
-    const found = keys.find(k => String(k).toLowerCase().includes(kw));
-    if (found !== undefined && row[found] !== "" && row[found] !== null && row[found] !== undefined) {
-      return row[found];
-    }
-  }
-  return "";
 }
 
 function empParseNum(v) {
@@ -3104,29 +3128,69 @@ function empParseNum(v) {
   return isNaN(n) || n < 0 ? 0 : n;
 }
 
-function empComputeRows(rawRows) {
-  const map = new Map();
-  rawRows.forEach(r => {
-    const nameRaw = String(empPickValue(r, ["фио", "сотрудник", "имя", "name", "работник"]) || "").trim();
-    if (!nameRaw || nameRaw.toLowerCase() === "итого" || nameRaw.toLowerCase() === "total") return;
-    const hours = empParseNum(empPickValue(r, ["час", "hour", "смен", "время"]));
-    const qty = empParseNum(empPickValue(r, ["обработ", "колич", "кол-во", "мест", "шт", "qty", "count", "объем", "объём"]));
-    const errors = empParseNum(empPickValue(r, ["ошиб", "брак", "штраф", "error", "наруш"]));
+function empExtractSheetRows(ws) {
+  const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+  if (!aoa || aoa.length < 2) return [];
 
-    if (!map.has(nameRaw)) map.set(nameRaw, { name: nameRaw, hours: 0, qty: 0, errors: 0 });
-    const item = map.get(nameRaw);
-    item.hours += hours;
-    item.qty += qty;
-    item.errors += errors;
+  // Find header row containing "сотрудник"
+  let hdrIdx = 0;
+  for (let i = 0; i < Math.min(aoa.length, 10); i++) {
+    const rowStr = aoa[i].map(c => String(c || "").toLowerCase()).join(" ");
+    if (rowStr.includes("сотрудник") || rowStr.includes("фио")) {
+      hdrIdx = i;
+      break;
+    }
+  }
+  const hdr = aoa[hdrIdx].map(c => String(c || "").toLowerCase().trim());
+  const colName = hdr.findIndex(h => h.includes("сотрудник") || h.includes("фио") || h.includes("имя"));
+  const colOps = hdr.findIndex(h => h.includes("операц") || h.includes("колич") || h.includes("мест") || h.includes("шт"));
+  const colHrs = hdr.findIndex(h => h.includes("час") || h.includes("hour"));
+
+  const cN = colName >= 0 ? colName : 1;
+  const cO = colOps >= 0 ? colOps : 2;
+  const cH = colHrs >= 0 ? colHrs : 3;
+
+  const map = new Map();
+  for (let r = hdrIdx + 1; r < aoa.length; r++) {
+    const row = aoa[r];
+    if (!row || !row.length) continue;
+    const rawName = String(row[cN] || "").trim();
+    if (!rawName || rawName.toLowerCase() === "итого" || rawName.toLowerCase().startsWith("итого ")) continue;
+    const name = cleanEmpName(rawName);
+    const ops = empParseNum(row[cO]);
+    const hrs = empParseNum(row[cH]);
+    if (!name || (ops === 0 && hrs === 0)) continue;
+    if (!map.has(name)) map.set(name, { name, ops: 0, hrs: 0 });
+    const item = map.get(name);
+    item.ops += ops;
+    item.hrs += hrs;
+  }
+  return Array.from(map.values());
+}
+
+function getAggregatedRows(periods, activeId, norm, sortBy) {
+  const map = new Map();
+  const targetPeriods = activeId === "ALL" ? periods : periods.filter(p => p.id === activeId);
+  targetPeriods.forEach(p => {
+    (p.rows || []).forEach(r => {
+      const name = cleanEmpName(r.name);
+      if (!map.has(name)) map.set(name, { name, ops: 0, hrs: 0 });
+      const item = map.get(name);
+      item.ops += Number(r.ops) || 0;
+      item.hrs += Number(r.hrs) || 0;
+    });
   });
 
   const list = Array.from(map.values()).map(item => {
-    const prod = item.hours > 0 ? item.qty / item.hours : item.qty;
-    const score = Math.max(0, prod - item.errors * 2);
-    return Object.assign(item, { prod, score });
+    const rate = item.hrs > 0 ? item.ops / item.hrs : 0;
+    const eff = norm > 0 ? (rate / norm) * 100 : 0;
+    return Object.assign(item, { rate, eff });
   });
 
-  list.sort((a, b) => b.score - a.score || b.qty - a.qty);
+  if (sortBy === "eff") list.sort((a, b) => b.eff - a.eff || b.ops - a.ops);
+  else if (sortBy === "hrs") list.sort((a, b) => b.hrs - a.hrs || b.ops - a.ops);
+  else list.sort((a, b) => b.ops - a.ops || b.eff - a.eff);
+
   return list;
 }
 
@@ -3136,111 +3200,133 @@ function renderEmpKpiView() {
   const bodyEl = document.getElementById("empTableBody");
   if (!chipsEl || !bodyEl) return;
 
-  if (!document.getElementById("empPeriodDate").value) {
-    document.getElementById("empPeriodDate").value = new Date().toISOString().slice(0, 10);
+  const savedNorm = localStorage.getItem(STORAGE_EMP_NORM);
+  if (savedNorm && document.getElementById("empNormInput").value !== savedNorm) {
+    document.getElementById("empNormInput").value = savedNorm;
+  }
+  const norm = getEmpNorm();
+  const sortBy = document.getElementById("empSortSelect")?.value || "ops";
+
+  if (empActivePeriodId !== "ALL" && !periods.some(p => p.id === empActivePeriodId)) {
+    empActivePeriodId = "ALL";
   }
 
-  if (periods.length === 0) {
-    chipsEl.innerHTML = "";
-    document.getElementById("empStatCount").textContent = "0";
-    document.getElementById("empStatTotal").textContent = "0";
-    document.getElementById("empStatAvgProd").textContent = "0.00";
-    document.getElementById("empStatLeader").textContent = "—";
-    bodyEl.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#8E8E93; padding:20px;">Загрузите Excel/CSV файл с данными сотрудников или нажмите «Тестовые данные» для проверки.</td></tr>';
-    if (chartEmpRating) { chartEmpRating.destroy(); chartEmpRating = null; }
-    if (chartEmpTrend) { chartEmpTrend.destroy(); chartEmpTrend = null; }
-    return;
-  }
+  // Chips: "Весь год" + individual months
+  chipsEl.innerHTML = [
+    `<div class="emp-chip ${empActivePeriodId === "ALL" ? "active" : ""}" onclick="selectEmpPeriod('ALL')"><span>📊 Весь год (${periods.length} мес.)</span></div>`,
+    ...periods.map(p => `
+      <div class="emp-chip ${p.id === empActivePeriodId ? "active" : ""}" onclick="selectEmpPeriod('${p.id}')">
+        <span>📅 ${escapeHtml(p.name)}</span>
+        <button class="emp-chip-del" title="Удалить месяц" onclick="event.stopPropagation(); deleteEmpPeriod('${p.id}')">✕</button>
+      </div>
+    `)
+  ].join("");
 
-  if (!empActivePeriodId || !periods.some(p => p.id === empActivePeriodId)) {
-    empActivePeriodId = periods[0].id;
-  }
-
-  chipsEl.innerHTML = periods.map(p => `
-    <div class="emp-chip ${p.id === empActivePeriodId ? "active" : ""}" onclick="selectEmpPeriod('${p.id}')">
-      <span>📅 ${escapeHtml(p.name)}</span>
-      <button class="emp-chip-del" title="Удалить период" onclick="event.stopPropagation(); deleteEmpPeriod('${p.id}')">✕</button>
-    </div>
-  `).join("");
-
-  const cur = periods.find(p => p.id === empActivePeriodId);
-  const rows = cur?.rows || [];
-
-  const totalQty = rows.reduce((s, r) => s + r.qty, 0);
-  const totalHrs = rows.reduce((s, r) => s + r.hours, 0);
-  const avgProd = totalHrs > 0 ? totalQty / totalHrs : (rows.length ? rows.reduce((s, r) => s + r.prod, 0) / rows.length : 0);
+  const rows = getAggregatedRows(periods, empActivePeriodId, norm, sortBy);
+  const totalOps = rows.reduce((s, r) => s + r.ops, 0);
+  const totalHrs = rows.reduce((s, r) => s + r.hrs, 0);
+  const avgRate = totalHrs > 0 ? totalOps / totalHrs : 0;
+  const avgEff = norm > 0 ? (avgRate / norm) * 100 : 0;
 
   document.getElementById("empStatCount").textContent = rows.length;
-  document.getElementById("empStatTotal").textContent = Math.round(totalQty).toLocaleString("ru-RU");
-  document.getElementById("empStatAvgProd").textContent = avgProd.toFixed(2);
-  document.getElementById("empStatLeader").textContent = rows[0] ? `${rows[0].name} (${rows[0].score.toFixed(1)})` : "—";
+  document.getElementById("empStatOps").textContent = Math.round(totalOps).toLocaleString("ru-RU");
+  document.getElementById("empStatHrs").textContent = Math.round(totalHrs).toLocaleString("ru-RU");
+  document.getElementById("empStatRate").textContent = avgRate.toFixed(1);
+  document.getElementById("empStatEff").textContent = avgEff.toFixed(1) + "%";
 
-  const maxScore = rows.length ? Math.max(...rows.map(r => r.score), 1) : 1;
-  bodyEl.innerHTML = rows.map((r, i) => {
+  bodyEl.innerHTML = rows.length ? rows.map((r, i) => {
     const rank = i + 1;
-    const rankCls = rank <= 3 ? "rank-top" : (i >= rows.length - 2 && rows.length > 4 ? "rank-low" : "rank-mid");
-    const ratio = r.score / maxScore;
-    const lvl = ratio >= 0.8 ? "level-green" : (ratio >= 0.55 ? "level-yellow" : "level-red");
+    const rankCls = rank <= 3 ? "rank-top" : (i >= rows.length - 3 && rows.length > 6 ? "rank-low" : "rank-mid");
+    const lvl = r.eff >= 120 ? "level-green" : (r.eff >= 100 ? "level-yellow" : "level-red");
     return `
       <tr>
         <td class="center"><span class="emp-rank-badge ${rankCls}">${rank}</span></td>
         <td><strong>${escapeHtml(r.name)}</strong></td>
-        <td class="num">${r.hours.toFixed(1)}</td>
-        <td class="num">${Math.round(r.qty)}</td>
-        <td class="num">${r.prod.toFixed(2)}</td>
-        <td class="num">${Math.round(r.errors)}</td>
-        <td class="num"><span class="emp-score-pill ${lvl}">${r.score.toFixed(1)}</span></td>
+        <td class="num">${Math.round(r.ops).toLocaleString("ru-RU")}</td>
+        <td class="num">${Math.round(r.hrs).toLocaleString("ru-RU")}</td>
+        <td class="num">${r.rate.toFixed(1)}</td>
+        <td class="num">${norm}</td>
+        <td class="num"><span class="emp-score-pill ${lvl}">${r.eff.toFixed(1)}%</span></td>
       </tr>
     `;
-  }).join("");
+  }).join("") : '<tr><td colspan="7" style="text-align:center; color:#8E8E93; padding:20px;">Нет данных для отображения. Загрузите Excel / CSV файл.</td></tr>';
 
+  // Comparative matrix
+  const matWrap = document.getElementById("empMatrixWrap");
+  const matTbl = document.getElementById("empMatrixTable");
+  if (matWrap && matTbl) {
+    matWrap.style.display = empShowMatrix ? "block" : "none";
+    document.getElementById("empRatingWrap").style.display = empShowMatrix ? "none" : "block";
+    if (empShowMatrix) {
+      const allEmps = getAggregatedRows(periods, "ALL", norm, "ops");
+      const headCols = periods.map(p => `<th class="num">${escapeHtml(p.name)}</th>`).join("");
+      const bodyRows = allEmps.map(e => {
+        const mCells = periods.map(p => {
+          const found = (p.rows || []).find(r => cleanEmpName(r.name) === e.name);
+          return `<td class="num">${found && found.ops > 0 ? Math.round(found.ops).toLocaleString("ru-RU") : "—"}</td>`;
+        }).join("");
+        const lvl = e.eff >= 120 ? "level-green" : (e.eff >= 100 ? "level-yellow" : "level-red");
+        return `<tr><td><strong>${escapeHtml(e.name)}</strong></td>${mCells}<td class="num"><strong>${Math.round(e.ops).toLocaleString("ru-RU")}</strong></td><td class="num">${Math.round(e.hrs).toLocaleString("ru-RU")}</td><td class="num"><span class="emp-score-pill ${lvl}">${e.eff.toFixed(1)}%</span></td></tr>`;
+      }).join("");
+      matTbl.innerHTML = `<thead><tr><th>Сотрудник</th>${headCols}<th class="num">Всего операций</th><th class="num">Всего часов</th><th class="num">Эфф-сть</th></tr></thead><tbody>${bodyRows}</tbody>`;
+    }
+  }
+
+  // Charts
   if (window.Chart) {
-    const topRows = rows.slice(0, 12);
+    const topRows = rows.slice(0, 15);
     if (chartEmpRating) chartEmpRating.destroy();
+    const metricData = topRows.map(r => sortBy === "eff" ? Number(r.eff.toFixed(1)) : (sortBy === "hrs" ? Math.round(r.hrs) : Math.round(r.ops)));
     chartEmpRating = new Chart(document.getElementById("chartEmpRating"), {
       type: "bar",
       data: {
         labels: topRows.map(r => r.name.split(" ")[0] || r.name),
         datasets: [{
-          label: "Индекс KPI",
-          data: topRows.map(r => Number(r.score.toFixed(1))),
-          backgroundColor: topRows.map((_, i) => i < 3 ? "#34C759" : (i < 8 ? "#007AFF" : "#FF9500")),
-          borderRadius: 7
+          label: sortBy === "eff" ? "Эффективность (%)" : (sortBy === "hrs" ? "Часы" : "Операции"),
+          data: metricData,
+          backgroundColor: topRows.map((_, i) => i < 3 ? "#34C759" : (i < 10 ? "#007AFF" : "#5856D6")),
+          borderRadius: 6
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { weight: "700", size: 10 }, color: "#1C1C1E" } },
+        plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { weight: "700", size: 9 }, color: "#1C1C1E" } },
         scales: { y: { beginAtZero: true } }
       }
     });
 
-    const ordered = [...periods].reverse();
     if (chartEmpTrend) chartEmpTrend.destroy();
     chartEmpTrend = new Chart(document.getElementById("chartEmpTrend"), {
       type: "line",
       data: {
-        labels: ordered.map(p => p.name),
+        labels: periods.map(p => p.name),
         datasets: [{
-          label: "Средняя произв. (ед./ч)",
-          data: ordered.map(p => {
-            const q = p.rows.reduce((s, r) => s + r.qty, 0);
-            const h = p.rows.reduce((s, r) => s + r.hours, 0);
-            return Number((h > 0 ? q / h : 0).toFixed(2));
+          label: "Эффективность склада (%)",
+          data: periods.map(p => {
+            const q = (p.rows || []).reduce((s, r) => s + Number(r.ops || 0), 0);
+            const h = (p.rows || []).reduce((s, r) => s + Number(r.hrs || 0), 0);
+            const rate = h > 0 ? q / h : 0;
+            return Number((norm > 0 ? (rate / norm) * 100 : 0).toFixed(1));
           }),
           borderColor: "#5856D6",
           backgroundColor: "rgba(88, 86, 214, 0.14)",
           tension: 0.35,
           fill: true,
-          pointRadius: 4
+          pointRadius: 5
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { weight: "700", size: 10 }, color: "#5856D6" } },
-        scales: { y: { beginAtZero: true } }
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            anchor: "end", align: "top", font: { weight: "700", size: 10 }, color: "#5856D6",
+            formatter: v => v + "%"
+          }
+        },
+        scales: { y: { beginAtZero: false } }
       }
     });
   }
@@ -3252,45 +3338,71 @@ window.selectEmpPeriod = function(id) {
 };
 
 window.deleteEmpPeriod = function(id) {
-  if (!confirm("Удалить этот период из сохранённой базы KPI?")) return;
+  if (!confirm("Удалить этот месяц из базы KPI?")) return;
   const periods = loadEmpPeriods().filter(p => p.id !== id);
   saveEmpPeriods(periods);
-  empActivePeriodId = periods[0]?.id || null;
+  empActivePeriodId = "ALL";
   renderEmpKpiView();
-  showToast("Период удалён");
+  showToast("Месяц удалён");
 };
+
+const _empNorm = document.getElementById("empNormInput");
+if (_empNorm) _empNorm.addEventListener("input", () => {
+  localStorage.setItem(STORAGE_EMP_NORM, _empNorm.value);
+  renderEmpKpiView();
+});
+const _empSort = document.getElementById("empSortSelect");
+if (_empSort) _empSort.addEventListener("change", () => renderEmpKpiView());
+const _empTog = document.getElementById("btnEmpToggleMatrix");
+if (_empTog) _empTog.addEventListener("click", () => {
+  empShowMatrix = !empShowMatrix;
+  _empTog.textContent = empShowMatrix ? "Показать рейтинг" : "Матрица по месяцам";
+  renderEmpKpiView();
+});
 
 const empFileEl = document.getElementById("empFileInput");
 if (empFileEl) {
   empFileEl.addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!window.XLSX) {
-      showToast("Библиотека Excel не загружена");
-      return;
-    }
+    if (!window.XLSX) { showToast("Библиотека Excel не загружена"); return; }
     const reader = new FileReader();
     reader.onload = (evt) => {
       try {
-        const data = new Uint8Array(evt.target.result);
-        const wb = XLSX.read(data, { type: "array" });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-        const rows = empComputeRows(rawRows);
-        if (!rows.length) {
-          showToast("Не найдены строки с ФИО и показателями");
+        const wb = XLSX.read(new Uint8Array(evt.target.result), { type: "array" });
+        const skipRe = /^(сводная|лист\d*|итого|summary)$/i;
+        const dataSheets = wb.SheetNames.filter(n => !skipRe.test(n.trim()));
+        const targetSheets = dataSheets.length ? dataSheets : [wb.SheetNames[0]];
+
+        const periods = loadEmpPeriods();
+        let importedCount = 0;
+
+        targetSheets.forEach((shName, idx) => {
+          const rows = empExtractSheetRows(wb.Sheets[shName]);
+          if (!rows.length) return;
+          const customName = (targetSheets.length === 1 && document.getElementById("empPeriodName").value.trim()) || shName;
+          const existingIdx = periods.findIndex(p => p.name.toLowerCase() === customName.toLowerCase());
+          const obj = {
+            id: existingIdx >= 0 ? periods[existingIdx].id : ("kpi_" + Date.now() + "_" + idx),
+            name: customName,
+            date: new Date().toISOString().slice(0, 10),
+            rows
+          };
+          if (existingIdx >= 0) periods[existingIdx] = obj;
+          else periods.push(obj);
+          empActivePeriodId = obj.id;
+          importedCount++;
+        });
+
+        if (importedCount === 0) {
+          showToast("Не найдены листы с данными сотрудников");
           return;
         }
-        const dateVal = document.getElementById("empPeriodDate").value || new Date().toISOString().slice(0, 10);
-        const pName = document.getElementById("empPeriodName").value.trim() || `${file.name.replace(/\.[^.]+$/, "")} (${dateVal})`;
-        const periods = loadEmpPeriods();
-        const newPeriod = { id: "kpi_" + Date.now(), name: pName, date: dateVal, rows };
-        periods.unshift(newPeriod);
+        if (targetSheets.length > 1) empActivePeriodId = "ALL";
         saveEmpPeriods(periods);
-        empActivePeriodId = newPeriod.id;
         document.getElementById("empPeriodName").value = "";
         renderEmpKpiView();
-        showToast(`✓ Загружено сотрудников: ${rows.length}`);
+        showToast(`✓ Загружено месяцев/листов: ${importedCount}`);
       } catch (err) {
         console.error(err);
         showToast("Ошибка чтения файла Excel / CSV");
@@ -3301,47 +3413,28 @@ if (empFileEl) {
   });
 }
 
-const empDemoBtn = document.getElementById("btnEmpDemo");
-if (empDemoBtn) {
-  empDemoBtn.addEventListener("click", () => {
-    const dateVal = document.getElementById("empPeriodDate").value || new Date().toISOString().slice(0, 10);
-    const pName = document.getElementById("empPeriodName").value.trim() || `Демо-срез (${dateVal})`;
-    const sample = [
-      { name: "Иванов Алексей", hours: 11, qty: 812, errors: 0 },
-      { name: "Петров Дмитрий", hours: 11, qty: 754, errors: 1 },
-      { name: "Сидоров Максим", hours: 10.5, qty: 690, errors: 0 },
-      { name: "Кузнецов Артём", hours: 11, qty: 642, errors: 2 },
-      { name: "Смирнов Николай", hours: 9.5, qty: 520, errors: 1 }
-    ].map(r => {
-      const prod = r.qty / r.hours;
-      return Object.assign(r, { prod, score: Math.max(0, prod - r.errors * 2) });
-    }).sort((a, b) => b.score - a.score);
-    const periods = loadEmpPeriods();
-    const newPeriod = { id: "kpi_" + Date.now(), name: pName, date: dateVal, rows: sample };
-    periods.unshift(newPeriod);
-    saveEmpPeriods(periods);
-    empActivePeriodId = newPeriod.id;
-    renderEmpKpiView();
-    showToast("✓ Добавлен демо-период");
-  });
-}
-
 const empCopyBtn = document.getElementById("btnEmpCopyMax");
 if (empCopyBtn) {
   empCopyBtn.addEventListener("click", async () => {
     const periods = loadEmpPeriods();
-    const cur = periods.find(p => p.id === empActivePeriodId);
-    if (!cur || !cur.rows.length) {
-      showToast("Сначала загрузите период с данными");
-      return;
-    }
-    const lines = cur.rows.map((r, i) => {
+    const norm = getEmpNorm();
+    const sortBy = document.getElementById("empSortSelect")?.value || "ops";
+    const rows = getAggregatedRows(periods, empActivePeriodId, norm, sortBy);
+    if (!rows.length) { showToast("Нет данных для копирования"); return; }
+    const pName = empActivePeriodId === "ALL" ? "Весь год" : (periods.find(p => p.id === empActivePeriodId)?.name || "");
+    const totalOps = rows.reduce((s, r) => s + r.ops, 0);
+    const totalHrs = rows.reduce((s, r) => s + r.hrs, 0);
+    const avgRate = totalHrs > 0 ? totalOps / totalHrs : 0;
+    const avgEff = norm > 0 ? (avgRate / norm) * 100 : 0;
+
+    const lines = rows.slice(0, 15).map((r, i) => {
       const medal = i === 0 ? "🥇" : (i === 1 ? "🥈" : (i === 2 ? "🥉" : `${i + 1}.`));
-      return `${medal} ${r.name}: KPI ${r.score.toFixed(1)} | ${Math.round(r.qty)} шт. / ${r.hours.toFixed(1)} ч (${r.prod.toFixed(2)} ед./ч)${r.errors ? ` | ош: ${Math.round(r.errors)}` : ""}`;
+      return `${medal} ${r.name}: ${Math.round(r.ops).toLocaleString("ru-RU")} опер. | ${Math.round(r.hrs)} ч | ${r.rate.toFixed(1)}/ч (${r.eff.toFixed(1)}%)`;
     });
     const text = [
-      `🏆 РЕЙТИНГ СОТРУДНИКОВ — ${cur.name}`,
-      `📅 Дата среза: ${cur.date}`,
+      `🏆 KPI КЛАДОВЩИКОВ — ${pName}`,
+      `👥 Сотрудников: ${rows.length} | Операций: ${Math.round(totalOps).toLocaleString("ru-RU")} | Часов: ${Math.round(totalHrs).toLocaleString("ru-RU")}`,
+      `⚡ Ср. выработка: ${avgRate.toFixed(1)} опер./ч (норма ${norm}) | Эфф-сть: ${avgEff.toFixed(1)}%`,
       ``,
       ...lines
     ].join("\n");
@@ -3356,7 +3449,7 @@ if (empExpBtn) {
     const blob = new Blob([JSON.stringify(loadEmpPeriods(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `kpi_employees_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `kpi_kladovshchiki_backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     showToast("✓ База KPI экспортирована");
   });
@@ -3371,11 +3464,11 @@ if (empImpEl) {
     reader.onload = (evt) => {
       try {
         const parsed = JSON.parse(evt.target.result);
-        if (!Array.isArray(parsed)) throw new Error("Invalid format");
+        if (!Array.isArray(parsed)) throw new Error("Invalid");
         saveEmpPeriods(parsed);
-        empActivePeriodId = parsed[0]?.id || null;
+        empActivePeriodId = "ALL";
         renderEmpKpiView();
-        showToast(`✓ Импортировано периодов: ${parsed.length}`);
+        showToast(`✓ Импортировано месяцев: ${parsed.length}`);
       } catch {
         showToast("Ошибка импорта JSON");
       }
