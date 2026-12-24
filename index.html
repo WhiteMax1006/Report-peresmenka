@@ -1127,6 +1127,213 @@
     .kpi-garland, .santa-corner { display: none !important; }
   }
 
+
+  /* v32: Enhanced KPI Animations, Mini Analytics Strip & TOP-3 Podium */
+  .emp-chip {
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, background 0.22s ease, color 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .emp-chip:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 16px rgba(88, 86, 214, 0.18);
+  }
+  .emp-chip:active {
+    transform: scale(0.93);
+  }
+  .emp-stat-card {
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    cursor: default;
+  }
+  .emp-stat-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 24px rgba(88, 86, 214, 0.14);
+    border-color: rgba(88, 86, 214, 0.32);
+  }
+  .emp-row-anim {
+    animation: empRowIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes empRowIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #empTableBody tr {
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+  #empTableBody tr:hover {
+    background: rgba(88, 86, 214, 0.06);
+  }
+
+  /* Mini visual analytics strip at the top of KPI tab */
+  .emp-mini-dash {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .emp-mini-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(88, 86, 214, 0.14);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+  }
+  .emp-mini-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(88, 86, 214, 0.12);
+  }
+  .emp-mini-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ios-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .emp-mini-canvas {
+    position: relative;
+    height: 115px;
+    width: 100%;
+  }
+
+  /* TOP-3 "Лучший из лучших" Podium Section */
+  .top3-panel {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(255, 248, 225, 0.92) 0%, rgba(245, 243, 255, 0.94) 50%, rgba(236, 253, 245, 0.92) 100%);
+    border: 1px solid rgba(255, 193, 7, 0.35);
+    box-shadow: 0 8px 24px rgba(255, 149, 0, 0.08);
+  }
+  .top3-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .top3-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ios-label);
+    letter-spacing: -0.015em;
+  }
+  .top3-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: rgba(88, 86, 214, 0.08);
+    padding: 3px;
+    border-radius: 999px;
+  }
+  .top3-tab {
+    border: none;
+    background: transparent;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ios-secondary);
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .top3-tab:hover:not(.active) {
+    color: var(--ios-label);
+    transform: translateY(-1px);
+  }
+  .top3-tab:active { transform: scale(0.92); }
+  .top3-tab.active {
+    background: linear-gradient(135deg, #FF9500 0%, #FF3B30 100%);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 149, 0, 0.35);
+  }
+  .top3-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .top3-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 16px;
+    padding: 14px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+    animation: top3Pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .top3-card:hover {
+    transform: translateY(-5px) scale(1.025);
+    box-shadow: 0 14px 28px rgba(88, 86, 214, 0.16);
+  }
+  .top3-card:active { transform: scale(0.96); }
+  .top3-card.place-1 {
+    border: 2px solid #FFD700;
+    background: linear-gradient(145deg, rgba(255, 251, 235, 0.98), rgba(255, 255, 255, 0.96));
+    box-shadow: 0 8px 24px rgba(255, 193, 7, 0.22);
+  }
+  .top3-card.place-2 {
+    border: 2px solid #C0C0C0;
+    background: linear-gradient(145deg, rgba(248, 250, 252, 0.98), rgba(255, 255, 255, 0.96));
+  }
+  .top3-card.place-3 {
+    border: 2px solid #CD7F32;
+    background: linear-gradient(145deg, rgba(255, 247, 237, 0.98), rgba(255, 255, 255, 0.96));
+  }
+  @keyframes top3Pop {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .top3-medal {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .place-1 .top3-medal { background: rgba(255, 215, 0, 0.22); }
+  .place-2 .top3-medal { background: rgba(192, 192, 192, 0.25); }
+  .place-3 .top3-medal { background: rgba(205, 127, 50, 0.2); }
+  .top3-info { min-width: 0; flex: 1; }
+  .top3-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ios-label);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top3-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ios-secondary);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .top3-eff {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -1649,7 +1856,21 @@
         <div class="emp-toolbar">
           <div class="field-group" style="max-width:190px;">
             <label for="empPeriodName">Месяц (если 1 лист)</label>
-            <input type="text" id="empPeriodName" placeholder="Напр.: Декабрь 26">
+            <select id="empPeriodName">
+              <option value="">Авто (из файла)</option>
+              <option value="Январь 26">Январь 26</option>
+              <option value="Февраль 26">Февраль 26</option>
+              <option value="Март 26">Март 26</option>
+              <option value="Апрель 26">Апрель 26</option>
+              <option value="Май 26">Май 26</option>
+              <option value="Июнь 26">Июнь 26</option>
+              <option value="Июль 26">Июль 26</option>
+              <option value="Август 26">Август 26</option>
+              <option value="Сентябрь 26">Сентябрь 26</option>
+              <option value="Октябрь 26">Октябрь 26</option>
+              <option value="Ноябрь 26">Ноябрь 26</option>
+              <option value="Декабрь 26">Декабрь 26</option>
+            </select>
           </div>
           <div class="field-group" style="max-width:110px;">
             <label for="empNormInput">Норма (в час)</label>
@@ -1677,6 +1898,36 @@
         </div>
 
         <div class="emp-period-chips" id="empPeriodChips"></div>
+
+        <!-- Mini Analytics Dashboard Strip -->
+        <div class="emp-mini-dash">
+          <div class="emp-mini-card">
+            <div class="emp-mini-title"><span>🎯 Распределение по KPI</span><span id="miniDistText">—</span></div>
+            <div class="emp-mini-canvas"><canvas id="chartEmpMiniDist"></canvas></div>
+          </div>
+          <div class="emp-mini-card">
+            <div class="emp-mini-title"><span>📈 Операции по месяцам</span><span id="miniOpsText">—</span></div>
+            <div class="emp-mini-canvas"><canvas id="chartEmpMiniOps"></canvas></div>
+          </div>
+          <div class="emp-mini-card">
+            <div class="emp-mini-title"><span>⏱ Часы vs Норма (62/ч)</span><span id="miniRateText">—</span></div>
+            <div class="emp-mini-canvas"><canvas id="chartEmpMiniRate"></canvas></div>
+          </div>
+        </div>
+
+        <!-- TOP-3 Лучший из лучших -->
+        <div class="top3-panel">
+          <div class="top3-hdr">
+            <span class="top3-title">👑 Топ-3 «Лучший из лучших»</span>
+            <div class="top3-tabs" role="tablist">
+              <button class="top3-tab active" data-t3="week">Неделя</button>
+              <button class="top3-tab" data-t3="month">Месяц</button>
+              <button class="top3-tab" data-t3="quarter">Квартал</button>
+              <button class="top3-tab" data-t3="year">Год</button>
+            </div>
+          </div>
+          <div class="top3-grid" id="empTop3Grid"></div>
+        </div>
 
         <div class="emp-kpi-summary">
           <div class="emp-stat-card">
@@ -1942,7 +2193,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v31";
+const STORAGE_CONFIG = "cdek_ios_config_v32";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3217,6 +3468,11 @@ let empActivePeriodId = "ALL";
 let chartEmpRating = null;
 let chartEmpTrend = null;
 let empShowMatrix = false;
+let empTop3Mode = "week";
+let chartEmpMiniDist = null;
+let chartEmpMiniOps = null;
+let chartEmpMiniRate = null;
+
 
 function getEmpNorm() {
   const inp = document.getElementById("empNormInput");
@@ -3362,7 +3618,7 @@ function renderEmpKpiView() {
     const rankCls = rank <= 3 ? "rank-top" : (i >= rows.length - 3 && rows.length > 6 ? "rank-low" : "rank-mid");
     const lvl = r.eff >= 100 ? "level-green" : (r.eff >= 95 ? "level-yellow" : (r.eff >= 90 ? "level-orange" : "level-red"));
     return `
-      <tr>
+      <tr class="emp-row-anim" style="animation-delay:${Math.min(i * 22, 350)}ms">
         <td class="center"><span class="emp-rank-badge ${rankCls}">${rank}</span></td>
         <td><strong>${escapeHtml(r.name)}</strong></td>
         <td class="num">${Math.round(r.ops).toLocaleString("ru-RU")}</td>
@@ -3453,7 +3709,153 @@ function renderEmpKpiView() {
       }
     });
   }
+  renderEmpMiniDashAndTop3(periods, rows, norm, sortBy);
 }
+
+
+function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
+  // --- Mini Chart 1: KPI distribution donut (>=100 green, 95-99.9 yellow, 90-94.99 orange, <90 red) ---
+  if (window.Chart) {
+    let cG = 0, cY = 0, cO = 0, cR = 0;
+    rows.forEach(r => {
+      if (r.eff >= 100) cG++;
+      else if (r.eff >= 95) cY++;
+      else if (r.eff >= 90) cO++;
+      else cR++;
+    });
+    const distTxt = document.getElementById("miniDistText");
+    if (distTxt) distTxt.textContent = `${cG} в норме`;
+
+    const c1 = document.getElementById("chartEmpMiniDist");
+    if (c1) {
+      if (chartEmpMiniDist) chartEmpMiniDist.destroy();
+      chartEmpMiniDist = new Chart(c1, {
+        type: "doughnut",
+        data: {
+          labels: ["≥100%", "95–99.9%", "90–94.99%", "<90%"],
+          datasets: [{ data: [cG, cY, cO, cR], backgroundColor: ["#34C759", "#FFCC00", "#FF9500", "#FF3B30"], borderWidth: 1 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: { position: "right", labels: { boxWidth: 10, font: { size: 9, weight: "600" } } },
+            datalabels: { display: false }
+          }
+        }
+      });
+    }
+
+    // --- Mini Chart 2: Ops by month ---
+    const totOpsAll = periods.reduce((s, p) => s + (p.rows || []).reduce((a, r) => a + Number(r.ops || 0), 0), 0);
+    const opsTxt = document.getElementById("miniOpsText");
+    if (opsTxt) opsTxt.textContent = Math.round(totOpsAll).toLocaleString("ru-RU");
+
+    const c2 = document.getElementById("chartEmpMiniOps");
+    if (c2) {
+      if (chartEmpMiniOps) chartEmpMiniOps.destroy();
+      chartEmpMiniOps = new Chart(c2, {
+        type: "bar",
+        data: {
+          labels: periods.map(p => p.name.split(" ")[0]),
+          datasets: [{
+            data: periods.map(p => (p.rows || []).reduce((a, r) => a + Number(r.ops || 0), 0)),
+            backgroundColor: "rgba(0, 122, 255, 0.78)",
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, datalabels: { display: false } },
+          scales: { x: { ticks: { font: { size: 9 } }, grid: { display: false } }, y: { display: false, beginAtZero: true } }
+        }
+      });
+    }
+
+    // --- Mini Chart 3: Average rate vs norm ---
+    const rates = periods.map(p => {
+      const q = (p.rows || []).reduce((a, r) => a + Number(r.ops || 0), 0);
+      const h = (p.rows || []).reduce((a, r) => a + Number(r.hrs || 0), 0);
+      return Number((h > 0 ? q / h : 0).toFixed(1));
+    });
+    const lastRate = rates.length ? rates[rates.length - 1] : 0;
+    const rateTxt = document.getElementById("miniRateText");
+    if (rateTxt) rateTxt.textContent = `${lastRate} / ${norm}`;
+
+    const c3 = document.getElementById("chartEmpMiniRate");
+    if (c3) {
+      if (chartEmpMiniRate) chartEmpMiniRate.destroy();
+      chartEmpMiniRate = new Chart(c3, {
+        type: "line",
+        data: {
+          labels: periods.map(p => p.name.split(" ")[0]),
+          datasets: [
+            { data: rates, borderColor: "#34C759", backgroundColor: "rgba(52,199,89,0.14)", fill: true, tension: 0.35, pointRadius: 3 },
+            { data: periods.map(() => norm), borderColor: "#FF3B30", borderDash: [4, 3], pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false }, datalabels: { display: false } },
+          scales: { x: { ticks: { font: { size: 9 } }, grid: { display: false } }, y: { display: false, beginAtZero: false } }
+        }
+      });
+    }
+  }
+
+  // --- TOP-3 "Лучший из лучших" Podium ---
+  const gridEl = document.getElementById("empTop3Grid");
+  if (!gridEl) return;
+
+  let targetPeriods = periods;
+  if (empTop3Mode === "week" || empTop3Mode === "month") {
+    if (empActivePeriodId !== "ALL") {
+      targetPeriods = periods.filter(p => p.id === empActivePeriodId);
+    } else if (periods.length) {
+      targetPeriods = [periods[periods.length - 1]];
+    }
+  } else if (empTop3Mode === "quarter") {
+    targetPeriods = periods.slice(-3);
+  }
+
+  const agg = getAggregatedRows(targetPeriods, "ALL", norm, sortBy);
+  const top3 = agg.slice(0, 3);
+  const medals = ["🥇", "🥈", "🥉"];
+
+  if (!top3.length) {
+    gridEl.innerHTML = '<div style="color:#8E8E93;font-size:13px;">Нет данных для выбранного периода.</div>';
+    return;
+  }
+
+  gridEl.innerHTML = top3.map((r, idx) => {
+    const place = idx + 1;
+    const effColor = r.eff >= 100 ? "#34C759" : (r.eff >= 95 ? "#FFCC00" : (r.eff >= 90 ? "#FF9500" : "#FF3B30"));
+    const effTextColor = (r.eff >= 95 && r.eff < 100) ? "#1C1C1E" : "#FFFFFF";
+    return `
+      <div class="top3-card place-${place}" style="animation-delay:${idx * 70}ms">
+        <div class="top3-medal">${medals[idx]}</div>
+        <div class="top3-info">
+          <div class="top3-name">${escapeHtml(r.name)}</div>
+          <div class="top3-meta">${Math.round(r.ops).toLocaleString("ru-RU")} опер. • ${Math.round(r.hrs)} ч • ${r.rate.toFixed(1)}/ч</div>
+        </div>
+        <div class="top3-eff" style="background:${effColor};color:${effTextColor};">${r.eff.toFixed(1)}%</div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Wire up TOP-3 tabs
+document.querySelectorAll(".top3-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".top3-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    empTop3Mode = btn.dataset.t3;
+    renderEmpKpiView();
+  });
+});
 
 window.selectEmpPeriod = function(id) {
   empActivePeriodId = id;
