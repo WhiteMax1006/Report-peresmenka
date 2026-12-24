@@ -1411,6 +1411,94 @@
     font-variant-numeric: tabular-nums;
   }
 
+
+  /* Shift comparison & rating block inside KPI tab */
+  .shift-cmp-panel {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, rgba(245, 243, 255, 0.94) 55%, rgba(236, 253, 245, 0.92) 100%);
+    border: 1.5px solid rgba(88, 86, 214, 0.24);
+    box-shadow: 0 8px 22px rgba(88, 86, 214, 0.08);
+  }
+  .shift-cmp-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .shift-cmp-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ios-label);
+  }
+  .shift-cmp-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .shift-cmp-controls select {
+    width: auto;
+    min-width: 170px;
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 999px;
+  }
+  .shift-cmp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .shift-cmp-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 13px 15px;
+    border: 1.5px solid rgba(88, 86, 214, 0.14);
+    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  }
+  .shift-cmp-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(88, 86, 214, 0.14);
+  }
+  .shift-cmp-card.leader {
+    border-color: #34C759;
+    box-shadow: 0 8px 22px rgba(52, 199, 89, 0.16);
+  }
+  .shift-cmp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .shift-cmp-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ios-label);
+  }
+  .shift-cmp-leads {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ios-secondary);
+  }
+  .shift-cmp-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(88, 86, 214, 0.1);
+    font-variant-numeric: tabular-nums;
+  }
+  .shift-cmp-m-lbl { font-size: 10px; color: var(--ios-secondary); text-transform: uppercase; font-weight: 600; }
+  .shift-cmp-m-val { font-size: 13.5px; font-weight: 800; color: var(--ios-label); }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2055,6 +2143,19 @@
           </table>
         </div>
 
+        <!-- Shift Comparison & Rating (2 shifts by first 2 supervisors) -->
+        <div class="shift-cmp-panel" id="empShiftCmpPanel">
+          <div class="shift-cmp-hdr">
+            <span class="shift-cmp-title">🔄 Рейтинг и сравнение смен</span>
+            <div class="shift-cmp-controls">
+              <select id="shiftLead1Select" title="Руководитель 1 смены"></select>
+              <select id="shiftLead2Select" title="Руководитель 2 смены"></select>
+              <span class="badge" id="empShiftCmpBadge">За выбранный период</span>
+            </div>
+          </div>
+          <div class="shift-cmp-grid" id="empShiftCmpGrid"></div>
+        </div>
+
         <!-- Comparative Matrix (hidden by default, toggled by button) -->
         <div id="empMatrixWrap" style="display:none; overflow-x:auto; margin-top:14px;">
           <h3 style="font-size:14.5px; margin-bottom:8px;">Сравнительная матрица сотрудников (операции по месяцам и итоги)</h3>
@@ -2267,7 +2368,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v34";
+const STORAGE_CONFIG = "cdek_ios_config_v36";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3885,6 +3986,74 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
       }).join("");
     }
   }
+
+  // --- Shift Comparison & Rating (2 shifts by full rosters from photo) ---
+  const cmpGrid = document.getElementById("empShiftCmpGrid");
+  const cmpBadge = document.getElementById("empShiftCmpBadge");
+  const sel1 = document.getElementById("shiftLead1Select");
+  const sel2 = document.getElementById("shiftLead2Select");
+  if (cmpGrid && sel1 && sel2) {
+    const SHIFT_ROSTERS = {"shift1": {"name": "1 смена", "leads": ["Зубарев Николай Николаевич", "Мальцев Вадим Александрович"], "staff": ["Азизов Али Ядулла Оглы", "Габдулин Азамат Ергалиевич", "Гасанов Реван Джейхун Оглы", "Каменев Анатолий Валерьевич", "Колбин Никита Сергеевич", "Кортягов Артем Сергеевич", "Куцов Артем Игоревич", "Лобанов Никита Евгеньевич", "Матвеев Иван Антонович", "Минеев Павел Олегович", "Преснецов Дмитрий Никитич", "Тучинский Владислав Николаевич", "Шабанов Ельмар Эмаладдин оглы", "Шабуков Данил Валерьевич"]}, "shift2": {"name": "2 смена", "leads": ["Сычев Иван Васильевич", "Белимов Дмитрий Александрович"], "staff": ["Сумкин Евгений Владимирович", "Балабанов Сергей Владимирович", "Климов Анатолий Николаевич", "Битков Сергей Сергеевич", "Лапин Евгений Юрьевич", "Кладовиков Даниил Дмитриевич", "Садыгов Анар Имран Оглы", "Царёв Сергей Михайлович", "Ломов Александр Андреевич", "Кокшарских Алексей Валерьевич", "Смирнов Виктор Михайлович", "Загорулько Иван Викторович", "Николаев Евгений Юрьевич", "Тимошин Дмитрий Алексеевич"]}};
+    const normSurname = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").trim().split(/\s+/)[0];
+    const matchRoster = (empName, roster) => {
+      const eLow = String(empName || "").toLowerCase().replace(/ё/g, "е").trim();
+      const eSur = normSurname(eLow);
+      return [...roster.leads, ...roster.staff].some(person => {
+        const pLow = person.toLowerCase().replace(/ё/g, "е").trim();
+        const pSur = normSurname(pLow);
+        return eLow === pLow || (eSur && pSur && eSur === pSur);
+      });
+    };
+
+    const allNames = Array.from(new Set(rows.map(r => r.name)));
+    const savedLead1 = localStorage.getItem("cdek_shift_lead1") || SHIFT_ROSTERS.shift1.leads.join(" / ");
+    const savedLead2 = localStorage.getItem("cdek_shift_lead2") || SHIFT_ROSTERS.shift2.leads.join(" / ");
+
+    sel1.innerHTML = [
+      `<option value="${escapeHtml(SHIFT_ROSTERS.shift1.leads.join(" / "))}" ${savedLead1.includes("Зубарев") ? "selected" : ""}>1 смена: Зубарев / Мальцев</option>`,
+      ...allNames.map(n => `<option value="${escapeHtml(n)}" ${n === savedLead1 ? "selected" : ""}>${escapeHtml(n)}</option>`)
+    ].join("");
+    sel2.innerHTML = [
+      `<option value="${escapeHtml(SHIFT_ROSTERS.shift2.leads.join(" / "))}" ${savedLead2.includes("Сычев") ? "selected" : ""}>2 смена: Сычев / Белимов</option>`,
+      ...allNames.map(n => `<option value="${escapeHtml(n)}" ${n === savedLead2 ? "selected" : ""}>${escapeHtml(n)}</option>`)
+    ].join("");
+
+    const sumShift = (roster) => {
+      const matched = rows.filter(r => matchRoster(r.name, roster));
+      const ops = matched.reduce((s, r) => s + r.ops, 0);
+      const hrs = matched.reduce((s, r) => s + r.hrs, 0);
+      const rate = hrs > 0 ? ops / hrs : 0;
+      const eff = norm > 0 ? (rate / norm) * 100 : 0;
+      return { shiftName: roster.name, leads: roster.leads, count: matched.length, ops, hrs, rate, eff };
+    };
+
+    const shifts = [sumShift(SHIFT_ROSTERS.shift1), sumShift(SHIFT_ROSTERS.shift2)]
+      .sort((a, b) => b.eff - a.eff || b.ops - a.ops);
+
+    const resBadgeTxt = document.getElementById("empResultsBadge")?.textContent || "Период";
+    if (cmpBadge) cmpBadge.textContent = resBadgeTxt;
+
+    cmpGrid.innerHTML = shifts.map((s, idx) => {
+      const isLeader = idx === 0 && (s.ops > 0 || s.eff > 0);
+      const effColor = s.eff >= 100 ? "#34C759" : (s.eff >= 95 ? "#FFCC00" : (s.eff >= 90 ? "#FF9500" : "#FF3B30"));
+      const effTextColor = (s.eff >= 95 && s.eff < 100) ? "#1C1C1E" : "#FFFFFF";
+      const medal = idx === 0 ? "🥇" : "🥈";
+      return `
+        <div class="shift-cmp-card ${isLeader ? "leader" : ""}">
+          <div class="shift-cmp-top">
+            <span class="shift-cmp-name">${medal} ${escapeHtml(s.shiftName)}</span>
+            <span class="top3-eff" style="background:${effColor};color:${effTextColor};">${s.eff.toFixed(1)}%</span>
+          </div>
+          <div class="shift-cmp-leads">Руководители: ${escapeHtml(s.leads.join(" и "))} • Чел.: ${s.count}</div>
+          <div class="shift-cmp-metrics">
+            <div><div class="shift-cmp-m-lbl">Операций</div><div class="shift-cmp-m-val">${Math.round(s.ops).toLocaleString("ru-RU")}</div></div>
+            <div><div class="shift-cmp-m-lbl">Часов</div><div class="shift-cmp-m-val">${Math.round(s.hrs).toLocaleString("ru-RU")}</div></div>
+            <div><div class="shift-cmp-m-lbl">В час</div><div class="shift-cmp-m-val">${s.rate.toFixed(1)}</div></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
 }
 
 // Wire up TOP-3 tabs
@@ -3911,6 +4080,12 @@ window.deleteEmpPeriod = function(id) {
   renderEmpKpiView();
   showToast("Месяц удалён");
 };
+
+
+const _sl1 = document.getElementById("shiftLead1Select");
+if (_sl1) _sl1.addEventListener("change", () => { localStorage.setItem("cdek_shift_lead1", _sl1.value); renderEmpKpiView(); });
+const _sl2 = document.getElementById("shiftLead2Select");
+if (_sl2) _sl2.addEventListener("change", () => { localStorage.setItem("cdek_shift_lead2", _sl2.value); renderEmpKpiView(); });
 
 const _empNorm = document.getElementById("empNormInput");
 if (_empNorm) _empNorm.addEventListener("input", () => {
