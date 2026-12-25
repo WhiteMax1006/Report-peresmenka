@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root {
@@ -826,11 +827,18 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 3px;
+    height: 4px;
     z-index: 150;
-    background: linear-gradient(90deg, #007AFF 0%, #5856D6 25%, #34C759 50%, #FF9500 75%, #FF3B30 100%);
-    opacity: 0.78;
+    background: linear-gradient(90deg, #007AFF, #AF52DE, #34C759, #FF9500, #5AC8FA, #007AFF);
+    background-size: 300% 100%;
+    animation: nyRibbonFlow 14s ease-in-out infinite;
+    opacity: 0.85;
     pointer-events: none;
+  }
+  @keyframes nyRibbonFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
   }
   .ny-snow-layer {
     position: fixed;
@@ -1027,9 +1035,9 @@
   }
   .kpi-garland {
     position: absolute;
-    top: -7px;
-    left: 12px;
-    right: 12px;
+    top: -8px;
+    left: 14px;
+    right: 14px;
     height: 14px;
     display: flex;
     align-items: center;
@@ -1042,28 +1050,28 @@
     position: absolute;
     left: 2px;
     right: 2px;
-    top: 4px;
+    top: 5px;
     height: 1.5px;
-    background: linear-gradient(90deg, rgba(0,122,255,0.28), rgba(88,86,214,0.35), rgba(52,199,89,0.28), rgba(255,149,0,0.32));
+    background: linear-gradient(90deg, rgba(0,122,255,0.22), rgba(175,82,222,0.26), rgba(52,199,89,0.22), rgba(255,149,0,0.24));
     border-radius: 999px;
   }
   .kpi-bulb {
     position: relative;
-    width: 7px;
-    height: 9px;
-    border-radius: 45% 45% 55% 55%;
+    width: 6px;
+    height: 8px;
+    border-radius: 50%;
     z-index: 2;
-    animation: kpiSmoothHue 5.6s ease-in-out infinite;
+    animation: kpiSlowFade 12s ease-in-out infinite;
   }
-  .kpi-bulb:nth-child(2n) { animation-delay: -1.4s; }
-  .kpi-bulb:nth-child(3n) { animation-delay: -2.8s; }
-  .kpi-bulb:nth-child(4n) { animation-delay: -4.2s; }
-  @keyframes kpiSmoothHue {
-    0%   { background: #007AFF; box-shadow: 0 0 8px 1px rgba(0, 122, 255, 0.72); transform: translateY(0) scale(1); }
-    25%  { background: #AF52DE; box-shadow: 0 0 9px 1.5px rgba(175, 82, 222, 0.72); transform: translateY(1px) scale(1.06); }
-    50%  { background: #34C759; box-shadow: 0 0 8px 1px rgba(52, 199, 89, 0.72); transform: translateY(0) scale(0.98); }
-    75%  { background: #FF9500; box-shadow: 0 0 9px 1.5px rgba(255, 149, 0, 0.74); transform: translateY(1px) scale(1.06); }
-    100% { background: #007AFF; box-shadow: 0 0 8px 1px rgba(0, 122, 255, 0.72); transform: translateY(0) scale(1); }
+  .kpi-bulb:nth-child(2n) { animation-delay: -3s; }
+  .kpi-bulb:nth-child(3n) { animation-delay: -6s; }
+  .kpi-bulb:nth-child(4n) { animation-delay: -9s; }
+  @keyframes kpiSlowFade {
+    0%   { background: #5AC8FA; box-shadow: 0 0 7px 1px rgba(90, 200, 250, 0.55); }
+    25%  { background: #5856D6; box-shadow: 0 0 8px 1px rgba(88, 86, 214, 0.55); }
+    50%  { background: #30D158; box-shadow: 0 0 7px 1px rgba(48, 209, 88, 0.55); }
+    75%  { background: #FF9F0A; box-shadow: 0 0 8px 1px rgba(255, 159, 10, 0.58); }
+    100% { background: #5AC8FA; box-shadow: 0 0 7px 1px rgba(90, 200, 250, 0.55); }
   }
 
   /* Richer subtle section header tint */
@@ -1501,6 +1509,34 @@
   }
   .shift-cmp-m-lbl { font-size: 10px; color: var(--ios-secondary); text-transform: uppercase; font-weight: 600; }
   .shift-cmp-m-val { font-size: 13.5px; font-weight: 800; color: var(--ios-label); }
+
+
+  .site-lock-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #DCEBFF 0%, #EDE7FF 45%, #E0FAEF 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .site-lock-card {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid rgba(88, 86, 214, 0.22);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    text-align: center;
+  }
+  .site-lock-card h2 { font-size: 20px; font-weight: 800; color: #1C1C1E; margin-bottom: 6px; }
+  .site-lock-card p { font-size: 13px; color: #48484A; margin-bottom: 16px; }
+  .site-lock-card input { text-align: center; font-size: 16px; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .site-lock-err { color: #FF3B30; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; }
 
   .history-content {
     white-space: pre-wrap;
@@ -2302,6 +2338,18 @@
   </div>
 </div>
 
+
+<div class="site-lock-overlay" id="siteLockOverlay">
+  <div class="site-lock-card">
+    <div style="font-size:38px;margin-bottom:8px;">🔐</div>
+    <h2>Доступ к отчёту склада</h2>
+    <p>Введите пароль для входа на сайт</p>
+    <input type="password" id="siteLockInput" placeholder="Пароль" autocomplete="current-password">
+    <div class="site-lock-err" id="siteLockErr"></div>
+    <button class="btn btn-primary" id="siteLockBtn" style="width:100%;">Войти</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2371,7 +2419,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v38";
+const STORAGE_CONFIG = "cdek_ios_config_v40";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3286,26 +3334,18 @@ if (_bast) _bast.addEventListener("click", () => { addSentTareRow(); saveReport(
 const _bai = document.getElementById("btnAddIncoming");
 if (_bai) _bai.addEventListener("click", () => { addIncomingRow(); saveReport(); });
 document.getElementById("btnPrint").addEventListener("click", async () => {
-  if (!window.html2pdf) {
-    showToast("Библиотека PDF не загружена — открываю печать");
-    window.print();
-    return;
-  }
   const dateVal = document.getElementById("metaDate").value || new Date().toISOString().slice(0, 10);
   const fileName = `otchet_smeny_${dateVal}.pdf`;
   const element = document.querySelector("main.container");
   const prevActive = document.querySelector(".tab-btn.active")?.dataset.tab;
   const reportPanel = document.getElementById("tab-report");
-  const prevReportDisplay = reportPanel.style.display;
   const prevReportActive = reportPanel.classList.contains("active");
 
-  // Ensure report tab is visible for snapshot
   if (!prevReportActive) {
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
     reportPanel.classList.add("active");
   }
 
-  // Save inline styles we temporarily adjust for crisp full-width fit
   const savedStyle = element.getAttribute("style") || "";
   const hiddenEls = [];
   element.querySelectorAll(".no-print").forEach(el => {
@@ -3313,7 +3353,6 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
     el.style.display = "none";
   });
 
-  // Hide unfilled directions in Block 6 (Готовый, но не отгруженный груз) for PDF
   document.querySelectorAll("#remBody tr").forEach(tr => {
     const loc = num(tr.querySelector(".rem-local")?.value);
     const ov = num(tr.querySelector(".rem-oversize")?.value);
@@ -3325,12 +3364,11 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
     }
   });
 
-  // Expand container cleanly to avoid horizontal/vertical clipping in html2canvas
   element.style.maxWidth = "1280px";
   element.style.width = "1280px";
-  element.style.padding = "12px 16px";
+  element.style.padding = "14px 18px";
   element.style.margin = "0";
-  element.style.background = "linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 45%, #ECFDF5 100%)";
+  element.style.background = "linear-gradient(135deg, #DCEBFF 0%, #EDE7FF 45%, #E0FAEF 100%)";
 
   const scrollFixes = [];
   element.querySelectorAll(".section-body").forEach(sb => {
@@ -3338,57 +3376,61 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
     sb.style.overflowX = "visible";
   });
 
-  showToast("⏳ Формирую читаемый цветной PDF...");
+  showToast("⏳ Формирую цветной PDF...");
   try {
-    // Give browser a frame to apply layout
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const contentW = Math.ceil(element.scrollWidth || 1280);
+    const contentH = Math.ceil(element.scrollHeight || 900);
 
-    const rect = element.getBoundingClientRect();
-    const contentW = Math.ceil(element.scrollWidth || rect.width);
-    const contentH = Math.ceil(element.scrollHeight || rect.height);
-
-    // Choose custom PDF page dimensions matching exact content aspect ratio in mm
-    // so NOTHING is ever cut off horizontally or vertically and text stays razor sharp!
-    const pageWidthMm = 297; // A4 landscape width for maximum readability
-    const marginMm = 4;
-    const usableW = pageWidthMm - marginMm * 2;
-    const usableH = Math.ceil((contentH / contentW) * usableW);
-    const pageHeightMm = Math.max(210, usableH + marginMm * 2);
-
-    const canvas = await html2canvas(element, {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: "#EEF2FF",
-      width: contentW,
-      height: contentH,
-      windowWidth: contentW,
-      windowHeight: contentH,
-      scrollX: 0,
-      scrollY: 0
-    });
-
-    const imgData = canvas.toDataURL("image/jpeg", 0.96);
-    const { jsPDF } = window.jspdf || {};
-    if (jsPDF) {
-      const pdf = new jsPDF({
-        orientation: pageWidthMm >= pageHeightMm ? "landscape" : "portrait",
-        unit: "mm",
-        format: [pageWidthMm, pageHeightMm]
+    if (typeof window.html2canvas === "function") {
+      const canvas = await window.html2canvas(element, {
+        scale: 1.5,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#EEF2FF",
+        width: contentW,
+        height: contentH,
+        windowWidth: contentW,
+        windowHeight: contentH,
+        scrollX: 0,
+        scrollY: 0
       });
-      pdf.addImage(imgData, "JPEG", marginMm, marginMm, usableW, usableH);
-      pdf.save(fileName);
-    } else {
-      await html2pdf().set({
-        margin: [marginMm, marginMm, marginMm, marginMm],
-        filename: fileName,
-        image: { type: "jpeg", quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, windowWidth: contentW, width: contentW, height: contentH },
-        jsPDF: { unit: "mm", format: [pageWidthMm, pageHeightMm], orientation: pageWidthMm >= pageHeightMm ? "landscape" : "portrait" }
-      }).from(element).save();
+      const imgData = canvas.toDataURL("image/jpeg", 0.94);
+      const pageWidthMm = 297;
+      const marginMm = 4;
+      const usableW = pageWidthMm - marginMm * 2;
+      const usableH = Math.ceil((canvas.height / canvas.width) * usableW);
+      const pageHeightMm = Math.max(210, usableH + marginMm * 2);
+
+      const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || (window.html2pdf && window.html2pdf.jsPDF);
+      if (jsPDFCtor) {
+        const pdf = new jsPDFCtor({
+          orientation: pageWidthMm >= pageHeightMm ? "landscape" : "portrait",
+          unit: "mm",
+          format: [pageWidthMm, pageHeightMm]
+        });
+        pdf.addImage(imgData, "JPEG", marginMm, marginMm, usableW, usableH);
+        pdf.save(fileName);
+        showToast(`✓ PDF скачан: ${fileName}`);
+        return;
+      }
     }
-    showToast(`✓ PDF скачан (всё поместилось): ${fileName}`);
+
+    if (typeof window.html2pdf === "function") {
+      await window.html2pdf().set({
+        margin: [5, 5, 5, 5],
+        filename: fileName,
+        image: { type: "jpeg", quality: 0.94 },
+        html2canvas: { scale: 1.5, useCORS: true, backgroundColor: "#EEF2FF" },
+        jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
+      }).from(element).save();
+      showToast(`✓ PDF скачан: ${fileName}`);
+      return;
+    }
+
+    throw new Error("PDF libraries unavailable");
   } catch (err) {
-    console.error(err);
+    console.error("PDF error:", err);
     showToast("Ошибка при создании PDF — попробуйте ещё раз");
   } finally {
     element.setAttribute("style", savedStyle);
@@ -3399,7 +3441,6 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
       const prevPanel = document.getElementById("tab-" + prevActive);
       if (prevPanel) prevPanel.classList.add("active");
     }
-    reportPanel.style.display = prevReportDisplay;
   }
 });
 
@@ -3542,42 +3583,55 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     return `• ${type || "—"}: ${qty} шт.${city ? " → " + city : ""}`;
   }).filter(Boolean);
 
-  const text = [
+  const parts = [
     `📦 ${config.siteTitle.toUpperCase()}`,
-    `📅 ${date} | ⏰ ${time} | ${shift}`,
-    `👤 Руководитель: ${sup}`,
-    `🤝 Смену сдал: ${to}`,
+    `${date || "—"} | ${time || "—"} | ${shift || "—"}`,
+    `Руководитель: ${sup} → Сдал: ${to}`,
     ``,
-    `📊 Обработано (Сутки): ${procD + procN} (День: ${procD}, Ночь: ${procN})`,
-    `⚡ Производительность: ${prod} ед./ч (День: ${prodD} | Ночь: ${prodN})`,
-    `⏱ Всего часов задействовано (Штат + Аутсорс + ГПХ): ${hrs} ч`,
-    `   • Штат: Д ${stPFactD} чел. (${stHD} ч) | Н ${stPFactN} чел. (${stHN} ч)`,
-    `   • Аутсорс (без Штат и ГПХ): Д ${outPD} чел. (${outHD} ч) | Н ${outPN} чел. (${outHN} ч)`,
-    `   • ГПХ: Д ${gphPD} чел. (${gphHD} ч) | Н ${gphPN} чел. (${gphHN} ч)`,
-    ``,
-    `📈 Полнота выдачи на ПВЗ: ${pvzPct ? pvzPct + "%" : "—"}${pvzNote ? " (" + pvzNote + ")" : ""}`,
-    ``,
-    `👥 Персонал и часы (подробно):`,
-    staffRows.length ? staffRows.join("\n") : "• Нет данных",
-    ``,
-    `📊 Анализ выхода аутсорса (План / Факт):`,
-    outAnalysisLines.join("\n"),
-    ``,
-    `🚛 Опоздавшие магистрали:`,
-    lateRows.length ? lateRows.join("\n") : "• Нет",
-    ``,
-    `⏳ Готовый, но не отгруженный груз (итого: ${remTot}):`,
-    remRows.length ? remRows.join("\n") : "• Нет",
-    ``,
-    `📥 Остатки на приход (непринятый груз, итого: ${incTotal} мест):`,
-    incRows.length ? incRows.join("\n") : "• 0 мест",
-    ``,
-    `♻️ Утилизированная тара:`,
-    tareRows.length ? tareRows.join("\n") : "• Нет",
-    ``,
-    `📤 Отправленная тара:`,
-    sentTareRows.length ? sentTareRows.join("\n") : "• Нет"
-  ].join("\n");
+    `📊 Обработано: ${procD + procN} (Д: ${procD} | Н: ${procN})`,
+    `⚡ Выработка: ${prod} ед./ч (Д: ${prodD} | Н: ${prodN})`,
+    `⏱ Часы: ${hrs} ч (Штат: Д ${stPFactD}/${stHD}ч, Н ${stPFactN}/${stHN}ч | Аутсорс: Д ${outPD}/${outHD}ч, Н ${outPN}/${outHN}ч | ГПХ: Д ${gphPD}/${gphHD}ч, Н ${gphPN}/${gphHN}ч)`
+  ];
+
+  if (pvzPct || pvzNote) {
+    parts.push(`ПВЗ: ${pvzPct ? pvzPct + "%" : "—"}${pvzNote ? " (" + pvzNote + ")" : ""}`);
+  }
+
+  const pfActive = pfMap.filter(x => x.plan > 0 || x.fact > 0);
+  if (pfActive.length || pfTotP > 0 || pfTotF > 0) {
+    parts.push(``, `Аутсорс план/факт:`);
+    pfActive.forEach(x => {
+      const pct = x.plan > 0 ? Math.round((x.fact / x.plan) * 100) : 0;
+      const ic = x.plan > 0 ? (pct >= 100 ? "🟢" : (pct >= 80 ? "🟡" : "🔴")) : "•";
+      parts.push(`${ic} ${x.label}: ${x.fact}/${x.plan}${x.plan > 0 ? " (" + pct + "%)" : ""}`);
+    });
+    const totPct = pfTotP > 0 ? Math.round((pfTotF / pfTotP) * 100) : 0;
+    const totIc = pfTotP > 0 ? (totPct >= 100 ? "🟢" : (totPct >= 80 ? "🟡" : "🔴")) : "•";
+    parts.push(`${totIc} Итого: ${pfTotF}/${pfTotP}${pfTotP > 0 ? " (" + totPct + "%)" : ""}`);
+  }
+
+  if (lateRows.length) {
+    parts.push(``, `🚛 Опоздания:`, ...lateRows);
+  }
+
+  if (remRows.length) {
+    parts.push(``, `⏳ Не отгружено (${remTot} мест):`, ...remRows);
+  }
+
+  if (incTotal > 0 || incRows.length) {
+    const incIc = incTotal >= 25 ? "🔴" : (incTotal >= 15 ? "🟡" : "🟢");
+    parts.push(``, `📥 Приход (${incIc} ${incTotal} мест):`, ...(incRows.length ? incRows : [`• ${incTotal} мест`]));
+  }
+
+  if (tareRows.length) {
+    parts.push(``, `♻️ Утилизация тары:`, ...tareRows);
+  }
+
+  if (sentTareRows.length) {
+    parts.push(``, `📤 Отправка тары:`, ...sentTareRows);
+  }
+
+  const text = parts.join("\n");
 
   saveHistory(text);
   let copied = false;
@@ -4318,6 +4372,38 @@ if (empImpEl) {
     e.target.value = "";
   });
 }
+
+
+(function() {
+  const PASS = "Cdek4747";
+  const KEY = "cdek_site_unlocked_v39";
+  const overlay = document.getElementById("siteLockOverlay");
+  const inp = document.getElementById("siteLockInput");
+  const btn = document.getElementById("siteLockBtn");
+  const err = document.getElementById("siteLockErr");
+  if (!overlay || !inp || !btn) return;
+
+  if (sessionStorage.getItem(KEY) === "1") {
+    overlay.style.display = "none";
+    return;
+  }
+
+  function tryUnlock() {
+    if (inp.value === PASS) {
+      sessionStorage.setItem(KEY, "1");
+      overlay.style.display = "none";
+      if (err) err.textContent = "";
+    } else {
+      if (err) err.textContent = "Неверный пароль";
+      inp.value = "";
+      inp.focus();
+    }
+  }
+
+  btn.addEventListener("click", tryUnlock);
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+  setTimeout(() => inp.focus(), 50);
+})();
 
 </script>
 </body>
