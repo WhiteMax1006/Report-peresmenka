@@ -1588,6 +1588,102 @@
   .site-lock-card input { text-align: center; font-size: 16px; letter-spacing: 0.08em; margin-bottom: 12px; }
   .site-lock-err { color: #FF3B30; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; }
 
+
+  /* v43: Rich History cards with mini analytics charts & alerts */
+  .history-card {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(88, 86, 214, 0.16);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+  }
+  .history-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(88, 86, 214, 0.12);
+  }
+  .hist-analytics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(239, 246, 255, 0.9) 0%, rgba(245, 243, 255, 0.9) 55%, rgba(236, 253, 245, 0.9) 100%);
+    border: 1px solid rgba(88, 86, 214, 0.12);
+  }
+  .hist-chart-box {
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hist-chart-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ios-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hist-chart-wrap {
+    position: relative;
+    height: 110px;
+    width: 100%;
+  }
+  .hist-alerts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .hist-alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .hist-alert-item.alert-ok {
+    background: rgba(52, 199, 89, 0.12);
+    color: #1E7E34;
+    border-left: 3.5px solid #34C759;
+  }
+  .hist-alert-item.alert-warn {
+    background: rgba(255, 149, 0, 0.13);
+    color: #9A5200;
+    border-left: 3.5px solid #FF9500;
+  }
+  .hist-alert-item.alert-crit {
+    background: rgba(255, 59, 48, 0.11);
+    color: #B91C1C;
+    border-left: 3.5px solid #FF3B30;
+  }
+  .hist-details summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ios-indigo);
+    padding: 6px 0;
+    user-select: none;
+  }
+  .hist-details .history-content {
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: #F8FAFC;
+    border-radius: 10px;
+    border: 1px solid rgba(88, 86, 214, 0.1);
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2501,7 +2597,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v42";
+const STORAGE_CONFIG = "cdek_ios_config_v43";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3288,41 +3384,196 @@ function loadHistory() {
   }
 }
 
-function saveHistory(text) {
+function saveHistory(text, meta = null) {
   const history = loadHistory();
   history.unshift({
     date: new Date().toLocaleString(),
-    content: text
+    content: text,
+    meta: meta || null
   });
   if (history.length > 50) history.pop();
   localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
 }
 
+let histCharts = [];
+
+function parseHistoryMeta(item) {
+  if (item.meta) return item.meta;
+  const txt = String(item.content || "");
+  const mProc = txt.match(/Обработано[^\d]*(\d+).*?Д(?:ень)?:\s*(\d+).*?Н(?:очь)?:\s*(\d+)/i);
+  const mProd = txt.match(/Производительность[^\d]*(\d+[.,]?\d*)/i);
+  const mInc = txt.match(/(?:Приход|Остатки на приход)[^\d]*(\d+)/i);
+  const mRem = txt.match(/Не отгружено[^\d]*(\d+)/i) || txt.match(/не отгруженный груз[^\d]*(\d+)/i);
+  const mLate = txt.match(/Опоздавш[^\n]*\n([\s\S]*?)(?:\n\n|━━|$)/i);
+  let lateCount = 0;
+  if (mLate && !/• Нет/i.test(mLate[1])) {
+    lateCount = (mLate[1].match(/^•/gm) || []).length;
+  }
+  const mPf = txt.match(/Итого:.*?(\d+)\s*из\s*(\d+)/i);
+  return {
+    procD: mProc ? Number(mProc[2]) : 0,
+    procN: mProc ? Number(mProc[3]) : 0,
+    prod: mProd ? parseFloat(mProd[1].replace(",", ".")) : 0,
+    stHD: 0, stHN: 0, outHD: 0, outHN: 0, gphHD: 0, gphHN: 0,
+    remTot: mRem ? Number(mRem[1]) : 0,
+    incTotal: mInc ? Number(mInc[1]) : 0,
+    lateCount,
+    pvzPct: null,
+    pfFact: mPf ? Number(mPf[1]) : 0,
+    pfPlan: mPf ? Number(mPf[2]) : 0
+  };
+}
+
+function buildHistoryAlerts(m) {
+  const alerts = [];
+  if (m.prod > 0) {
+    if (m.prod < 61) alerts.push({ cls: "alert-crit", icon: "🔴", text: `Низкая производительность (${m.prod.toFixed(2)} ед./ч — ниже 61). Проверить простои и распределение людей.` });
+    else if (m.prod < 63.4) alerts.push({ cls: "alert-warn", icon: "🟡", text: `Производительность на границе нормы (${m.prod.toFixed(2)} ед./ч, целевой от 63.4).` });
+  }
+  if (m.incTotal >= 25) {
+    alerts.push({ cls: "alert-crit", icon: "🔴", text: `Критический остаток на приход: ${m.incTotal} мест (порог 25+). Усилить приёмку.` });
+  } else if (m.incTotal >= 15) {
+    alerts.push({ cls: "alert-warn", icon: "🟡", text: `Повышенный остаток на приход: ${m.incTotal} мест (зона внимания 15–24).` });
+  }
+  if (m.pfPlan > 0) {
+    const pct = Math.round((m.pfFact / m.pfPlan) * 100);
+    if (pct < 80) alerts.push({ cls: "alert-crit", icon: "🔴", text: `Недовыход аутсорса: ${m.pfFact} из ${m.pfPlan} чел. (${pct}%). Обратить внимание на подрядчиков.` });
+    else if (pct < 100) alerts.push({ cls: "alert-warn", icon: "🟡", text: `Аутсорс вышел не полностью: ${m.pfFact} из ${m.pfPlan} чел. (${pct}%).` });
+  }
+  if (m.lateCount > 0) {
+    alerts.push({ cls: "alert-warn", icon: "🚛", text: `Зафиксировано опоздавших магистралей: ${m.lateCount}.` });
+  }
+  if (m.remTot > 0) {
+    alerts.push({ cls: "alert-warn", icon: "⏳", text: `Не отгружено к концу смены: ${m.remTot} мест — проконтролировать отправку.` });
+  }
+  if (!alerts.length) {
+    alerts.push({ cls: "alert-ok", icon: "✅", text: "Критических проблем не выявлено — смена прошла в штатном режиме." });
+  }
+  return alerts;
+}
+
 function renderHistory() {
   const listEl = document.getElementById("historyList");
   const history = loadHistory();
-  
+
+  histCharts.forEach(c => { try { c.destroy(); } catch {} });
+  histCharts = [];
+
   if (history.length === 0) {
     listEl.innerHTML = '<p style="color: #666;">История пока пуста. Нажмите «Копировать для MAX», чтобы сохранить отчёт.</p>';
     return;
   }
 
-  listEl.innerHTML = history.map((item, idx) => `
+  const parsedList = history.map(item => ({ item, meta: parseHistoryMeta(item) }));
+
+  listEl.innerHTML = parsedList.map(({ item, meta }, idx) => {
+    const alerts = buildHistoryAlerts(meta);
+    const alertsHtml = alerts.map(a =>
+      `<div class="hist-alert-item ${a.cls}"><span>${a.icon}</span><span>${escapeHtml(a.text)}</span></div>`
+    ).join("");
+    const prodCol = meta.prod >= 63.4 ? "#34C759" : (meta.prod >= 61 ? "#FF9500" : "#FF3B30");
+    return `
     <div class="history-card">
       <div class="history-header">
-        <span>Запись от ${escapeHtml(item.date)}</span>
+        <span style="font-weight:700; color:#1C1C1E; font-size:13px;">📅 Запись от ${escapeHtml(item.date)}</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-sm btn-secondary" onclick="copyHistoryItem(this)">Скопировать текст</button>
           <button class="btn btn-sm btn-primary" onclick="downloadHistoryPdf(${idx})">PDF</button>
         </div>
       </div>
-      <div class="history-content">${escapeHtml(item.content)}</div>
-    </div>
-  `).join("");
+
+      <div class="hist-analytics">
+        <div class="hist-chart-box">
+          <div class="hist-chart-title"><span>📦 День / Ночь</span><span>${meta.procD + meta.procN}</span></div>
+          <div class="hist-chart-wrap"><canvas id="histChartProc_${idx}"></canvas></div>
+        </div>
+        <div class="hist-chart-box">
+          <div class="hist-chart-title"><span>⚡ Выработка</span><span style="color:${prodCol}">${meta.prod.toFixed(1)} / 63.4</span></div>
+          <div class="hist-chart-wrap"><canvas id="histChartProd_${idx}"></canvas></div>
+        </div>
+        <div class="hist-chart-box">
+          <div class="hist-chart-title"><span>⏳ Остатки / Приход</span><span>${meta.remTot + meta.incTotal}</span></div>
+          <div class="hist-chart-wrap"><canvas id="histChartRem_${idx}"></canvas></div>
+        </div>
+      </div>
+
+      <div class="hist-alerts">${alertsHtml}</div>
+
+      <details class="hist-details">
+        <summary>Показать полный текст отчёта</summary>
+        <div class="history-content">${escapeHtml(item.content)}</div>
+      </details>
+    </div>`;
+  }).join("");
+
+  if (!window.Chart) return;
+  parsedList.forEach(({ meta }, idx) => {
+    const c1 = document.getElementById(`histChartProc_${idx}`);
+    if (c1) {
+      histCharts.push(new Chart(c1, {
+        type: "doughnut",
+        data: {
+          labels: ["День", "Ночь"],
+          datasets: [{
+            data: [meta.procD || 0, meta.procN || 0],
+            backgroundColor: ["#007AFF", "#5856D6"],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "58%",
+          plugins: { legend: { position: "right", labels: { boxWidth: 10, font: { size: 10 } } }, datalabels: { display: false } }
+        }
+      }));
+    }
+
+    const c2 = document.getElementById(`histChartProd_${idx}`);
+    if (c2) {
+      const pColor = meta.prod >= 63.4 ? "#34C759" : (meta.prod >= 61 ? "#FF9500" : "#FF3B30");
+      histCharts.push(new Chart(c2, {
+        type: "bar",
+        data: {
+          labels: ["Факт", "Норма"],
+          datasets: [{
+            data: [Number(meta.prod.toFixed(2)), 63.4],
+            backgroundColor: [pColor, "rgba(88, 86, 214, 0.25)"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { size: 9, weight: "700" }, color: "#1C1C1E" } },
+          scales: { y: { beginAtZero: true, display: false }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } }
+        }
+      }));
+    }
+
+    const c3 = document.getElementById(`histChartRem_${idx}`);
+    if (c3) {
+      const incCol = meta.incTotal >= 25 ? "#FF3B30" : (meta.incTotal >= 15 ? "#FF9500" : "#34C759");
+      histCharts.push(new Chart(c3, {
+        type: "bar",
+        data: {
+          labels: ["Не отгр.", "Приход"],
+          datasets: [{
+            data: [meta.remTot || 0, meta.incTotal || 0],
+            backgroundColor: ["#FF9500", incCol],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, datalabels: { anchor: "end", align: "top", font: { size: 9, weight: "700" }, color: "#1C1C1E" } },
+          scales: { y: { beginAtZero: true, display: false }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } }
+        }
+      }));
+    }
+  });
 }
 
 function copyHistoryItem(btn) {
-  const content = btn.parentElement.nextElementSibling.textContent;
+  const card = btn.closest(".history-card");
+  const content = card ? (card.querySelector(".history-content")?.textContent || "") : "";
   navigator.clipboard.writeText(content).then(() => {
     showToast("Текст скопирован из истории");
   });
@@ -3759,7 +4010,15 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
 
   const text = parts.join("\n");
 
-  saveHistory(text);
+  const histMeta = {
+    procD, procN, prod: num(prod),
+    stHD, stHN, outHD, outHN, gphHD, gphHN,
+    remTot: num(remTot), incTotal,
+    lateCount: lateRows.length,
+    pvzPct: pvzPct ? num(pvzPct) : null,
+    pfPlan: pfTotP, pfFact: pfTotF
+  };
+  saveHistory(text, histMeta);
   let copied = false;
   try {
     await navigator.clipboard.writeText(text);
