@@ -1033,46 +1033,47 @@
     position: relative;
     overflow: visible !important;
   }
-  .kpi-garland {
-    position: absolute;
-    top: -8px;
-    left: 14px;
-    right: 14px;
-    height: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .kpi-garland::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    right: 2px;
-    top: 5px;
-    height: 1.5px;
-    background: linear-gradient(90deg, rgba(0,122,255,0.22), rgba(175,82,222,0.26), rgba(52,199,89,0.22), rgba(255,149,0,0.24));
-    border-radius: 999px;
-  }
-  .kpi-bulb {
-    position: relative;
-    width: 6px;
-    height: 8px;
-    border-radius: 50%;
-    z-index: 2;
-    animation: kpiSlowFade 12s ease-in-out infinite;
-  }
-  .kpi-bulb:nth-child(2n) { animation-delay: -3s; }
-  .kpi-bulb:nth-child(3n) { animation-delay: -6s; }
-  .kpi-bulb:nth-child(4n) { animation-delay: -9s; }
-  @keyframes kpiSlowFade {
-    0%   { background: #5AC8FA; box-shadow: 0 0 7px 1px rgba(90, 200, 250, 0.55); }
-    25%  { background: #5856D6; box-shadow: 0 0 8px 1px rgba(88, 86, 214, 0.55); }
+25%  { background: #5856D6; box-shadow: 0 0 8px 1px rgba(88, 86, 214, 0.55); }
     50%  { background: #30D158; box-shadow: 0 0 7px 1px rgba(48, 209, 88, 0.55); }
     75%  { background: #FF9F0A; box-shadow: 0 0 8px 1px rgba(255, 159, 10, 0.58); }
     100% { background: #5AC8FA; box-shadow: 0 0 7px 1px rgba(90, 200, 250, 0.55); }
   }
+
+  /* v41: Clean animated smooth-color-shifting light ribbon on KPI cards */
+  .kpi-card {
+    position: relative;
+    overflow: hidden !important;
+  }
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #007AFF, #5856D6, #AF52DE, #34C759, #FF9500, #5AC8FA, #007AFF);
+    background-size: 300% 100%;
+    animation: kpiRibbonFlow 10s ease-in-out infinite;
+    z-index: 4;
+    border-radius: 20px 20px 0 0;
+  }
+  .kpi-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    background: linear-gradient(180deg, rgba(88, 86, 214, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  @keyframes kpiRibbonFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .kpi-garland { display: none !important; }
 
   /* Richer subtle section header tint */
   .section-hdr {
@@ -1606,7 +1607,7 @@
   <!-- KPI Cards -->
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-garland no-print" aria-hidden="true"><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span></div>
+      
       <div class="kpi-top">
         <span class="kpi-lbl">Готовый, но не отгруженный груз</span>
         <span class="kpi-icon-badge kpi-icon-orange" aria-hidden="true">
@@ -1621,7 +1622,7 @@
       <div class="kpi-sub">мест</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-garland no-print" aria-hidden="true"><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span></div>
+      
       <div class="kpi-top">
         <span class="kpi-lbl">Обработано за смену</span>
         <span class="kpi-icon-badge kpi-icon-blue" aria-hidden="true">
@@ -1636,7 +1637,7 @@
       <div class="kpi-sub" id="kpiProcSub">День: 0 | Ночь: 0</div>
     </div>
     <div class="kpi-card kpi-prod level-red" id="kpiProdCard">
-      <div class="kpi-garland no-print" aria-hidden="true"><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span></div>
+      
       <div class="kpi-top">
         <span class="kpi-lbl">Производительность</span>
         <span class="kpi-icon-badge kpi-icon-red" id="kpiProdIcon" aria-hidden="true">
@@ -1651,7 +1652,7 @@
       <div class="kpi-sub" id="kpiProdSub">ед. / чел-час<br>День: 0.00 | Ночь: 0.00</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-garland no-print" aria-hidden="true"><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span></div>
+      
       <div class="kpi-top">
         <span class="kpi-lbl">Часы персонала</span>
         <span class="kpi-icon-badge kpi-icon-indigo" aria-hidden="true">
@@ -1665,7 +1666,7 @@
       <div class="kpi-sub" id="kpiStaffSub">Факт: Д 0/0 | Н 0/0</div>
     </div>
     <div class="kpi-card kpi-incoming level-green" id="kpiIncomingCard">
-      <div class="kpi-garland no-print" aria-hidden="true"><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span><span class="kpi-bulb"></span></div>
+      
       <div class="kpi-top">
         <span class="kpi-lbl">Остатки на приход</span>
         <span class="kpi-icon-badge kpi-icon-green" id="kpiIncomingIcon" aria-hidden="true">
@@ -2419,7 +2420,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v40";
+const STORAGE_CONFIG = "cdek_ios_config_v41";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3583,52 +3584,96 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     return `• ${type || "—"}: ${qty} шт.${city ? " → " + city : ""}`;
   }).filter(Boolean);
 
+  const pfActive = pfMap.filter(x => x.plan > 0 || x.fact > 0);
+  const prodIcon = num(prod) >= 63.4 ? "🟢" : (num(prod) >= 61 ? "🟡" : "🔴");
+  const incIcon = incTotal >= 25 ? "🔴" : (incTotal >= 15 ? "🟡" : "🟢");
+  const incStatus = incTotal >= 25 ? "КРИТИЧНО" : (incTotal >= 15 ? "ВНИМАНИЕ" : "НОРМА");
+
   const parts = [
+    `╔══════════════════════════╗`,
     `📦 ${config.siteTitle.toUpperCase()}`,
-    `${date || "—"} | ${time || "—"} | ${shift || "—"}`,
-    `Руководитель: ${sup} → Сдал: ${to}`,
+    `╚══════════════════════════╝`,
+    `📅 Дата: ${date || "—"}  |  ⏰ ${time || "—"}`,
+    `🔄 Смена: ${shift || "—"}`,
+    `👤 Руководитель: ${sup}`,
+    `🤝 Смену сдал: ${to}`,
     ``,
-    `📊 Обработано: ${procD + procN} (Д: ${procD} | Н: ${procN})`,
-    `⚡ Выработка: ${prod} ед./ч (Д: ${prodD} | Н: ${prodN})`,
-    `⏱ Часы: ${hrs} ч (Штат: Д ${stPFactD}/${stHD}ч, Н ${stPFactN}/${stHN}ч | Аутсорс: Д ${outPD}/${outHD}ч, Н ${outPN}/${outHN}ч | ГПХ: Д ${gphPD}/${gphHD}ч, Н ${gphPN}/${gphHN}ч)`
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `📊 ОСНОВНЫЕ ПОКАЗАТЕЛИ`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `✅ Обработано: ${procD + procN} мест`,
+    `   ▸ День: ${procD}  |  Ночь: ${procN}`,
+    `⚡ Производительность: ${prodIcon} ${prod} ед./ч`,
+    `   ▸ День: ${prodD}  |  Ночь: ${prodN}`,
+    `⏱ Часы персонала: ${hrs} ч`,
+    `   ▸ Штат: Д ${stPFactD} чел. (${stHD} ч) | Н ${stPFactN} чел. (${stHN} ч)`,
+    `   ▸ Аутсорс: Д ${outPD} чел. (${outHD} ч) | Н ${outPN} чел. (${outHN} ч)`,
+    `   ▸ ГПХ: Д ${gphPD} чел. (${gphHD} ч) | Н ${gphPN} чел. (${gphHN} ч)`
   ];
 
   if (pvzPct || pvzNote) {
-    parts.push(`ПВЗ: ${pvzPct ? pvzPct + "%" : "—"}${pvzNote ? " (" + pvzNote + ")" : ""}`);
+    parts.push(`📈 Полнота выдачи на ПВЗ: ${pvzPct ? pvzPct + "%" : "—"}${pvzNote ? " (" + pvzNote + ")" : ""}`);
   }
 
-  const pfActive = pfMap.filter(x => x.plan > 0 || x.fact > 0);
   if (pfActive.length || pfTotP > 0 || pfTotF > 0) {
-    parts.push(``, `Аутсорс план/факт:`);
+    parts.push(
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `👥 АУТСОРС: ПЛАН / ФАКТ`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`
+    );
     pfActive.forEach(x => {
       const pct = x.plan > 0 ? Math.round((x.fact / x.plan) * 100) : 0;
-      const ic = x.plan > 0 ? (pct >= 100 ? "🟢" : (pct >= 80 ? "🟡" : "🔴")) : "•";
-      parts.push(`${ic} ${x.label}: ${x.fact}/${x.plan}${x.plan > 0 ? " (" + pct + "%)" : ""}`);
+      const ic = x.plan > 0 ? (pct >= 100 ? "🟢" : (pct >= 80 ? "🟡" : "🔴")) : "⚪";
+      parts.push(`${ic} ${x.label}: ${x.fact} из ${x.plan} чел.${x.plan > 0 ? " (" + pct + "%)" : ""}`);
     });
     const totPct = pfTotP > 0 ? Math.round((pfTotF / pfTotP) * 100) : 0;
-    const totIc = pfTotP > 0 ? (totPct >= 100 ? "🟢" : (totPct >= 80 ? "🟡" : "🔴")) : "•";
-    parts.push(`${totIc} Итого: ${pfTotF}/${pfTotP}${pfTotP > 0 ? " (" + totPct + "%)" : ""}`);
+    const totIc = pfTotP > 0 ? (totPct >= 100 ? "🟢" : (totPct >= 80 ? "🟡" : "🔴")) : "⚪";
+    parts.push(`∑ Итого: ${totIc} ${pfTotF} из ${pfTotP} чел.${pfTotP > 0 ? " (" + totPct + "%)" : ""}`);
   }
 
   if (lateRows.length) {
-    parts.push(``, `🚛 Опоздания:`, ...lateRows);
+    parts.push(
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `🚛 ОПОЗДАВШИЕ МАГИСТРАЛИ`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      ...lateRows
+    );
   }
 
   if (remRows.length) {
-    parts.push(``, `⏳ Не отгружено (${remTot} мест):`, ...remRows);
+    parts.push(
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `⏳ НЕ ОТГРУЖЕНО (${remTot} мест)`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      ...remRows
+    );
   }
 
-  if (incTotal > 0 || incRows.length) {
-    const incIc = incTotal >= 25 ? "🔴" : (incTotal >= 15 ? "🟡" : "🟢");
-    parts.push(``, `📥 Приход (${incIc} ${incTotal} мест):`, ...(incRows.length ? incRows : [`• ${incTotal} мест`]));
-  }
+  parts.push(
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `📥 ОСТАТКИ НА ПРИХОД: ${incIcon} ${incTotal} мест (${incStatus})`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    ...(incRows.length ? incRows : [`• 0 мест — всё принято`])
+  );
 
   if (tareRows.length) {
-    parts.push(``, `♻️ Утилизация тары:`, ...tareRows);
+    parts.push(
+      ``,
+      `♻️ УТИЛИЗИРОВАННАЯ ТАРА`,
+      ...tareRows
+    );
   }
 
   if (sentTareRows.length) {
-    parts.push(``, `📤 Отправка тары:`, ...sentTareRows);
+    parts.push(
+      ``,
+      `📤 ОТПРАВЛЕННАЯ ТАРА`,
+      ...sentTareRows
+    );
   }
 
   const text = parts.join("\n");
