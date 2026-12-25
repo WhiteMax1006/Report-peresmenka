@@ -1028,18 +1028,7 @@
   }
 
 
-  /* v31: Slightly richer colorful Apple-style base + neat glowing KPI garlands + funny Santa */
-  .kpi-card {
-    position: relative;
-    overflow: visible !important;
-  }
-25%  { background: #5856D6; box-shadow: 0 0 8px 1px rgba(88, 86, 214, 0.55); }
-    50%  { background: #30D158; box-shadow: 0 0 7px 1px rgba(48, 209, 88, 0.55); }
-    75%  { background: #FF9F0A; box-shadow: 0 0 8px 1px rgba(255, 159, 10, 0.58); }
-    100% { background: #5AC8FA; box-shadow: 0 0 7px 1px rgba(90, 200, 250, 0.55); }
-  }
-
-  /* v41: Clean animated smooth-color-shifting light ribbon on KPI cards */
+/* v41: Clean animated smooth-color-shifting light ribbon on KPI cards */
   .kpi-card {
     position: relative;
     overflow: hidden !important;
@@ -1074,6 +1063,66 @@
     100% { background-position: 0% 50%; }
   }
   .kpi-garland { display: none !important; }
+
+
+  /* v42: Unified Snow Cap + Curved Draped Garland across ALL 5 KPI cards */
+  .kpi-grid-wrap {
+    position: relative;
+    margin-top: 22px;
+    margin-bottom: 18px;
+  }
+  .kpi-snow-garland {
+    position: absolute;
+    top: -19px;
+    left: 6px;
+    right: 6px;
+    height: 36px;
+    pointer-events: none;
+    z-index: 12;
+    overflow: visible;
+  }
+  .kpi-snow-garland svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .kpi-snow-cap {
+    fill: rgba(255, 255, 255, 0.96);
+    filter: drop-shadow(0 2px 3px rgba(88, 86, 214, 0.14));
+  }
+  .kpi-wire {
+    fill: none;
+    stroke: rgba(72, 72, 74, 0.42);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .g-bulb {
+    animation: gBulbGlow 8s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .g-bulb.b1 { animation-delay: 0s; }
+  .g-bulb.b2 { animation-delay: -1.6s; }
+  .g-bulb.b3 { animation-delay: -3.2s; }
+  .g-bulb.b4 { animation-delay: -4.8s; }
+  .g-bulb.b5 { animation-delay: -6.4s; }
+
+  @keyframes gBulbGlow {
+    0%   { fill: #007AFF; filter: drop-shadow(0 0 5px rgba(0, 122, 255, 0.85)); opacity: 0.95; }
+    20%  { fill: #5856D6; filter: drop-shadow(0 0 6px rgba(88, 86, 214, 0.9)); opacity: 1; }
+    40%  { fill: #AF52DE; filter: drop-shadow(0 0 5px rgba(175, 82, 222, 0.85)); opacity: 0.92; }
+    60%  { fill: #34C759; filter: drop-shadow(0 0 6px rgba(52, 199, 89, 0.85)); opacity: 1; }
+    80%  { fill: #FF9500; filter: drop-shadow(0 0 6px rgba(255, 149, 0, 0.9)); opacity: 0.95; }
+    100% { fill: #007AFF; filter: drop-shadow(0 0 5px rgba(0, 122, 255, 0.85)); opacity: 0.95; }
+  }
+  @media print {
+    .kpi-snow-garland { display: none !important; }
+    .kpi-grid-wrap { margin-top: 0 !important; }
+  }
+  .kpi-grid-wrap .kpi-grid {
+    margin-bottom: 0;
+  }
 
   /* Richer subtle section header tint */
   .section-hdr {
@@ -1605,7 +1654,38 @@
   </section>
 
   <!-- KPI Cards -->
-  <div class="kpi-grid">
+  <div class="kpi-grid-wrap">
+    <div class="kpi-snow-garland no-print" aria-hidden="true">
+      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Soft snow lying across all 5 top KPI cards -->
+        <path class="kpi-snow-cap" d="M 0,20 C 30,6 70,4 110,12 C 150,20 190,5 235,10 C 280,15 320,4 365,11 C 410,18 455,6 500,9 C 545,12 585,4 630,10 C 675,16 715,5 760,11 C 805,17 850,6 895,10 C 940,14 985,4 1030,11 C 1075,18 1120,6 1165,11 C 1185,13 1196,17 1200,20 L 1200,25 C 1150,22 1090,26 1020,23 C 950,20 880,26 810,23 C 740,20 670,26 600,23 C 530,20 460,26 390,23 C 320,20 250,26 180,23 C 110,20 50,25 0,24 Z" />
+        <!-- Gently draped garland wire (5 graceful swags across the cards) -->
+        <path class="kpi-wire" d="M 8,16 Q 124,36 240,15 Q 360,36 480,15 Q 600,36 720,15 Q 840,36 960,15 Q 1076,36 1192,16" />
+        <!-- Smooth color-shifting garland bulbs with tiny sockets -->
+        <g>
+          <rect x="64" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b1" cx="66" cy="28" rx="4.2" ry="5.5"/>
+          <rect x="122" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b2" cx="124" cy="31" rx="4.2" ry="5.5"/>
+          <rect x="180" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b3" cx="182" cy="28" rx="4.2" ry="5.5"/>
+
+          <rect x="298" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b4" cx="300" cy="28" rx="4.2" ry="5.5"/>
+          <rect x="358" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b5" cx="360" cy="31" rx="4.2" ry="5.5"/>
+          <rect x="418" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b1" cx="420" cy="28" rx="4.2" ry="5.5"/>
+
+          <rect x="538" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b2" cx="540" cy="28" rx="4.2" ry="5.5"/>
+          <rect x="598" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b3" cx="600" cy="31" rx="4.2" ry="5.5"/>
+          <rect x="658" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b4" cx="660" cy="28" rx="4.2" ry="5.5"/>
+
+          <rect x="778" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b5" cx="780" cy="28" rx="4.2" ry="5.5"/>
+          <rect x="838" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b1" cx="840" cy="31" rx="4.2" ry="5.5"/>
+          <rect x="898" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b2" cx="900" cy="28" rx="4.2" ry="5.5"/>
+
+          <rect x="1016" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b3" cx="1018" cy="28" rx="4.2" ry="5.5"/>
+          <rect x="1074" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b4" cx="1076" cy="31" rx="4.2" ry="5.5"/>
+          <rect x="1132" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b5" cx="1134" cy="28" rx="4.2" ry="5.5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="kpi-grid">
     <div class="kpi-card">
       
       <div class="kpi-top">
@@ -1678,6 +1758,7 @@
       </div>
       <div class="kpi-val" id="kpiIncoming">0</div>
       <div class="kpi-sub" id="kpiIncomingSub">Норма (до 15 мест)</div>
+    </div>
     </div>
   </div>
 
@@ -2420,7 +2501,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v41";
+const STORAGE_CONFIG = "cdek_ios_config_v42";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
