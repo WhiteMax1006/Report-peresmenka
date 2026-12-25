@@ -1803,6 +1803,41 @@
     50% { opacity: 1; transform: scale(1.35); }
   }
 
+
+  .ny-fireworks-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .ny-fw-burst {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow:
+      0 -34px 0 0 #FFD700,
+      24px -24px 0 0 #FF3B30,
+      34px 0 0 0 #5AC8FA,
+      24px 24px 0 0 #34C759,
+      0 34px 0 0 #AF52DE,
+      -24px 24px 0 0 #FF9500,
+      -34px 0 0 0 #FFFFFF,
+      -24px -24px 0 0 #007AFF;
+    opacity: 0;
+    animation: nyFwExplode 2.8s ease-out infinite;
+  }
+  .ny-fw-burst.fw1 { top: 32%; left: 22%; animation-delay: 0s; }
+  .ny-fw-burst.fw2 { top: 28%; left: 76%; animation-delay: 0.95s; transform: scale(0.85); }
+  .ny-fw-burst.fw3 { top: 58%; left: 50%; animation-delay: 1.85s; transform: scale(0.72); }
+  @keyframes nyFwExplode {
+    0%   { opacity: 0; transform: scale(0.15); }
+    18%  { opacity: 1; }
+    75%  { opacity: 0.95; }
+    100% { opacity: 0; transform: scale(1.25); }
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2652,10 +2687,15 @@
   <div class="ny-card-modal">
     <div class="ny-card-ribbon"></div>
     <div class="ny-card-art">
+      <div class="ny-fireworks-layer" aria-hidden="true">
+        <div class="ny-fw-burst fw1"></div>
+        <div class="ny-fw-burst fw2"></div>
+        <div class="ny-fw-burst fw3"></div>
+      </div>
       <span class="ny-sparkle" style="top:24px;left:14%;animation-delay:0s;"></span>
       <span class="ny-sparkle" style="top:46px;left:78%;animation-delay:-0.9s;"></span>
       <span class="ny-sparkle" style="bottom:32px;left:24%;animation-delay:-1.7s;"></span>
-      <div class="ny-card-badge-18">18+ СКЛАД CDEK</div>
+      <div class="ny-card-badge-18" id="nyCardBadge">18+ • 25 ДЕКАБРЯ</div>
       <svg viewBox="0 0 500 196" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="boxGrad1" x1="0" y1="0" x2="1" y2="1">
@@ -2689,18 +2729,18 @@
         <!-- Golden crown on top of the stack (bosses of pallets) -->
         <path d="M 218,54 L 210,24 L 234,38 L 251,16 L 268,38 L 292,24 L 284,54 Z" fill="url(#crownGrad)" stroke="#FEF08A" stroke-width="1.5"/>
         <!-- Festive side icons -->
-        <text x="58" y="112" font-size="40">🦅</text>
-        <text x="404" y="112" font-size="40">🍾</text>
+        <text id="nyArtIconL" x="58" y="112" font-size="40">🦅</text>
+        <text id="nyArtIconR" x="404" y="112" font-size="40">🍾</text>
         <text x="152" y="42" font-size="24">🎄</text>
         <text x="326" y="42" font-size="24">🔥</text>
       </svg>
     </div>
     <div class="ny-card-body">
-      <div class="ny-card-title">С наступающим, орлы! 🔥</div>
-      <div class="ny-card-text">
-        Держать в узде весь склад и целую ораву людей — это отдельный вид магии, за который памятник при жизни надо. Пусть в новом году KPI радует, аутсорс не подводит, а единственное, что будет ебать мозги — это выбор, куда потратить премии.
+      <div class="ny-card-title" id="nyCardTitle">С наступающим, орлы! 🔥</div>
+      <div class="ny-card-text" id="nyCardText">
+        Держать в узде весь склад и целую ораву людей — это отдельный вид магии, за который памятник при жизни надо. Пусть в новом году KPI радует, аутсорс не подводит, а единственное, что будет ебать мозги — это выбор, куда слить лишний кэш.
       </div>
-      <div class="ny-card-sign">— С уважением, Алексей и Максим</div>
+      <div class="ny-card-sign" id="nyCardSign">— С уважением, Алексей и Максим</div>
       <button class="btn btn-primary" id="nyCardCloseBtn" style="width:100%; padding:11px 18px; font-size:14px;">Погнали в отчёт 🚀</button>
     </div>
   </div>
@@ -2775,7 +2815,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v44";
+const STORAGE_CONFIG = "cdek_ios_config_v46";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -4949,9 +4989,45 @@ if (empImpEl) {
   const cardClose = document.getElementById("nyCardCloseBtn");
   if (!overlay || !inp || !btn) return;
 
+  const DAILY_GREETINGS = {"25": {"badge": "18+ • 25 ДЕКАБРЯ", "title": "С наступающим, орлы! 🔥", "text": "Держать в узде весь склад и целую ораву людей — это отдельный вид магии, за который памятник при жизни надо. Пусть в новом году KPI радует, аутсорс не подводит, а единственное, что будет ебать мозги — это выбор, куда слить лишний кэш.", "sign": "— С уважением, Алексей и Максим", "iconL": "🦅", "iconR": "🍾"}, "26": {"badge": "18+ • 26 ДЕКАБРЯ", "title": "До Нового года рукой подать! 📦", "text": "Вы уже пережили столько коробов, что у обычного человека глаз дёргался бы на третьем паллете. Держим темп, не даём остаткам задохнуться и помним: лучший антистресс — закрытая смена без косяков.", "sign": "— С уважением, Алексей и Максим", "iconL": "📦", "iconR": "⚡"}, "27": {"badge": "18+ • 27 ДЕКАБРЯ", "title": "Короли рампы и пересменок! 👑", "text": "Когда аутсорс делает вид, что не понял задачу, а фура опаздывает на два часа — в дело вступаете вы. Пусть в новом году вся эта хуйня случается только в отчётах конкурентов, а у нас — чёткий выход и бодрый час.", "sign": "— С уважением, Алексей и Максим", "iconL": "🚛", "iconR": "🎄"}, "28": {"badge": "18+ • 28 ДЕКАБРЯ", "title": "Финишная прямая, легенды! 🏁", "text": "Склад CDEK стоит на ваших плечах крепче любых стеллажей. Желаю, чтобы в новом году нервные клетки регенерировали быстрее, чем собираются заказы, а бонусы прилетали без лишних вопросов.", "sign": "— С уважением, Алексей и Максим", "iconL": "💪", "iconR": "✨"}, "29": {"badge": "18+ • 29 ДЕКАБРЯ", "title": "Почти у цели, тигры! 🐯", "text": "Если бы за каждую разруленную смену давали по звезде, у вас бы уже был свой млечный путь. Дожимаем остатки красиво, без паники и с тем самым фирменным характером.", "sign": "— С уважением, Алексей и Максим", "iconL": "🔥", "iconR": "🥂"}, "30": {"badge": "18+ • 30 ДЕКАБРЯ", "title": "Генеральная репетиция праздника! 🎆", "text": "Завтра уже куранты, а сегодня мы всё ещё хозяева положения. Пусть 2027-й будет таким же мощным, как ваша смена в пик, только с нормальным сном и минимумом ёбаного аврала.", "sign": "— С уважением, Алексей и Максим", "iconL": "🎇", "iconR": "🦅"}, "31": {"badge": "31 ДЕКАБРЯ • ОСОБАЯ ОТКРЫТКА", "title": "С Новым годом, наша главная сила! 🙏✨", "text": "31 декабря хочется сказать без лишнего пафоса: огромное спасибо вам за этот год. За каждую смену, где вы тащили людей, закрывали приход, спасали сроки и не опускали руки, когда было тяжело. Вы — сердце нашего склада CDEK. Пусть новый год отблагодарит вас сполна: здоровьем, миром в доме, уважением, жирными бонусами за характер и по-настоящему счастливыми днями.", "sign": "— От всего сердца и с глубоким уважением, Алексей и Максим", "iconL": "🥂", "iconR": "🎆"}};
+
+  function applyDailyGreeting() {
+    const now = new Date();
+    const isDec = now.getMonth() === 11;
+    const dayKey = String(now.getDate());
+    const entry = (isDec && DAILY_GREETINGS[dayKey]) || DAILY_GREETINGS["25"];
+    if (!entry) return;
+
+    const badgeEl = document.getElementById("nyCardBadge");
+    const titleEl = document.getElementById("nyCardTitle");
+    const textEl = document.getElementById("nyCardText");
+    const signEl = document.getElementById("nyCardSign");
+    const iconLEl = document.getElementById("nyArtIconL");
+    const iconREl = document.getElementById("nyArtIconR");
+    const modalEl = cardOverlay ? cardOverlay.querySelector(".ny-card-modal") : null;
+
+    if (badgeEl) badgeEl.textContent = entry.badge;
+    if (titleEl) titleEl.textContent = entry.title;
+    if (textEl) textEl.textContent = entry.text;
+    if (signEl) signEl.textContent = entry.sign;
+    if (iconLEl) iconLEl.textContent = entry.iconL;
+    if (iconREl) iconREl.textContent = entry.iconR;
+
+    if (modalEl) {
+      if (isDec && dayKey === "31") {
+        modalEl.style.borderColor = "#FFD700";
+        modalEl.style.boxShadow = "0 24px 70px rgba(255, 193, 7, 0.36), 0 0 0 2px rgba(255, 215, 0, 0.55)";
+      } else {
+        modalEl.style.borderColor = "rgba(255, 255, 255, 0.95)";
+        modalEl.style.boxShadow = "0 24px 64px rgba(88, 86, 214, 0.32), 0 0 0 1px rgba(88, 86, 214, 0.16)";
+      }
+    }
+  }
+
   function showGreetingCard() {
     if (!cardOverlay) return;
     if (sessionStorage.getItem(CARD_SHOWN_KEY) === "1") return;
+    applyDailyGreeting();
     cardOverlay.classList.add("open");
   }
 
