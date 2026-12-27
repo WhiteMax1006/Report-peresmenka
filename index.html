@@ -1871,13 +1871,14 @@
   .rem-reminder-banner.show { display: flex; animation: iosFade 0.2s ease; }
 
   .shift-cmp-actions {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px dashed rgba(88, 86, 214, 0.18);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(88, 86, 214, 0.14);
   }
+  .shift-cmp-actions .btn { width: 100%; border-radius: 10px; justify-content: center; }
   .shift-drawer {
     display: none;
     margin-top: 8px;
@@ -2092,10 +2093,6 @@
         <span class="badge">День / Ночь / Сутки</span>
       </div>
       <div class="section-body">
-        <div class="rem-reminder-banner" id="remCommentReminder">
-          <span>💡</span>
-          <span>Не забудь заполнить комментарий, когда груз уедет.</span>
-        </div>
         <table>
           <thead>
             <tr>
@@ -2254,6 +2251,10 @@
       <div class="section-hdr">
         <span class="section-title" id="secTitle4">5. Готовый, но не отгруженный груз</span>
         <span class="badge">По направлениям</span>
+      </div>
+      <div class="rem-reminder-banner" id="remCommentReminder">
+        <span>💡</span>
+        <span>Не забудь заполнить комментарий — когда уедет.</span>
       </div>
       <div class="section-body">
         <table>
@@ -2889,7 +2890,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v48";
+const STORAGE_CONFIG = "cdek_ios_config_v49";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -2949,6 +2950,22 @@ function saveConfig() {
   applyTitles();
   rebuildDynamicUI();
   renderAdminAll();
+
+(function() {
+  let lastRemToast = 0;
+  document.addEventListener("input", (e) => {
+    const inp = e.target;
+    if (!inp || !inp.matches(".rem-local, .rem-oversize, .rem-transit")) return;
+    if (num(inp.value) > 0) {
+      const now = Date.now();
+      if (now - lastRemToast > 6000) {
+        lastRemToast = now;
+        showToast("💡 Не забудь заполнить комментарий — когда уедет");
+      }
+    }
+  });
+})();
+
 
 (function() {
   const sel = document.getElementById("metaShift");
