@@ -1853,6 +1853,59 @@
     font-weight: 700;
   }
 
+
+  /* v48: Block 5 reminder + shift top-5 best/worst drawers */
+  .rem-reminder-banner {
+    display: none;
+    margin: 0 0 10px 0;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(255, 149, 0, 0.14), rgba(255, 204, 0, 0.14));
+    border: 1px solid rgba(255, 149, 0, 0.45);
+    color: #9A3412;
+    font-size: 12.5px;
+    font-weight: 700;
+    align-items: center;
+    gap: 8px;
+  }
+  .rem-reminder-banner.show { display: flex; animation: iosFade 0.2s ease; }
+
+  .shift-cmp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(88, 86, 214, 0.18);
+  }
+  .shift-drawer {
+    display: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid rgba(88, 86, 214, 0.16);
+    font-size: 12px;
+  }
+  .shift-drawer.open { display: block; animation: iosFade 0.18s ease; }
+  .shift-drawer-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--ios-secondary);
+    margin-bottom: 6px;
+  }
+  .shift-drawer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    font-variant-numeric: tabular-nums;
+  }
+  .shift-drawer-row:last-child { border-bottom: none; }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2039,6 +2092,10 @@
         <span class="badge">День / Ночь / Сутки</span>
       </div>
       <div class="section-body">
+        <div class="rem-reminder-banner" id="remCommentReminder">
+          <span>💡</span>
+          <span>Не забудь заполнить комментарий, когда груз уедет.</span>
+        </div>
         <table>
           <thead>
             <tr>
@@ -2832,7 +2889,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v47";
+const STORAGE_CONFIG = "cdek_ios_config_v48";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3266,6 +3323,10 @@ function recalculateAll() {
   document.getElementById("remTotalOversize").textContent = remTotOversize;
   document.getElementById("remTotalTransit").textContent = remTotTransit;
   document.getElementById("remTotal").textContent = remTotal;
+  const remReminder = document.getElementById("remCommentReminder");
+  if (remReminder) {
+    remReminder.classList.toggle("show", remTotal > 0);
+  }
   remVals.forEach((v, i) => {
     const pct = remTotal > 0 ? (v / remTotal) * 100 : 0;
     const b = document.getElementById(`remBar_${i}`);
@@ -4175,26 +4236,45 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     `📅 Дата: ${date || "—"}  |  ⏰ ${time || "—"}`,
     `🔄 Смена: ${shift || "—"}`,
     `👤 Руководитель: ${sup}`,
-    `🤝 Смену сдал: ${to}`,
-    ``,
-    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-    `📊 ОСНОВНЫЕ ПОКАЗАТЕЛИ`,
-    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-    `✅ Обработано: ${procD + procN} мест`,
-    `   ▸ День: ${procD}  |  Ночь: ${procN}`,
-    `⚡ Производительность: ${prodIcon} ${prod} ед./ч`,
-    `   ▸ День: ${prodD}  |  Ночь: ${prodN}`,
-    `⏱ Часы персонала: ${hrs} ч`,
-    `   ▸ Штат: Д ${stPFactD} чел. (${stHD} ч) | Н ${stPFactN} чел. (${stHN} ч)`,
-    `   ▸ Аутсорс: Д ${outPD} чел. (${outHD} ч) | Н ${outPN} чел. (${outHN} ч)`,
-    `   ▸ ГПХ: Д ${gphPD} чел. (${gphHD} ч) | Н ${gphPN} чел. (${gphHN} ч)`
+    `🤝 Смену сдал: ${to}`
   ];
 
+  const procSum = procD + procN;
+  const hasHrs = num(hrs) > 0;
+  const hasProd = num(prod) > 0;
+  const mainMetrics = [];
+  if (procSum > 0) {
+    const splitParts = [];
+    if (procD > 0) splitParts.push(`День: ${procD}`);
+    if (procN > 0) splitParts.push(`Ночь: ${procN}`);
+    mainMetrics.push(`✅ Обработано: ${procSum} мест${splitParts.length ? "\n   ▸ " + splitParts.join("  |  ") : ""}`);
+  }
+  if (hasProd) {
+    const pSplit = [];
+    if (num(prodD) > 0) pSplit.push(`День: ${prodD}`);
+    if (num(prodN) > 0) pSplit.push(`Ночь: ${prodN}`);
+    mainMetrics.push(`⚡ Производительность: ${prodIcon} ${prod} ед./ч${pSplit.length ? "\n   ▸ " + pSplit.join("  |  ") : ""}`);
+  }
+  if (hasHrs) {
+    mainMetrics.push(`⏱ Часы персонала: ${hrs} ч`);
+    if (stPFactD || stPFactN || stHD || stHN) mainMetrics.push(`   ▸ Штат: Д ${stPFactD} чел. (${stHD} ч) | Н ${stPFactN} чел. (${stHN} ч)`);
+    if (outPD || outPN || outHD || outHN) mainMetrics.push(`   ▸ Аутсорс: Д ${outPD} чел. (${outHD} ч) | Н ${outPN} чел. (${outHN} ч)`);
+    if (gphPD || gphPN || gphHD || gphHN) mainMetrics.push(`   ▸ ГПХ: Д ${gphPD} чел. (${gphHD} ч) | Н ${gphPN} чел. (${gphHN} ч)`);
+  }
   if (pvzPct || pvzNote) {
-    parts.push(`📈 Полнота выдачи на ПВЗ: ${pvzPct ? pvzPct + "%" : "—"}${pvzNote ? " (" + pvzNote + ")" : ""}`);
+    mainMetrics.push(`📈 Полнота выдачи на ПВЗ: ${pvzPct ? pvzPct + "%" : "—"}${pvzNote ? " (" + pvzNote + ")" : ""}`);
+  }
+  if (mainMetrics.length) {
+    parts.push(
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `📊 ОСНОВНЫЕ ПОКАЗАТЕЛИ`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      ...mainMetrics
+    );
   }
 
-  if (pfActive.length || pfTotP > 0 || pfTotF > 0) {
+  if (pfActive.length && (pfTotP > 0 || pfTotF > 0)) {
     parts.push(
       ``,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
@@ -4221,7 +4301,7 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     );
   }
 
-  if (remRows.length) {
+  if (remRows.length && num(remTot) > 0) {
     parts.push(
       ``,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
@@ -4231,13 +4311,15 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     );
   }
 
-  parts.push(
-    ``,
-    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-    `📥 ОСТАТКИ НА ПРИХОД: ${incIcon} ${incTotal} мест (${incStatus})`,
-    `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-    ...(incRows.length ? incRows : [`• 0 мест — всё принято`])
-  );
+  if (incTotal > 0 || incRows.length) {
+    parts.push(
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `📥 ОСТАТКИ НА ПРИХОД: ${incIcon} ${incTotal} мест (${incStatus})`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      ...incRows
+    );
+  }
 
   if (tareRows.length) {
     parts.push(
@@ -4824,6 +4906,17 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
       const effColor = s.eff >= 100 ? "#34C759" : (s.eff >= 95 ? "#FFCC00" : (s.eff >= 90 ? "#FF9500" : "#FF3B30"));
       const effTextColor = (s.eff >= 95 && s.eff < 100) ? "#1C1C1E" : "#FFFFFF";
       const medal = idx === 0 ? "🥇" : "🥈";
+      const matchedList = rows.filter(r => matchRoster(r.name, s));
+      const best5 = [...matchedList].sort((a, b) => b.eff - a.eff || b.ops - a.ops).slice(0, 5);
+      const worst5 = [...matchedList].sort((a, b) => a.eff - b.eff || a.ops - b.ops).slice(0, 5);
+      const sid = s.shiftName.replace(/\s+/g, "_");
+      const renderRows = (arr, isBest) => arr.length ? arr.map((m, k) => `
+        <div class="shift-drawer-row">
+          <span><strong>${k + 1}.</strong> ${escapeHtml(m.name)}</span>
+          <span>${m.rate.toFixed(1)}/ч · <strong>${m.eff.toFixed(1)}%</strong></span>
+        </div>
+      `).join("") : `<div style="color:var(--ios-secondary);">Нет данных за период</div>`;
+
       return `
         <div class="shift-cmp-card ${isLeader ? "leader" : ""}">
           <div class="shift-cmp-top">
@@ -4835,6 +4928,18 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
             <div><div class="shift-cmp-m-lbl">Операций</div><div class="shift-cmp-m-val">${Math.round(s.ops).toLocaleString("ru-RU")}</div></div>
             <div><div class="shift-cmp-m-lbl">Часов</div><div class="shift-cmp-m-val">${Math.round(s.hrs).toLocaleString("ru-RU")}</div></div>
             <div><div class="shift-cmp-m-lbl">В час</div><div class="shift-cmp-m-val">${s.rate.toFixed(1)}</div></div>
+          </div>
+          <div class="shift-cmp-actions">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="toggleShiftDrawer('best_${sid}')">🏅 Лучшие (топ-5)</button>
+            <button type="button" class="btn btn-sm btn-danger-soft" onclick="toggleShiftDrawer('worst_${sid}')">⚠️ С кем необходимо проработать эффективность</button>
+          </div>
+          <div class="shift-drawer" id="drawer_best_${sid}">
+            <div class="shift-drawer-title">Топ-5 лучших в смене</div>
+            ${renderRows(best5, true)}
+          </div>
+          <div class="shift-drawer" id="drawer_worst_${sid}">
+            <div class="shift-drawer-title">Топ-5 по эффективности для проработки</div>
+            ${renderRows(worst5, false)}
           </div>
         </div>
       `;
@@ -4852,6 +4957,13 @@ document.querySelectorAll(".top3-tab").forEach(btn => {
     renderEmpKpiView();
   });
 });
+
+
+window.toggleShiftDrawer = function(key) {
+  const el = document.getElementById("drawer_" + key);
+  if (!el) return;
+  el.classList.toggle("open");
+};
 
 window.selectEmpPeriod = function(id) {
   empActivePeriodId = id;
