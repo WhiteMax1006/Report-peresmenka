@@ -2041,6 +2041,196 @@
   .shift-vbar-fill.top1 { background: linear-gradient(90deg, #34C759, #007AFF); }
   .shift-vbar-fill.top2 { background: linear-gradient(90deg, #5856D6, #00B4D8); }
 
+
+  /* v52: Standalone KPI Shift Battle Block */
+  .shift-battle-block {
+    margin: 0 0 16px 0;
+    padding: 20px 22px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #FFFFFF 0%, #F4F7FF 52%, #EEFBF5 100%);
+    border: 1.5px solid rgba(88, 86, 214, 0.25);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(88, 86, 214, 0.08);
+  }
+  .sb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(88, 86, 214, 0.14);
+  }
+  .sb-title-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .sb-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ios-indigo);
+  }
+  .sb-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ios-label);
+    letter-spacing: -0.02em;
+  }
+  .sb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sb-controls select {
+    width: auto;
+    min-width: 190px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    border-radius: 999px;
+    background: #FFFFFF;
+  }
+  .sb-chart-shell {
+    background: #FFFFFF;
+    border: 1px solid rgba(88, 86, 214, 0.14);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+  .sb-chart-canvas-wrap {
+    position: relative;
+    height: 240px;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  .sb-bars-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 780px) { .sb-bars-grid { grid-template-columns: 1fr; } }
+  .sb-bar-card {
+    padding: 13px 15px;
+    border-radius: 15px;
+    background: #F8FAFC;
+    border: 1.5px solid rgba(88, 86, 214, 0.14);
+  }
+  .sb-bar-card.is-top1 {
+    background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%);
+    border-color: rgba(52, 199, 89, 0.55);
+    box-shadow: 0 6px 18px rgba(52, 199, 89, 0.12);
+  }
+  .sb-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sb-medal-badge {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #FFFFFF;
+  }
+  .sb-medal-badge.top1 { background: linear-gradient(135deg, #16A34A, #34C759); }
+  .sb-medal-badge.top2 { background: linear-gradient(135deg, #2563EB, #5856D6); }
+  .sb-leads {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ios-secondary);
+    margin-bottom: 8px;
+  }
+  .sb-leads strong { color: var(--ios-label); }
+  .sb-track {
+    height: 11px;
+    border-radius: 999px;
+    background: rgba(88, 86, 214, 0.12);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .sb-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sb-fill.top1 { background: linear-gradient(90deg, #16A34A, #00B4D8); }
+  .sb-fill.top2 { background: linear-gradient(90deg, #2563EB, #5856D6); }
+  .sb-stats-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ios-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .sb-stats-row strong { color: var(--ios-label); }
+
+  .sb-shifts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 820px) { .sb-shifts-grid { grid-template-columns: 1fr; } }
+  .sb-shift-card {
+    background: #FFFFFF;
+    border: 1.5px solid rgba(88, 86, 214, 0.16);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sb-shift-card.is-top1 {
+    border-color: #34C759;
+    box-shadow: 0 10px 24px rgba(52, 199, 89, 0.14);
+  }
+  .sb-btns-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  @media (max-width: 520px) { .sb-btns-3 { grid-template-columns: 1fr; } }
+  .sb-btns-3 .btn {
+    width: 100%;
+    border-radius: 11px;
+    padding: 7px 8px;
+    font-size: 12px;
+    justify-content: center;
+  }
+  .sb-drawer {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid rgba(88, 86, 214, 0.16);
+    max-height: 260px;
+    overflow-y: auto;
+    font-size: 12.5px;
+  }
+  .sb-drawer.open { display: block; animation: iosFade 0.2s ease; }
+  .sb-drawer-hdr {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ios-indigo);
+    margin-bottom: 6px;
+  }
+  .sb-drawer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    font-variant-numeric: tabular-nums;
+  }
+  .sb-drawer-item:last-child { border-bottom: none; }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2644,23 +2834,30 @@
 
         <div class="emp-period-chips" id="empPeriodChips"></div>
 
-        <!-- TOP v50: Shift Rating Hero + Comparison Chart + Roster Buttons -->
-        <div class="shift-hero-panel" id="empShiftHeroPanel">
-          <div class="shift-hero-hdr">
-            <span class="shift-hero-title" id="empShiftHeroTitle">🏁 Сравнение смен: ТОП-1 и ТОП-2</span>
-            <div class="shift-cmp-controls">
+        <!-- v52: Standalone KPI Shift Battle Block -->
+        <section class="shift-battle-block" id="kpiShiftBattleBlock">
+          <div class="sb-top">
+            <div class="sb-title-wrap">
+              <span class="sb-kicker">Битва смен • Рейтинг руководителей</span>
+              <h3 class="sb-title" id="sbHeroTitle">Сравнение смен: ТОП-1 и ТОП-2</h3>
+            </div>
+            <div class="sb-controls">
               <select id="shiftLead1Select" title="Руководитель 1 смены"></select>
               <select id="shiftLead2Select" title="Руководитель 2 смены"></select>
               <span class="badge" id="empShiftCmpBadge">За выбранный период</span>
             </div>
           </div>
-          <div class="shift-chart-box" id="shiftChartBox">
-            <canvas id="chartShiftBattle"></canvas>
-            <div class="shift-visual-bars" id="shiftVisualBars"></div>
+
+          <div class="sb-chart-shell">
+            <div class="sb-chart-canvas-wrap">
+              <canvas id="chartShiftBattle"></canvas>
+            </div>
+            <div class="sb-bars-grid" id="sbBarsGrid"></div>
           </div>
-          <div class="shift-cmp-grid" id="empShiftCmpGrid"></div>
-          <div class="shift-roster-btns" id="empShiftRosterBtns"></div>
-        </div>
+
+          <div class="sb-shifts-grid" id="empShiftCmpGrid"></div>
+          <div id="empShiftRosterBtns" style="display:none;"></div>
+        </section>
 
         <!-- TOP-3 Лучший из лучших -->
         <div class="top3-panel">
@@ -3031,7 +3228,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v51";
+const STORAGE_CONFIG = "cdek_ios_config_v52";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -5013,13 +5210,36 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
     }
   }
 
-  // --- Shift Comparison & Rating (2 shifts by full rosters from photo) ---
+  // --- Shift Comparison & Rating (v52 Standalone Block) ---
   const cmpGrid = document.getElementById("empShiftCmpGrid");
   const cmpBadge = document.getElementById("empShiftCmpBadge");
   const sel1 = document.getElementById("shiftLead1Select");
   const sel2 = document.getElementById("shiftLead2Select");
   if (cmpGrid && sel1 && sel2) {
-    const SHIFT_ROSTERS = {"shift1": {"name": "1 смена", "leads": ["Зубарев Николай Николаевич", "Мальцев Вадим Александрович"], "staff": ["Азизов Али Ядулла Оглы", "Габдулин Азамат Ергалиевич", "Гасанов Реван Джейхун Оглы", "Каменев Анатолий Валерьевич", "Колбин Никита Сергеевич", "Кортягов Артем Сергеевич", "Куцов Артем Игоревич", "Лобанов Никита Евгеньевич", "Матвеев Иван Антонович", "Минеев Павел Олегович", "Преснецов Дмитрий Никитич", "Тучинский Владислав Николаевич", "Шабанов Ельмар Эмаладдин оглы", "Шабуков Данил Валерьевич"]}, "shift2": {"name": "2 смена", "leads": ["Сычев Иван Васильевич", "Белимов Дмитрий Александрович"], "staff": ["Сумкин Евгений Владимирович", "Балабанов Сергей Владимирович", "Климов Анатолий Николаевич", "Битков Сергей Сергеевич", "Лапин Евгений Юрьевич", "Кладовиков Даниил Дмитриевич", "Садыгов Анар Имран Оглы", "Царёв Сергей Михайлович", "Ломов Александр Андреевич", "Кокшарских Алексей Валерьевич", "Смирнов Виктор Михайлович", "Загорулько Иван Викторович", "Николаев Евгений Юрьевич", "Тимошин Дмитрий Алексеевич"]}};
+    const SHIFT_ROSTERS = {
+      shift1: {
+        name: "1 смена",
+        leads: ["Зубарев Николай Николаевич", "Мальцев Вадим Александрович"],
+        staff: [
+          "Азизов Али Ядулла Оглы", "Габдулин Азамат Ергалиевич", "Гасанов Реван Джейхун Оглы",
+          "Каменев Анатолий Валерьевич", "Колбин Никита Сергеевич", "Кортягов Артем Сергеевич",
+          "Куцов Артем Игоревич", "Лобанов Никита Евгеньевич", "Матвеев Иван Антонович",
+          "Минеев Павел Олегович", "Преснецов Дмитрий Никитич", "Тучинский Владислав Николаевич",
+          "Шабанов Ельмар Эмаладдин оглы", "Шабуков Данил Валерьевич"
+        ]
+      },
+      shift2: {
+        name: "2 смена",
+        leads: ["Сычев Иван Васильевич", "Белимов Дмитрий Александрович"],
+        staff: [
+          "Сумкин Евгений Владимирович", "Балабанов Сергей Владимирович", "Климов Анатолий Николаевич",
+          "Битков Сергей Сергеевич", "Лапин Евгений Юрьевич", "Кладовиков Даниил Дмитриевич",
+          "Садыгов Анар Имран Оглы", "Царёв Сергей Михайлович", "Ломов Александр Андреевич",
+          "Кокшарских Алексей Валерьевич", "Смирнов Виктор Михайлович", "Загорулько Иван Викторович",
+          "Николаев Евгений Юрьевич", "Тимошин Дмитрий Алексеевич"
+        ]
+      }
+    };
     const normSurname = (s) => String(s || "").toLowerCase().replace(/ё/g, "е").trim().split(/\s+/)[0];
     const matchRoster = (empName, roster) => {
       const eLow = String(empName || "").toLowerCase().replace(/ё/g, "е").trim();
@@ -5050,7 +5270,7 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
       const hrs = matched.reduce((s, r) => s + r.hrs, 0);
       const rate = hrs > 0 ? ops / hrs : 0;
       const eff = norm > 0 ? (rate / norm) * 100 : 0;
-      return { shiftName: roster.name, leads: roster.leads, count: matched.length, ops, hrs, rate, eff };
+      return { shiftName: roster.name, leads: roster.leads, staff: roster.staff, count: matched.length, ops, hrs, rate, eff };
     };
 
     const shifts = [sumShift(SHIFT_ROSTERS.shift1), sumShift(SHIFT_ROSTERS.shift2)]
@@ -5059,118 +5279,41 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
     const resBadgeTxt = document.getElementById("empResultsBadge")?.textContent || "Период";
     if (cmpBadge) cmpBadge.textContent = resBadgeTxt;
 
-    cmpGrid.innerHTML = shifts.map((s, idx) => {
-      const isLeader = idx === 0 && (s.ops > 0 || s.eff > 0);
-      const effColor = s.eff >= 100 ? "#34C759" : (s.eff >= 95 ? "#FFCC00" : (s.eff >= 90 ? "#FF9500" : "#FF3B30"));
-      const effTextColor = (s.eff >= 95 && s.eff < 100) ? "#1C1C1E" : "#FFFFFF";
-      const medal = idx === 0 ? "🥇" : "🥈";
-      const matchedList = rows.filter(r => matchRoster(r.name, s));
-      const best5 = [...matchedList].sort((a, b) => b.eff - a.eff || b.ops - a.ops).slice(0, 5);
-      const worst5 = [...matchedList].sort((a, b) => a.eff - b.eff || a.ops - b.ops).slice(0, 5);
-      const sid = s.shiftName.replace(/\s+/g, "_");
-      const renderRows = (arr, isBest) => arr.length ? arr.map((m, k) => `
-        <div class="shift-drawer-row">
-          <span><strong>${k + 1}.</strong> ${escapeHtml(m.name)}</span>
-          <span>${m.rate.toFixed(1)}/ч · <strong>${m.eff.toFixed(1)}%</strong></span>
-        </div>
-      `).join("") : `<div style="color:var(--ios-secondary);">Нет данных за период</div>`;
-
-      return `
-        <div class="shift-cmp-card ${isLeader ? "leader" : ""}">
-          <div class="shift-cmp-top">
-            <span class="shift-cmp-name">${medal} ${escapeHtml(s.shiftName)} — ${idx === 0 ? "ЛИДЕР (ТОП-1)" : "ТОП-2"}</span>
-            <span class="top3-eff" style="background:${effColor};color:${effTextColor};">${s.eff.toFixed(1)}%</span>
-          </div>
-          <div class="shift-cmp-leads">Руководители: <strong>${escapeHtml(s.leads.join(" и "))}</strong> • Чел.: ${s.count}</div>
-          <div class="shift-cmp-metrics">
-            <div><div class="shift-cmp-m-lbl">Операций</div><div class="shift-cmp-m-val">${Math.round(s.ops).toLocaleString("ru-RU")}</div></div>
-            <div><div class="shift-cmp-m-lbl">Часов</div><div class="shift-cmp-m-val">${Math.round(s.hrs).toLocaleString("ru-RU")}</div></div>
-            <div><div class="shift-cmp-m-lbl">В час</div><div class="shift-cmp-m-val">${s.rate.toFixed(1)}</div></div>
-          </div>
-          <div class="shift-cmp-actions">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="toggleShiftDrawer('best_${sid}')">🏅 Лучшие (топ-5)</button>
-            <button type="button" class="btn btn-sm btn-danger-soft" onclick="toggleShiftDrawer('worst_${sid}')">⚠️ Проработать (топ-5)</button>
-          </div>
-          <div class="shift-drawer" id="drawer_best_${sid}">
-            <div class="shift-drawer-title">Топ-5 лучших в смене</div>
-            ${renderRows(best5)}
-          </div>
-          <div class="shift-drawer" id="drawer_worst_${sid}">
-            <div class="shift-drawer-title">Топ-5 худших по эффективности</div>
-            ${renderRows(worst5)}
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    const rosterBtnsEl = document.getElementById("empShiftRosterBtns");
-    if (rosterBtnsEl) {
-      rosterBtnsEl.innerHTML = shifts.map((s, idx) => {
-        const matchedList = rows.filter(r => matchRoster(r.name, s));
-        const best3 = [...matchedList].sort((a, b) => b.eff - a.eff || b.ops - a.ops).slice(0, 3);
-        const worst3 = [...matchedList].sort((a, b) => a.eff - b.eff || a.ops - b.ops).slice(0, 3);
-        const fullSorted = [...matchedList].sort((a, b) => b.eff - a.eff || b.ops - a.ops);
-        const sid = s.shiftName.replace(/\s+/g, "_");
-        const renderList = (arr) => arr.length ? arr.map((m, k) => `
-          <div class="shift-drawer-row">
-            <span><strong>${k + 1}.</strong> ${escapeHtml(m.name)}</span>
-            <span>${Math.round(m.ops).toLocaleString("ru-RU")} опер. · ${m.rate.toFixed(1)}/ч · <strong>${m.eff.toFixed(1)}%</strong></span>
-          </div>
-        `).join("") : `<div style="color:var(--ios-secondary);">Нет данных за период</div>`;
-        return `
-          <div class="shift-roster-box">
-            <div class="shift-roster-box-hdr">
-              <span>${idx === 0 ? "🥇" : "🥈"} ${escapeHtml(s.shiftName)} (${escapeHtml(s.leads.join(" / "))})</span>
-              <span class="badge">${matchedList.length} чел.</span>
-            </div>
-            <div class="shift-roster-btn-row">
-              <button type="button" class="btn btn-sm btn-secondary" onclick="toggleShiftDrawer('r_best3_${sid}')">Топ-3 лучших</button>
-              <button type="button" class="btn btn-sm btn-danger-soft" onclick="toggleShiftDrawer('r_worst3_${sid}')">Топ-3 худших</button>
-              <button type="button" class="btn btn-sm btn-primary" onclick="toggleShiftDrawer('r_all_${sid}')">Полный список</button>
-            </div>
-            <div class="shift-roster-drawer" id="drawer_r_best3_${sid}">
-              <div class="shift-drawer-title">Топ-3 лучших по эффективности — ${escapeHtml(s.shiftName)}</div>
-              ${renderList(best3)}
-            </div>
-            <div class="shift-roster-drawer" id="drawer_r_worst3_${sid}">
-              <div class="shift-drawer-title">Топ-3 худших по эффективности — ${escapeHtml(s.shiftName)}</div>
-              ${renderList(worst3)}
-            </div>
-            <div class="shift-roster-drawer" id="drawer_r_all_${sid}">
-              <div class="shift-drawer-title">Полный список — ${escapeHtml(s.shiftName)}</div>
-              ${renderList(fullSorted)}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    const heroTitleEl = document.getElementById("empShiftHeroTitle");
+    const heroTitleEl = document.getElementById("sbHeroTitle");
     if (heroTitleEl && shifts.length >= 2) {
-      heroTitleEl.textContent = `🏁 ТОП-1: ${shifts[0].shiftName} (${shifts[0].leads.join(" / ")})  vs  ТОП-2: ${shifts[1].shiftName} (${shifts[1].leads.join(" / ")})`;
+      heroTitleEl.textContent = `🥇 ТОП-1: ${shifts[0].shiftName} (${shifts[0].leads.join(" / ")})  vs  🥈 ТОП-2: ${shifts[1].shiftName} (${shifts[1].leads.join(" / ")})`;
     }
-    const vBarsEl = document.getElementById("shiftVisualBars");
-    if (vBarsEl && shifts.length >= 2) {
+
+    // Visual bars inside chart shell
+    const barsGrid = document.getElementById("sbBarsGrid");
+    if (barsGrid && shifts.length >= 2) {
       const maxEff = Math.max(100, shifts[0].eff, shifts[1].eff);
-      vBarsEl.innerHTML = shifts.map((s, i) => {
-        const w = Math.min(100, Math.max(6, (s.eff / maxEff) * 100));
+      barsGrid.innerHTML = shifts.map((s, idx) => {
+        const isTop1 = idx === 0;
+        const pctWidth = Math.min(100, Math.max(8, (s.eff / maxEff) * 100));
         return `
-          <div class="shift-vbar-card ${i === 0 ? "top1" : ""}">
-            <div class="shift-vbar-top">
-              <span>${i === 0 ? "🥇 ТОП-1" : "🥈 ТОП-2"}: ${escapeHtml(s.shiftName)} — ${escapeHtml(s.leads.join(" / "))}</span>
-              <span>${s.eff.toFixed(1)}% · ${s.rate.toFixed(1)}/ч</span>
+          <div class="sb-bar-card ${isTop1 ? "is-top1" : ""}">
+            <div class="sb-bar-head">
+              <span class="sb-medal-badge ${isTop1 ? "top1" : "top2"}">${isTop1 ? "🥇 ТОП-1 • ЛИДЕР" : "🥈 ТОП-2"}</span>
+              <strong style="font-size:15px;font-variant-numeric:tabular-nums;">${s.eff.toFixed(1)}%</strong>
             </div>
-            <div class="shift-vbar-track">
-              <div class="shift-vbar-fill ${i === 0 ? "top1" : "top2"}" style="width:${w.toFixed(1)}%;"></div>
+            <div class="sb-leads">${escapeHtml(s.shiftName)} — руководители: <strong>${escapeHtml(s.leads.join(" и "))}</strong></div>
+            <div class="sb-track"><div class="sb-fill ${isTop1 ? "top1" : "top2"}" style="width:${pctWidth.toFixed(1)}%;"></div></div>
+            <div class="sb-stats-row">
+              <span>Выработка: <strong>${s.rate.toFixed(1)} оп./ч</strong></span>
+              <span>Операций: <strong>${Math.round(s.ops).toLocaleString("ru-RU")}</strong></span>
+              <span>Людей: <strong>${s.count}</strong></span>
             </div>
           </div>
         `;
       }).join("");
     }
+
+    // Chart.js comparison
     const battleCanvas = document.getElementById("chartShiftBattle");
     if (battleCanvas && window.Chart) {
       try {
-        if (window.__chartShiftBattle) { window.__chartShiftBattle.destroy(); }
+        if (window.__chartShiftBattle) window.__chartShiftBattle.destroy();
         window.__chartShiftBattle = new Chart(battleCanvas, {
           type: "bar",
           data: {
@@ -5179,13 +5322,13 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
               {
                 label: "Эффективность (%)",
                 data: shifts.map(s => Number(s.eff.toFixed(1))),
-                backgroundColor: shifts.map((_, i) => i === 0 ? "rgba(52, 199, 89, 0.85)" : "rgba(0, 122, 255, 0.78)"),
+                backgroundColor: shifts.map((_, i) => i === 0 ? "rgba(22, 163, 74, 0.86)" : "rgba(37, 99, 235, 0.82)"),
                 borderRadius: 10
               },
               {
                 label: "Выработка (оп./ч)",
                 data: shifts.map(s => Number(s.rate.toFixed(1))),
-                backgroundColor: shifts.map((_, i) => i === 0 ? "rgba(255, 149, 0, 0.85)" : "rgba(88, 86, 214, 0.72)"),
+                backgroundColor: shifts.map((_, i) => i === 0 ? "rgba(245, 158, 11, 0.88)" : "rgba(88, 86, 214, 0.78)"),
                 borderRadius: 10
               }
             ]
@@ -5194,17 +5337,70 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-              legend: { position: "top", labels: { font: { size: 11, weight: "700" }, usePointStyle: true } },
+              legend: { position: "top", labels: { font: { size: 12, weight: "700" }, usePointStyle: true } },
               datalabels: { display: false }
             },
             scales: {
               y: { beginAtZero: true, grid: { color: "rgba(88,86,214,0.08)" } },
-              x: { ticks: { font: { size: 11.5, weight: "700" } }, grid: { display: false } }
+              x: { ticks: { font: { size: 12, weight: "700" } }, grid: { display: false } }
             }
           }
         });
-      } catch (e) { console.warn("chartShiftBattle skipped:", e); }
+      } catch (e) { console.warn("chartShiftBattle error:", e); }
     }
+
+    // Shift cards with 3 buttons each: Top-3 Best, Top-3 Worst, Full List
+    const renderRowsHtml = (arr) => arr.length
+      ? arr.map((m, k) => `
+          <div class="sb-drawer-item">
+            <span><strong>${k + 1}.</strong> ${escapeHtml(m.name)}</span>
+            <span>${Math.round(m.ops).toLocaleString("ru-RU")} опер. · ${m.rate.toFixed(1)}/ч · <strong>${m.eff.toFixed(1)}%</strong></span>
+          </div>
+        `).join("")
+      : `<div style="color:var(--ios-secondary);">Нет данных за период</div>`;
+
+    cmpGrid.innerHTML = shifts.map((s, idx) => {
+      const isTop1 = idx === 0 && (s.ops > 0 || s.eff > 0);
+      const effColor = s.eff >= 100 ? "#34C759" : (s.eff >= 95 ? "#FFCC00" : (s.eff >= 90 ? "#FF9500" : "#FF3B30"));
+      const effTextColor = (s.eff >= 95 && s.eff < 100) ? "#1C1C1E" : "#FFFFFF";
+      const matchedList = rows.filter(r => matchRoster(r.name, s));
+      const best3 = [...matchedList].sort((a, b) => b.eff - a.eff || b.ops - a.ops).slice(0, 3);
+      const worst3 = [...matchedList].sort((a, b) => a.eff - b.eff || a.ops - b.ops).slice(0, 3);
+      const fullList = [...matchedList].sort((a, b) => b.eff - a.eff || b.ops - a.ops);
+      const sid = s.shiftName.replace(/\s+/g, "_");
+
+      return `
+        <div class="sb-shift-card ${isTop1 ? "is-top1" : ""}">
+          <div class="shift-cmp-top">
+            <span class="shift-cmp-name">${idx === 0 ? "🥇 ТОП-1" : "🥈 ТОП-2"} · ${escapeHtml(s.shiftName)}</span>
+            <span class="top3-eff" style="background:${effColor};color:${effTextColor};">${s.eff.toFixed(1)}%</span>
+          </div>
+          <div class="shift-cmp-leads">Руководители: <strong>${escapeHtml(s.leads.join(" и "))}</strong> · Чел.: ${s.count}</div>
+          <div class="shift-cmp-metrics">
+            <div><div class="shift-cmp-m-lbl">Операций</div><div class="shift-cmp-m-val">${Math.round(s.ops).toLocaleString("ru-RU")}</div></div>
+            <div><div class="shift-cmp-m-lbl">Часов</div><div class="shift-cmp-m-val">${Math.round(s.hrs).toLocaleString("ru-RU")}</div></div>
+            <div><div class="shift-cmp-m-lbl">В час</div><div class="shift-cmp-m-val">${s.rate.toFixed(1)}</div></div>
+          </div>
+          <div class="sb-btns-3">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="toggleShiftDrawer('sb_best3_${sid}')">🏅 Лучшие (топ-3)</button>
+            <button type="button" class="btn btn-sm btn-danger-soft" onclick="toggleShiftDrawer('sb_worst3_${sid}')">⚠️ Худшие (топ-3)</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="toggleShiftDrawer('sb_all_${sid}')">📋 Полный список</button>
+          </div>
+          <div class="sb-drawer" id="drawer_sb_best3_${sid}">
+            <div class="sb-drawer-hdr">Топ-3 лучших по эффективности — ${escapeHtml(s.shiftName)}</div>
+            ${renderRowsHtml(best3)}
+          </div>
+          <div class="sb-drawer" id="drawer_sb_worst3_${sid}">
+            <div class="sb-drawer-hdr">Топ-3 худших по эффективности — ${escapeHtml(s.shiftName)}</div>
+            ${renderRowsHtml(worst3)}
+          </div>
+          <div class="sb-drawer" id="drawer_sb_all_${sid}">
+            <div class="sb-drawer-hdr">Полный список смены (${fullList.length} чел.) — ${escapeHtml(s.shiftName)}</div>
+            ${renderRowsHtml(fullList)}
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 }
 
