@@ -2276,6 +2276,66 @@
     100% { opacity: 0; transform: scale(1.22, 1.48); }
   }
 
+
+  /* v58: Continuous snow blanket + 3 realistic animated garland modes */
+  .gmode-btn {
+    border: 1px solid rgba(79, 70, 229, 0.25);
+    background: rgba(255, 255, 255, 0.92);
+    color: #1E293B;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .gmode-btn.active {
+    background: linear-gradient(135deg, #2563EB, #4F46E5);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  .g-real-bulb {
+    animation-duration: 3.4s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .gm-1 { animation-delay: 0s; }
+  .gm-2 { animation-delay: -0.7s; }
+  .gm-3 { animation-delay: -1.4s; }
+  .gm-4 { animation-delay: -2.1s; }
+  .gm-5 { animation-delay: -2.8s; }
+
+  #kpiSnowGarland[data-gmode="warm"] .g-real-bulb { animation-name: gWarmGlow; }
+  #kpiSnowGarland[data-gmode="nordic"] .g-real-bulb { animation-name: gNordicGlow; }
+  #kpiSnowGarland[data-gmode="breath"] .g-real-bulb { animation-name: gBreathGlow; }
+
+  @keyframes gWarmGlow {
+    0%, 100% { fill: #FDE68A; opacity: 0.72; }
+    50%      { fill: #F59E0B; opacity: 1; }
+  }
+  @keyframes gNordicGlow {
+    0%, 100% { fill: #67E8F9; opacity: 0.78; }
+    50%      { fill: #34D399; opacity: 1; }
+  }
+  @keyframes gBreathGlow {
+    0%, 100% { fill: #93C5FD; opacity: 0.65; }
+    50%      { fill: #6366F1; opacity: 1; }
+  }
+  @media print { .garland-mode-switch { display: none !important; } }
+
+
+  /* v59: Volumetric title in KPI shifts block */
+  .sb-title-3d {
+    font-size: 24px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #1E293B 0%, #2563EB 48%, #4F46E5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 12px rgba(79, 70, 229, 0.16);
+    filter: drop-shadow(0 2px 1px rgba(255, 255, 255, 0.9));
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2345,33 +2405,49 @@
 
   <!-- KPI Cards -->
   <div class="kpi-grid-wrap">
-    <div class="kpi-snow-garland no-print" aria-hidden="true">
-      <svg viewBox="0 0 1200 36" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Soft snow lying across all 5 top KPI cards -->
-        <path class="kpi-snow-cap" d="M 0,20 C 30,6 70,4 110,12 C 150,20 190,5 235,10 C 280,15 320,4 365,11 C 410,18 455,6 500,9 C 545,12 585,4 630,10 C 675,16 715,5 760,11 C 805,17 850,6 895,10 C 940,14 985,4 1030,11 C 1075,18 1120,6 1165,11 C 1185,13 1196,17 1200,20 L 1200,25 C 1150,22 1090,26 1020,23 C 950,20 880,26 810,23 C 740,20 670,26 600,23 C 530,20 460,26 390,23 C 320,20 250,26 180,23 C 110,20 50,25 0,24 Z" />
-        <!-- Gently draped garland wire (5 graceful swags across the cards) -->
-        <path class="kpi-wire" d="M 8,16 Q 124,36 240,15 Q 360,36 480,15 Q 600,36 720,15 Q 840,36 960,15 Q 1076,36 1192,16" />
-        <!-- Smooth color-shifting garland bulbs with tiny sockets -->
-        <g>
-          <rect x="64" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b1" cx="66" cy="28" rx="4.2" ry="5.5"/>
-          <rect x="122" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b2" cx="124" cy="31" rx="4.2" ry="5.5"/>
-          <rect x="180" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b3" cx="182" cy="28" rx="4.2" ry="5.5"/>
-
-          <rect x="298" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b4" cx="300" cy="28" rx="4.2" ry="5.5"/>
-          <rect x="358" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b5" cx="360" cy="31" rx="4.2" ry="5.5"/>
-          <rect x="418" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b1" cx="420" cy="28" rx="4.2" ry="5.5"/>
-
-          <rect x="538" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b2" cx="540" cy="28" rx="4.2" ry="5.5"/>
-          <rect x="598" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b3" cx="600" cy="31" rx="4.2" ry="5.5"/>
-          <rect x="658" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b4" cx="660" cy="28" rx="4.2" ry="5.5"/>
-
-          <rect x="778" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b5" cx="780" cy="28" rx="4.2" ry="5.5"/>
-          <rect x="838" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b1" cx="840" cy="31" rx="4.2" ry="5.5"/>
-          <rect x="898" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b2" cx="900" cy="28" rx="4.2" ry="5.5"/>
-
-          <rect x="1016" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b3" cx="1018" cy="28" rx="4.2" ry="5.5"/>
-          <rect x="1074" y="24" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b4" cx="1076" cy="31" rx="4.2" ry="5.5"/>
-          <rect x="1132" y="21" width="4" height="3" rx="1" fill="#48484A"/><ellipse class="g-bulb b5" cx="1134" cy="28" rx="4.2" ry="5.5"/>
+    <div class="kpi-snow-garland no-print" id="kpiSnowGarland" data-gmode="warm" aria-hidden="true">
+      <div class="garland-mode-switch" style="pointer-events:auto;position:absolute;top:-22px;right:6px;display:flex;gap:4px;z-index:20;">
+        <button type="button" class="gmode-btn active" data-gmode="warm" title="Тёплое свечение">✨ Тёплая</button>
+        <button type="button" class="gmode-btn" data-gmode="nordic" title="Северное сияние">❄️ Сияние</button>
+        <button type="button" class="gmode-btn" data-gmode="breath" title="Плавная волна">🌊 Волна</button>
+      </div>
+      <svg viewBox="0 0 1200 44" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="snowRidgeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="68%" stop-color="#F1F5F9"/>
+            <stop offset="100%" stop-color="#CBD5E1"/>
+          </linearGradient>
+          <filter id="bulbGlowFilter" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.2" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- Continuous realistic snow blanket spanning from card 1 to card 5 -->
+        <path fill="url(#snowRidgeGrad)" stroke="rgba(148,163,184,0.35)" stroke-width="1"
+          d="M 0,22 Q 40,6 90,13 T 190,12 T 290,14 T 390,11 T 490,14 T 590,11 T 690,14 T 790,11 T 890,14 T 990,11 T 1090,14 T 1200,18 L 1200,32 Q 1100,29 980,32 T 740,31 T 500,32 T 260,31 T 0,32 Z" />
+        <!-- Realistic cable tucked inside the snow -->
+        <path fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" opacity="0.72"
+          d="M 10,20 Q 150,35 300,21 T 600,22 T 900,21 T 1190,22" />
+        <!-- Glass bulbs embedded in the snow with realistic sockets & specular highlights -->
+        <g id="garlandBulbsGroup" filter="url(#bulbGlowFilter)">
+          <rect x="68" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-1" cx="70.5" cy="30" rx="5" ry="6.8"/><ellipse cx="68.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="148" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-2" cx="150.5" cy="33" rx="5" ry="6.8"/><ellipse cx="148.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="228" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-3" cx="230.5" cy="31" rx="5" ry="6.8"/><ellipse cx="228.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="308" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-4" cx="310.5" cy="30" rx="5" ry="6.8"/><ellipse cx="308.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="388" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-5" cx="390.5" cy="33" rx="5" ry="6.8"/><ellipse cx="388.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="468" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-1" cx="470.5" cy="31" rx="5" ry="6.8"/><ellipse cx="468.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="548" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-2" cx="550.5" cy="30" rx="5" ry="6.8"/><ellipse cx="548.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="628" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-3" cx="630.5" cy="33" rx="5" ry="6.8"/><ellipse cx="628.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="708" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-4" cx="710.5" cy="31" rx="5" ry="6.8"/><ellipse cx="708.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="788" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-5" cx="790.5" cy="30" rx="5" ry="6.8"/><ellipse cx="788.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="868" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-1" cx="870.5" cy="33" rx="5" ry="6.8"/><ellipse cx="868.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="948" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-2" cx="950.5" cy="31" rx="5" ry="6.8"/><ellipse cx="948.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="1028" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-3" cx="1030.5" cy="30" rx="5" ry="6.8"/><ellipse cx="1028.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+          <rect x="1108" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-4" cx="1110.5" cy="33" rx="5" ry="6.8"/><ellipse cx="1108.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
         </g>
       </svg>
     </div>
@@ -2893,8 +2969,7 @@
         <section class="shift-battle-block" id="kpiShiftBattleBlock">
           <div class="sb-top">
             <div class="sb-title-wrap">
-              <span class="sb-kicker">Битва смен • Рейтинг руководителей</span>
-              <h3 class="sb-title" id="sbHeroTitle">Сравнение смен: ТОП-1 и ТОП-2</h3>
+              <h3 class="sb-title sb-title-3d" id="sbHeroTitle">Рейтинг между смен</h3>
             </div>
             <div class="sb-controls">
               <select id="shiftLead1Select" title="Руководитель 1 смены"></select>
@@ -3278,7 +3353,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v57";
+const STORAGE_CONFIG = "cdek_ios_config_v59";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -5366,11 +5441,7 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
     const resBadgeTxt = document.getElementById("empResultsBadge")?.textContent || "Период";
     if (cmpBadge) cmpBadge.textContent = resBadgeTxt;
 
-    const heroTitleEl = document.getElementById("sbHeroTitle");
-    if (heroTitleEl && shifts.length >= 2) {
-      const shortLead = (leads) => leads.map(n => n.split(" ")[0]).join("/");
-      heroTitleEl.textContent = `ТОП-1: ${shifts[0].shiftName} (${shortLead(shifts[0].leads)}) · ТОП-2: ${shifts[1].shiftName} (${shortLead(shifts[1].leads)})`;
-    }
+
 
     // Visual bars inside chart shell
     const barsGrid = document.getElementById("sbBarsGrid");
@@ -5600,6 +5671,16 @@ if (empMainFileEl) {
     e.target.value = "";
   });
 }
+
+
+document.querySelectorAll(".gmode-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const mode = btn.dataset.gmode || "warm";
+    const wrap = document.getElementById("kpiSnowGarland");
+    if (wrap) wrap.setAttribute("data-gmode", mode);
+    document.querySelectorAll(".gmode-btn").forEach(b => b.classList.toggle("active", b === btn));
+  });
+});
 
 const _sl1 = document.getElementById("shiftLead1Select");
 if (_sl1) _sl1.addEventListener("change", () => { localStorage.setItem("cdek_shift_lead1", _sl1.value); renderEmpKpiView(); });
