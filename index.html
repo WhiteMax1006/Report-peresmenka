@@ -2336,6 +2336,46 @@
     filter: drop-shadow(0 2px 1px rgba(255, 255, 255, 0.9));
   }
 
+
+  /* v60: Subtle snow glow dots + Shockwave on Отчёт, Справочники, KPI сотрудников */
+  .snow-glow-dot {
+    fill: #FEF08A;
+    opacity: 0.55;
+    animation: snowDotPulse 3.6s ease-in-out infinite;
+  }
+  .sd1 { animation-delay: 0s; }
+  .sd2 { animation-delay: -0.7s; }
+  .sd3 { animation-delay: -1.4s; }
+  .sd4 { animation-delay: -2.1s; }
+  .sd5 { animation-delay: -2.8s; }
+  @keyframes snowDotPulse {
+    0%, 100% { fill: #E0F2FE; opacity: 0.35; }
+    50%      { fill: #FDE68A; opacity: 0.92; }
+  }
+
+  .tab-btn[data-tab="report"],
+  .tab-btn[data-tab="refs"],
+  .tab-btn[data-tab="empkpi"] {
+    position: relative;
+    overflow: visible;
+  }
+  .tab-btn[data-tab="report"].is-tab-shockwave::after,
+  .tab-btn[data-tab="refs"].is-tab-shockwave::after,
+  .tab-btn[data-tab="empkpi"].is-tab-shockwave::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 10px;
+    border: 2px solid rgba(79, 70, 229, 0.72);
+    animation: tabShockwaveRing 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+    z-index: 6;
+  }
+  @keyframes tabShockwaveRing {
+    0%   { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.16, 1.42); }
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2405,49 +2445,36 @@
 
   <!-- KPI Cards -->
   <div class="kpi-grid-wrap">
-    <div class="kpi-snow-garland no-print" id="kpiSnowGarland" data-gmode="warm" aria-hidden="true">
-      <div class="garland-mode-switch" style="pointer-events:auto;position:absolute;top:-22px;right:6px;display:flex;gap:4px;z-index:20;">
-        <button type="button" class="gmode-btn active" data-gmode="warm" title="Тёплое свечение">✨ Тёплая</button>
-        <button type="button" class="gmode-btn" data-gmode="nordic" title="Северное сияние">❄️ Сияние</button>
-        <button type="button" class="gmode-btn" data-gmode="breath" title="Плавная волна">🌊 Волна</button>
-      </div>
-      <svg viewBox="0 0 1200 44" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="kpi-snow-garland no-print" id="kpiSnowGarland" aria-hidden="true">
+      <svg viewBox="0 0 1200 32" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="snowRidgeGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#FFFFFF"/>
-            <stop offset="68%" stop-color="#F1F5F9"/>
+            <stop offset="72%" stop-color="#F1F5F9"/>
             <stop offset="100%" stop-color="#CBD5E1"/>
           </linearGradient>
-          <filter id="bulbGlowFilter" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="3.2" result="blur"/>
+          <filter id="snowDotGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="2.2" result="blur"/>
             <feMerge>
               <feMergeNode in="blur"/>
               <feMergeNode in="SourceGraphic"/>
             </feMerge>
           </filter>
         </defs>
-        <!-- Continuous realistic snow blanket spanning from card 1 to card 5 -->
-        <path fill="url(#snowRidgeGrad)" stroke="rgba(148,163,184,0.35)" stroke-width="1"
-          d="M 0,22 Q 40,6 90,13 T 190,12 T 290,14 T 390,11 T 490,14 T 590,11 T 690,14 T 790,11 T 890,14 T 990,11 T 1090,14 T 1200,18 L 1200,32 Q 1100,29 980,32 T 740,31 T 500,32 T 260,31 T 0,32 Z" />
-        <!-- Realistic cable tucked inside the snow -->
-        <path fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" opacity="0.72"
-          d="M 10,20 Q 150,35 300,21 T 600,22 T 900,21 T 1190,22" />
-        <!-- Glass bulbs embedded in the snow with realistic sockets & specular highlights -->
-        <g id="garlandBulbsGroup" filter="url(#bulbGlowFilter)">
-          <rect x="68" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-1" cx="70.5" cy="30" rx="5" ry="6.8"/><ellipse cx="68.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="148" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-2" cx="150.5" cy="33" rx="5" ry="6.8"/><ellipse cx="148.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="228" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-3" cx="230.5" cy="31" rx="5" ry="6.8"/><ellipse cx="228.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="308" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-4" cx="310.5" cy="30" rx="5" ry="6.8"/><ellipse cx="308.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="388" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-5" cx="390.5" cy="33" rx="5" ry="6.8"/><ellipse cx="388.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="468" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-1" cx="470.5" cy="31" rx="5" ry="6.8"/><ellipse cx="468.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="548" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-2" cx="550.5" cy="30" rx="5" ry="6.8"/><ellipse cx="548.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="628" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-3" cx="630.5" cy="33" rx="5" ry="6.8"/><ellipse cx="628.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="708" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-4" cx="710.5" cy="31" rx="5" ry="6.8"/><ellipse cx="708.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="788" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-5" cx="790.5" cy="30" rx="5" ry="6.8"/><ellipse cx="788.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="868" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-1" cx="870.5" cy="33" rx="5" ry="6.8"/><ellipse cx="868.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="948" y="22" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-2" cx="950.5" cy="31" rx="5" ry="6.8"/><ellipse cx="948.5" cy="28.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="1028" y="21" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-3" cx="1030.5" cy="30" rx="5" ry="6.8"/><ellipse cx="1028.5" cy="27.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
-          <rect x="1108" y="24" width="5" height="4" rx="1" fill="#1E293B"/><ellipse class="g-real-bulb gm-4" cx="1110.5" cy="33" rx="5" ry="6.8"/><ellipse cx="1108.5" cy="30.5" rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.75"/>
+        <!-- Continuous snow drift across all 5 KPI cards -->
+        <path fill="url(#snowRidgeGrad)" stroke="rgba(148,163,184,0.32)" stroke-width="1"
+          d="M 0,18 Q 50,5 110,12 T 230,11 T 350,13 T 470,10 T 590,13 T 710,10 T 830,13 T 950,10 T 1070,13 T 1200,15 L 1200,28 Q 1080,26 960,28 T 720,27 T 480,28 T 240,27 T 0,28 Z" />
+        <!-- Subtle small glowing lights embedded in snow -->
+        <g filter="url(#snowDotGlow)">
+          <circle class="snow-glow-dot sd1" cx="95" cy="18" r="2.2"/>
+          <circle class="snow-glow-dot sd2" cx="215" cy="19" r="2.0"/>
+          <circle class="snow-glow-dot sd3" cx="345" cy="18" r="2.2"/>
+          <circle class="snow-glow-dot sd4" cx="475" cy="19" r="2.0"/>
+          <circle class="snow-glow-dot sd5" cx="600" cy="18" r="2.2"/>
+          <circle class="snow-glow-dot sd1" cx="725" cy="19" r="2.0"/>
+          <circle class="snow-glow-dot sd2" cx="855" cy="18" r="2.2"/>
+          <circle class="snow-glow-dot sd3" cx="985" cy="19" r="2.0"/>
+          <circle class="snow-glow-dot sd4" cx="1105" cy="18" r="2.2"/>
         </g>
       </svg>
     </div>
@@ -2948,11 +2975,11 @@
           </div>
           <div class="field-group" style="flex:0 0 auto;">
             <label>&nbsp;</label>
-            <button class="btn btn-secondary" id="btnEmpToggleMatrix">Матрица по месяцам</button>
+            <button class="btn btn-secondary" id="btnEmpToggleMatrix" data-rmode="ops">Рейтинг: По операциям</button>
           </div>
         </div>
 
-        <div class="emp-period-chips" id="empPeriodChips"></div>
+        
 
         <!-- v57: Period Selector Bar + Standalone KPI Shift Battle Block -->
         <div class="sb-period-bar" id="sbPeriodBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,0.92);border:1.5px solid rgba(79,70,229,0.18);box-shadow:0 4px 14px rgba(15,23,42,0.04);">
@@ -3353,7 +3380,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v59";
+const STORAGE_CONFIG = "cdek_ios_config_v60";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -4944,6 +4971,13 @@ document.addEventListener("click", (e) => {
     btn.__shockTimer = setTimeout(() => btn.classList.remove("is-shockwave"), 580);
     return;
   }
+  if (btn.matches('.tab-btn[data-tab="report"], .tab-btn[data-tab="refs"], .tab-btn[data-tab="empkpi"]')) {
+    btn.classList.remove("is-tab-shockwave");
+    void btn.offsetWidth;
+    btn.classList.add("is-tab-shockwave");
+    clearTimeout(btn.__tabShockTimer);
+    btn.__tabShockTimer = setTimeout(() => btn.classList.remove("is-tab-shockwave"), 580);
+  }
   if (btn.id === "btnCopyMax" || btn.id === "btnPrint") {
     return;
   }
@@ -5673,14 +5707,7 @@ if (empMainFileEl) {
 }
 
 
-document.querySelectorAll(".gmode-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const mode = btn.dataset.gmode || "warm";
-    const wrap = document.getElementById("kpiSnowGarland");
-    if (wrap) wrap.setAttribute("data-gmode", mode);
-    document.querySelectorAll(".gmode-btn").forEach(b => b.classList.toggle("active", b === btn));
-  });
-});
+
 
 const _sl1 = document.getElementById("shiftLead1Select");
 if (_sl1) _sl1.addEventListener("change", () => { localStorage.setItem("cdek_shift_lead1", _sl1.value); renderEmpKpiView(); });
@@ -5696,8 +5723,25 @@ const _empSort = document.getElementById("empSortSelect");
 if (_empSort) _empSort.addEventListener("change", () => renderEmpKpiView());
 const _empTog = document.getElementById("btnEmpToggleMatrix");
 if (_empTog) _empTog.addEventListener("click", () => {
-  empShowMatrix = !empShowMatrix;
-  _empTog.textContent = empShowMatrix ? "Показать рейтинг" : "Матрица по месяцам";
+  const sortSel = document.getElementById("empSortSelect");
+  const cur = _empTog.dataset.rmode || "ops";
+  let next = "eff";
+  let label = "Рейтинг: По эффективности";
+  if (cur === "ops") {
+    next = "eff";
+    label = "Рейтинг: По эффективности";
+  } else if (cur === "eff") {
+    next = "prod";
+    label = "Рейтинг: По производительности";
+  } else {
+    next = "ops";
+    label = "Рейтинг: По операциям";
+  }
+  _empTog.dataset.rmode = next;
+  _empTog.textContent = label;
+  if (sortSel) {
+    sortSel.value = next === "prod" ? "ops" : next;
+  }
   renderEmpKpiView();
 });
 
