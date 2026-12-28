@@ -2231,6 +2231,24 @@
   }
   .sb-drawer-item:last-child { border-bottom: none; }
 
+
+  /* v53: Checkmark Morph (Успех) for MAX & PDF buttons */
+  #btnCopyMax, #btnPrint {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #btnCopyMax.is-morph-done {
+    background: linear-gradient(135deg, #007AFF 0%, #5856D6 50%, #34C759 100%) !important;
+    color: #FFFFFF !important;
+    transform: scale(1.04);
+    box-shadow: 0 6px 20px rgba(88, 86, 214, 0.38), 0 0 18px rgba(52, 199, 89, 0.35) !important;
+  }
+  #btnPrint.is-morph-done {
+    background: linear-gradient(135deg, #34C759 0%, #007AFF 100%) !important;
+    color: #FFFFFF !important;
+    transform: scale(1.04);
+    box-shadow: 0 6px 20px rgba(52, 199, 89, 0.35), 0 0 16px rgba(0, 122, 255, 0.28) !important;
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -3228,7 +3246,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v52";
+const STORAGE_CONFIG = "cdek_ios_config_v54";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -3266,6 +3284,20 @@ function toDativeFio(fio) {
 }
 
 function num(v) { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) || n < 0 ? 0 : n; }
+
+
+function triggerCheckmarkMorph(btn, doneText) {
+  if (!btn || btn.dataset.morphing === "1") return;
+  btn.dataset.morphing = "1";
+  const origText = btn.textContent;
+  btn.classList.add("is-morph-done");
+  btn.textContent = doneText;
+  setTimeout(() => {
+    btn.classList.remove("is-morph-done");
+    btn.textContent = origText;
+    btn.dataset.morphing = "";
+  }, 1600);
+}
 
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -4307,7 +4339,8 @@ window.downloadHistoryPdf = async function(idx) {
         html2canvas: { scale: 2, useCORS: true }
       }).from(tempCard).save();
     }
-    showToast(`✓ PDF скачан: ${fileName}`);
+    triggerCheckmarkMorph(document.getElementById("btnPrint"), "✓ Готово!");
+        showToast(`✓ PDF скачан: ${fileName}`);
   } catch (err) {
     console.error(err);
     showToast("Ошибка при создании PDF истории");
@@ -4407,6 +4440,7 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
         });
         pdf.addImage(imgData, "JPEG", marginMm, marginMm, usableW, usableH);
         pdf.save(fileName);
+        triggerCheckmarkMorph(document.getElementById("btnPrint"), "✓ Готово!");
         showToast(`✓ PDF скачан: ${fileName}`);
         return;
       }
@@ -4420,7 +4454,8 @@ document.getElementById("btnPrint").addEventListener("click", async () => {
         html2canvas: { scale: 1.5, useCORS: true, backgroundColor: "#EEF2FF" },
         jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
       }).from(element).save();
-      showToast(`✓ PDF скачан: ${fileName}`);
+      triggerCheckmarkMorph(document.getElementById("btnPrint"), "✓ Готово!");
+        showToast(`✓ PDF скачан: ${fileName}`);
       return;
     }
 
@@ -4551,7 +4586,14 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     const val = loc + ov + tr;
     const note = document.querySelector(`.rem-note[data-i="${i}"]`)?.value?.trim() || "";
     if (val === 0 && !note) return null;
-    return `• ${dir}: ${val} мест (Собр: ${loc}, Габ: ${ov}, Транзит: ${tr})${note ? " — " + note : ""}`;
+    const partsSlot = [];
+    if (loc > 0) partsSlot.push(`Собр: ${loc}`);
+    if (ov > 0) partsSlot.push(`Габ: ${ov}`);
+    if (tr > 0) partsSlot.push(`Транзит: ${tr}`);
+    const detail = partsSlot.length ? ` (${partsSlot.join(", ")})` : "";
+    const qtyLabel = val > 0 ? `${val} мест${detail}` : "";
+    const noteLabel = note ? (qtyLabel ? ` — ${note}` : note) : "";
+    return `• ${dir}: ${qtyLabel}${noteLabel}`;
   }).filter(Boolean);
 
   let incTotal = 0;
@@ -4720,6 +4762,7 @@ document.getElementById("btnCopyMax").addEventListener("click", async function()
     } catch {}
   }
   if (document.getElementById("tab-history")?.classList.contains("active")) renderHistory();
+  triggerCheckmarkMorph(document.getElementById("btnCopyMax"), copied ? "✓ Скопировано!" : "✓ Сохранено!");
   showToast(copied ? "✓ Отчёт скопирован для MAX и сохранён в Историю" : "✓ Отчёт сохранён в Историю (буфер недоступен)");
 });
 
