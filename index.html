@@ -3400,7 +3400,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v61";
+const STORAGE_CONFIG = "cdek_ios_config_v62";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -5191,7 +5191,7 @@ function renderEmpKpiView() {
   if (typeof syncSbSubPeriodOptions === "function") syncSbSubPeriodOptions(periods);
   const chipsEl = document.getElementById("empPeriodChips");
   const bodyEl = document.getElementById("empTableBody");
-  if (!chipsEl || !bodyEl) return;
+  if (!bodyEl) return;
 
   const savedNorm = localStorage.getItem(STORAGE_EMP_NORM);
   if (savedNorm && document.getElementById("empNormInput").value !== savedNorm) {
@@ -5204,8 +5204,8 @@ function renderEmpKpiView() {
     empActivePeriodId = "ALL";
   }
 
-  // Chips: "Весь год" + individual months
-  chipsEl.innerHTML = [
+  // Chips: "Весь год" + individual months (if present)
+  if (chipsEl) { chipsEl.innerHTML = [
     `<div class="emp-chip ${empActivePeriodId === "ALL" ? "active" : ""}" onclick="selectEmpPeriod('ALL')"><span>📊 Весь год (${periods.length} мес.)</span></div>`,
     ...periods.map(p => `
       <div class="emp-chip ${p.id === empActivePeriodId ? "active" : ""}" onclick="selectEmpPeriod('${p.id}')">
@@ -5213,7 +5213,8 @@ function renderEmpKpiView() {
         <button class="emp-chip-del" title="Удалить месяц" onclick="event.stopPropagation(); deleteEmpPeriod('${p.id}')">✕</button>
       </div>
     `)
-  ].join("");
+  ].join(""); }
+
 
   let activeTargetPeriods = periods;
   let resultsTitle = "📊 Результаты за весь период";
