@@ -2376,6 +2376,46 @@
     100% { opacity: 0; transform: scale(1.16, 1.42); }
   }
 
+
+  /* v61: Aligned continuous snow drift with subtle iridescent shimmer */
+  .kpi-snow-drift {
+    position: relative;
+    width: 100%;
+    height: 22px;
+    margin-bottom: -10px;
+    z-index: 12;
+    pointer-events: none;
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+  }
+  .kpi-snow-drift svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .snow-drift-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(147, 197, 253, 0.14) 0%,
+      rgba(196, 181, 253, 0.22) 25%,
+      rgba(110, 231, 183, 0.20) 50%,
+      rgba(253, 230, 138, 0.22) 75%,
+      rgba(147, 197, 253, 0.14) 100%
+    );
+    background-size: 240% 100%;
+    animation: snowShimmerFlow 9s ease-in-out infinite;
+    mix-blend-mode: multiply;
+  }
+  @keyframes snowShimmerFlow {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .kpi-grid-wrap { margin-top: 8px !important; }
+  @media print { .kpi-snow-drift { display: none !important; } }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -2445,37 +2485,17 @@
 
   <!-- KPI Cards -->
   <div class="kpi-grid-wrap">
-    <div class="kpi-snow-garland no-print" id="kpiSnowGarland" aria-hidden="true">
-      <svg viewBox="0 0 1200 32" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <div class="kpi-snow-drift no-print" id="kpiSnowDrift" aria-hidden="true">
+      <div class="snow-drift-shimmer"></div>
+      <svg viewBox="0 0 1200 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="snowRidgeGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="snowDriftGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#FFFFFF"/>
-            <stop offset="72%" stop-color="#F1F5F9"/>
-            <stop offset="100%" stop-color="#CBD5E1"/>
+            <stop offset="70%" stop-color="#F1F5F9"/>
+            <stop offset="100%" stop-color="#DBEAFE"/>
           </linearGradient>
-          <filter id="snowDotGlow" x="-80%" y="-80%" width="260%" height="260%">
-            <feGaussianBlur stdDeviation="2.2" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
         </defs>
-        <!-- Continuous snow drift across all 5 KPI cards -->
-        <path fill="url(#snowRidgeGrad)" stroke="rgba(148,163,184,0.32)" stroke-width="1"
-          d="M 0,18 Q 50,5 110,12 T 230,11 T 350,13 T 470,10 T 590,13 T 710,10 T 830,13 T 950,10 T 1070,13 T 1200,15 L 1200,28 Q 1080,26 960,28 T 720,27 T 480,28 T 240,27 T 0,28 Z" />
-        <!-- Subtle small glowing lights embedded in snow -->
-        <g filter="url(#snowDotGlow)">
-          <circle class="snow-glow-dot sd1" cx="95" cy="18" r="2.2"/>
-          <circle class="snow-glow-dot sd2" cx="215" cy="19" r="2.0"/>
-          <circle class="snow-glow-dot sd3" cx="345" cy="18" r="2.2"/>
-          <circle class="snow-glow-dot sd4" cx="475" cy="19" r="2.0"/>
-          <circle class="snow-glow-dot sd5" cx="600" cy="18" r="2.2"/>
-          <circle class="snow-glow-dot sd1" cx="725" cy="19" r="2.0"/>
-          <circle class="snow-glow-dot sd2" cx="855" cy="18" r="2.2"/>
-          <circle class="snow-glow-dot sd3" cx="985" cy="19" r="2.0"/>
-          <circle class="snow-glow-dot sd4" cx="1105" cy="18" r="2.2"/>
-        </g>
+        <path fill="url(#snowDriftGrad)" d="M0,10 Q120,2 240,10 T480,10 T720,10 T960,10 T1200,10 L1200,26 L0,26 Z"/>
       </svg>
     </div>
     <div class="kpi-grid">
@@ -3380,7 +3400,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v60";
+const STORAGE_CONFIG = "cdek_ios_config_v61";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
