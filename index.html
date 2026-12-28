@@ -522,7 +522,7 @@
     box-shadow: 0 2px 6px rgba(0, 122, 255, 0.18);
   }
   .btn-primary {
-    background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+    background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
     box-shadow: 0 4px 14px rgba(88, 86, 214, 0.34);
   }
   .btn-primary:hover {
@@ -533,7 +533,7 @@
   }
   .tab-btn:active { transform: scale(0.94); }
   .tab-btn.active {
-    background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+    background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
     color: #FFFFFF;
     box-shadow: 0 4px 12px rgba(88, 86, 214, 0.3);
   }
@@ -2047,9 +2047,9 @@
     margin: 0 0 16px 0;
     padding: 20px 22px;
     border-radius: 22px;
-    background: linear-gradient(145deg, #FFFFFF 0%, #F4F7FF 52%, #EEFBF5 100%);
-    border: 1.5px solid rgba(88, 86, 214, 0.25);
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07), 0 2px 8px rgba(88, 86, 214, 0.08);
+    background: linear-gradient(145deg, #F8FAFC 0%, #EEF2FF 55%, #ECFDF5 100%);
+    border: 1.5px solid rgba(79, 70, 229, 0.22);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(79, 70, 229, 0.07);
   }
   .sb-top {
     display: flex;
@@ -2185,8 +2185,9 @@
     gap: 10px;
   }
   .sb-shift-card.is-top1 {
-    border-color: #34C759;
-    box-shadow: 0 10px 24px rgba(52, 199, 89, 0.14);
+    border-color: #0D9488;
+    background: linear-gradient(160deg, #F0FDFA 0%, #FFFFFF 55%);
+    box-shadow: 0 10px 24px rgba(13, 148, 136, 0.13);
   }
   .sb-btns-3 {
     display: grid;
@@ -2247,6 +2248,32 @@
     color: #FFFFFF !important;
     transform: scale(1.04);
     box-shadow: 0 6px 20px rgba(52, 199, 89, 0.35), 0 0 16px rgba(0, 122, 255, 0.28) !important;
+  }
+
+
+  /* v55: Shockwave (ударная волна) on all buttons except #btnCopyMax and #btnPrint */
+  .btn:not(#btnCopyMax):not(#btnPrint) {
+    overflow: visible;
+  }
+  .btn:not(#btnCopyMax):not(#btnPrint).is-shockwave::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 999px;
+    border: 2px solid rgba(0, 122, 255, 0.72);
+    animation: siteShockwaveRing 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .btn-danger-soft:not(#btnCopyMax):not(#btnPrint).is-shockwave::after {
+    border-color: rgba(255, 59, 48, 0.75);
+  }
+  .btn-secondary:not(#btnCopyMax):not(#btnPrint).is-shockwave::after {
+    border-color: rgba(88, 86, 214, 0.72);
+  }
+  @keyframes siteShockwaveRing {
+    0%   { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.22, 1.48); }
   }
 
   .history-content {
@@ -2866,12 +2893,7 @@
             </div>
           </div>
 
-          <div class="sb-chart-shell">
-            <div class="sb-chart-canvas-wrap">
-              <canvas id="chartShiftBattle"></canvas>
-            </div>
-            <div class="sb-bars-grid" id="sbBarsGrid"></div>
-          </div>
+
 
           <div class="sb-shifts-grid" id="empShiftCmpGrid"></div>
           <div id="empShiftRosterBtns" style="display:none;"></div>
@@ -3246,7 +3268,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v54";
+const STORAGE_CONFIG = "cdek_ios_config_v56";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -4829,6 +4851,17 @@ renderAdminAll();
 document.addEventListener("click", (e) => {
   const btn = e.target.closest(".btn, .tab-btn, .admin-pill");
   if (!btn) return;
+  if (btn.matches(".btn:not(#btnCopyMax):not(#btnPrint)")) {
+    btn.classList.remove("is-shockwave");
+    void btn.offsetWidth;
+    btn.classList.add("is-shockwave");
+    clearTimeout(btn.__shockTimer);
+    btn.__shockTimer = setTimeout(() => btn.classList.remove("is-shockwave"), 580);
+    return;
+  }
+  if (btn.id === "btnCopyMax" || btn.id === "btnPrint") {
+    return;
+  }
   const r = document.createElement("span");
   r.className = "btn-ripple";
   const rect = btn.getBoundingClientRect();
@@ -5352,45 +5385,7 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
       }).join("");
     }
 
-    // Chart.js comparison
-    const battleCanvas = document.getElementById("chartShiftBattle");
-    if (battleCanvas && window.Chart) {
-      try {
-        if (window.__chartShiftBattle) window.__chartShiftBattle.destroy();
-        window.__chartShiftBattle = new Chart(battleCanvas, {
-          type: "bar",
-          data: {
-            labels: shifts.map((s, i) => `${i === 0 ? "🥇 ТОП-1" : "🥈 ТОП-2"}: ${s.shiftName} (${s.leads.join(" / ")})`),
-            datasets: [
-              {
-                label: "Эффективность (%)",
-                data: shifts.map(s => Number(s.eff.toFixed(1))),
-                backgroundColor: shifts.map((_, i) => i === 0 ? "rgba(22, 163, 74, 0.86)" : "rgba(37, 99, 235, 0.82)"),
-                borderRadius: 10
-              },
-              {
-                label: "Выработка (оп./ч)",
-                data: shifts.map(s => Number(s.rate.toFixed(1))),
-                backgroundColor: shifts.map((_, i) => i === 0 ? "rgba(245, 158, 11, 0.88)" : "rgba(88, 86, 214, 0.78)"),
-                borderRadius: 10
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: "top", labels: { font: { size: 12, weight: "700" }, usePointStyle: true } },
-              datalabels: { display: false }
-            },
-            scales: {
-              y: { beginAtZero: true, grid: { color: "rgba(88,86,214,0.08)" } },
-              x: { ticks: { font: { size: 12, weight: "700" } }, grid: { display: false } }
-            }
-          }
-        });
-      } catch (e) { console.warn("chartShiftBattle error:", e); }
-    }
+
 
     // Shift cards with 3 buttons each: Top-3 Best, Top-3 Worst, Full List
     const renderRowsHtml = (arr) => arr.length
@@ -5404,7 +5399,7 @@ function renderEmpMiniDashAndTop3(periods, rows, norm, sortBy) {
 
     cmpGrid.innerHTML = shifts.map((s, idx) => {
       const isTop1 = idx === 0 && (s.ops > 0 || s.eff > 0);
-      const effColor = s.eff >= 100 ? "#34C759" : (s.eff >= 95 ? "#FFCC00" : (s.eff >= 90 ? "#FF9500" : "#FF3B30"));
+      const effColor = s.eff >= 100 ? "#0D9488" : (s.eff >= 95 ? "#4F46E5" : (s.eff >= 90 ? "#D97706" : "#DC2626"));
       const effTextColor = (s.eff >= 95 && s.eff < 100) ? "#1C1C1E" : "#FFFFFF";
       const matchedList = rows.filter(r => matchRoster(r.name, s));
       const best3 = [...matchedList].sort((a, b) => b.eff - a.eff || b.ops - a.ops).slice(0, 3);
