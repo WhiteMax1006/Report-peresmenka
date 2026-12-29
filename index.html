@@ -2680,6 +2680,139 @@
   }
   @media print { .buddy-corner { display: none !important; } }
 
+
+  /* v69: Rich functional «Жмых» assistant with iridescent frame & 3 mini-tabs */
+  .zhmykh-avatar-wrap {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    padding: 2px;
+    background: linear-gradient(135deg, #60A5FA, #C084FC, #34D399, #F472B6);
+    background-size: 260% 260%;
+    animation: zhmykhMsgFlow 6s ease infinite, zhmykhFloat 3.4s ease-in-out infinite;
+    flex-shrink: 0;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+  }
+  .zhmykh-avatar-wrap .zhmykh-avatar-svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #EFF6FF 55%, #F3E8FF 100%);
+    padding: 3px;
+    animation: none;
+  }
+  .zhmykh-trigger-avatar {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    padding: 2px;
+    background: linear-gradient(135deg, #60A5FA, #C084FC, #34D399, #F472B6);
+    background-size: 260% 260%;
+    animation: zhmykhMsgFlow 6s ease infinite;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .zhmykh-trigger-avatar .buddy-orb {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: radial-gradient(circle at 30% 25%, #FFFFFF 0%, #EFF6FF 60%, #F3E8FF 100%);
+    animation: zhmykhMorph 5.6s ease-in-out infinite;
+  }
+  .zhmykh-mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: rgba(88, 86, 214, 0.08);
+    padding: 3px;
+    border-radius: 12px;
+  }
+  .zhmykh-mode-tab {
+    border: none;
+    background: transparent;
+    padding: 5px 6px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ios-secondary);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .zhmykh-mode-tab.active {
+    background: #FFFFFF;
+    color: var(--ios-label);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+  .zhmykh-pane { display: none; flex-direction: column; gap: 7px; }
+  .zhmykh-pane.active { display: flex; }
+  .zhmykh-diag-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 165px;
+    overflow-y: auto;
+  }
+  .zhmykh-diag-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 11px;
+    background: #F8FAFC;
+    border: 1px solid rgba(88, 86, 214, 0.14);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .zhmykh-diag-item.ok { border-left: 3px solid #34C759; }
+  .zhmykh-diag-item.warn { border-left: 3px solid #FF9500; }
+  .zhmykh-diag-item.crit { border-left: 3px solid #FF3B30; }
+  .zhmykh-mini-btn {
+    border: none;
+    background: rgba(79, 70, 229, 0.12);
+    color: #4F46E5;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .zhmykh-mini-btn:hover { background: #4F46E5; color: #FFFFFF; }
+  .zhmykh-chat-log {
+    max-height: 140px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    font-size: 11.5px;
+  }
+  .zhmykh-bubble-u {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #2563EB, #4F46E5);
+    color: #FFFFFF;
+    padding: 5px 9px;
+    border-radius: 10px 10px 2px 10px;
+    max-width: 86%;
+    font-weight: 600;
+  }
+  .zhmykh-bubble-b {
+    align-self: flex-start;
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 1px solid rgba(88, 86, 214, 0.14);
+    padding: 5px 9px;
+    border-radius: 10px 10px 10px 2px;
+    max-width: 92%;
+    font-weight: 600;
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -3615,11 +3748,16 @@
 <div class="buddy-corner no-print" id="buddyCorner">
   <div class="buddy-panel" id="buddyPanel" role="dialog" aria-label="Помощник Жмых">
     <div class="buddy-panel-hdr">
-      <span><span class="zhmykh-status-dot"></span>Жмых • Помощник по сайту</span>
-      <button type="button" id="buddyClose" style="border:none;background:transparent;cursor:pointer;font-size:15px;color:#64748B;">✕</button>
+      <span><span class="zhmykh-status-dot"></span>Жмых • Умный помощник</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="zhmykh-mini-btn" id="zhmykhCopyMsg" title="Скопировать ответ">Копировать</button>
+        <button type="button" id="buddyClose" style="border:none;background:transparent;cursor:pointer;font-size:15px;color:#64748B;">✕</button>
+      </div>
     </div>
+
     <div class="zhmykh-hero-row">
-      <div class="zhmykh-avatar-svg" id="zhmykhPanelAvatar"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <div class="zhmykh-avatar-wrap">
+        <div class="zhmykh-avatar-svg" id="zhmykhPanelAvatar"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="zhmykhShell" cx="35%" cy="28%" r="72%">
       <stop offset="0%" stop-color="#FFFFFF"/>
@@ -3635,27 +3773,23 @@
     </linearGradient>
   </defs>
   <g class="zhmykh-body-morph">
-    <!-- Little side arms/flares -->
     <path d="M22,64 C10,58 10,44 23,48 C28,50 31,56 29,64 Z" fill="url(#zhmykhShell)" stroke="url(#zhmykhRim)" stroke-width="2"/>
     <path d="M98,64 C110,58 110,44 97,48 C92,50 89,56 91,64 Z" fill="url(#zhmykhShell)" stroke="url(#zhmykhRim)" stroke-width="2"/>
-    <!-- Iridescent blob body -->
     <path d="M60,14 C86,14 101,34 100,60 C99,84 85,103 63,104 C52,105 46,100 39,96 C24,88 19,73 20,57 C21,32 36,14 60,14 Z" fill="url(#zhmykhShell)" stroke="url(#zhmykhRim)" stroke-width="2.6"/>
-    <!-- Glossy highlight -->
     <ellipse cx="44" cy="34" rx="14" ry="8" transform="rotate(-22 44 34)" fill="#FFFFFF" opacity="0.72"/>
-    <!-- Eyes -->
     <ellipse class="z-eye-l" cx="47" cy="56" rx="6.5" ry="9" fill="#0F172A"/>
     <ellipse class="z-eye-r" cx="73" cy="56" rx="6.5" ry="9" fill="#0F172A"/>
     <circle cx="44.5" cy="52.5" r="2.6" fill="#FFFFFF"/>
     <circle cx="70.5" cy="52.5" r="2.6" fill="#FFFFFF"/>
-    <!-- Smile / Mouth -->
     <path class="z-mouth" d="M51,73 Q60,82 69,73" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-    <!-- Cheeks -->
     <ellipse cx="36" cy="68" rx="5" ry="3" fill="#F472B6" opacity="0.45"/>
     <ellipse cx="84" cy="68" rx="5" ry="3" fill="#F472B6" opacity="0.45"/>
   </g>
 </svg></div>
-      <div class="buddy-msg" id="buddyMsg">Привет! Я Жмых. Нажми кнопку действия или напиши вопрос — помогу по отчёту, остаткам, KPI смен, PDF и MAX.</div>
+      </div>
+      <div class="buddy-msg" id="buddyMsg">Привет! Я Жмых. Проверю смену, подскажу по KPI, открою нужный раздел или подготовлю текст для MAX.</div>
     </div>
+
     <div class="zhmykh-states" aria-label="Настроение Жмыха">
       <button type="button" class="zhmykh-state-btn active" data-zstate="idle">Покой</button>
       <button type="button" class="zhmykh-state-btn" data-zstate="greet">Привет</button>
@@ -3663,21 +3797,43 @@
       <button type="button" class="zhmykh-state-btn" data-zstate="guide">Подсказка</button>
       <button type="button" class="zhmykh-state-btn" data-zstate="happy">Радость</button>
     </div>
-    <div class="buddy-actions">
-      <button type="button" class="btn btn-secondary" id="buddyActStats">📊 Сводка смены</button>
-      <button type="button" class="btn btn-secondary" id="buddyActCheck">🔍 Проверка полей</button>
-      <button type="button" class="btn btn-secondary" id="buddyActKpi">🏆 В KPI смен</button>
-      <button type="button" class="btn btn-secondary" id="buddyActPdf">📄 Скачать PDF</button>
-      <button type="button" class="btn btn-secondary" id="buddyActHistory">🕒 Где история</button>
-      <button type="button" class="btn btn-primary" id="buddyActCopy">📋 В MAX</button>
+
+    <div class="zhmykh-mode-tabs" role="tablist">
+      <button type="button" class="zhmykh-mode-tab active" data-zpane="actions">⚡ Действия</button>
+      <button type="button" class="zhmykh-mode-tab" data-zpane="audit">🩺 Аудит</button>
+      <button type="button" class="zhmykh-mode-tab" data-zpane="chat">💬 Вопросы</button>
     </div>
-    <div class="zhmykh-input-row">
-      <input type="text" id="zhmykhInput" placeholder="Спроси: pdf, max, kpi, остатки, история...">
-      <button type="button" class="btn btn-primary btn-sm" id="zhmykhSend">➤</button>
+
+    <div class="zhmykh-pane active" id="zpane-actions">
+      <div class="buddy-actions">
+        <button type="button" class="btn btn-secondary" id="buddyActStats">📊 Сводка смены</button>
+        <button type="button" class="btn btn-secondary" id="buddyActCheck">🔍 Проверка полей</button>
+        <button type="button" class="btn btn-secondary" id="buddyActKpi">🏆 В KPI смен</button>
+        <button type="button" class="btn btn-secondary" id="buddyActCharts">📈 В графики</button>
+        <button type="button" class="btn btn-secondary" id="buddyActPdf">📄 Скачать PDF</button>
+        <button type="button" class="btn btn-primary" id="buddyActCopy">📋 В MAX</button>
+      </div>
+    </div>
+
+    <div class="zhmykh-pane" id="zpane-audit">
+      <div class="zhmykh-diag-list" id="zhmykhAuditList"></div>
+      <button type="button" class="btn btn-sm btn-secondary" id="zhmykhRunAudit" style="width:100%;">🔄 Обновить аудит смены</button>
+    </div>
+
+    <div class="zhmykh-pane" id="zpane-chat">
+      <div class="zhmykh-chat-log" id="zhmykhChatLog">
+        <div class="zhmykh-bubble-b">Спроси про нормы выработки, остатки, PDF, MAX, пароли или загрузку KPI.</div>
+      </div>
+      <div class="zhmykh-input-row">
+        <input type="text" id="zhmykhInput" placeholder="Напиши вопрос...">
+        <button type="button" class="btn btn-primary btn-sm" id="zhmykhSend">➤</button>
+      </div>
     </div>
   </div>
+
   <button type="button" class="buddy-trigger" id="buddyTrigger" title="Открыть помощника Жмых">
-    <span class="buddy-orb" id="zhmykhOrb"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <div class="zhmykh-trigger-avatar">
+      <span class="buddy-orb" id="zhmykhOrb"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="zhmykhShell" cx="35%" cy="28%" r="72%">
       <stop offset="0%" stop-color="#FFFFFF"/>
@@ -3693,25 +3849,20 @@
     </linearGradient>
   </defs>
   <g class="zhmykh-body-morph">
-    <!-- Little side arms/flares -->
     <path d="M22,64 C10,58 10,44 23,48 C28,50 31,56 29,64 Z" fill="url(#zhmykhShell)" stroke="url(#zhmykhRim)" stroke-width="2"/>
     <path d="M98,64 C110,58 110,44 97,48 C92,50 89,56 91,64 Z" fill="url(#zhmykhShell)" stroke="url(#zhmykhRim)" stroke-width="2"/>
-    <!-- Iridescent blob body -->
     <path d="M60,14 C86,14 101,34 100,60 C99,84 85,103 63,104 C52,105 46,100 39,96 C24,88 19,73 20,57 C21,32 36,14 60,14 Z" fill="url(#zhmykhShell)" stroke="url(#zhmykhRim)" stroke-width="2.6"/>
-    <!-- Glossy highlight -->
     <ellipse cx="44" cy="34" rx="14" ry="8" transform="rotate(-22 44 34)" fill="#FFFFFF" opacity="0.72"/>
-    <!-- Eyes -->
     <ellipse class="z-eye-l" cx="47" cy="56" rx="6.5" ry="9" fill="#0F172A"/>
     <ellipse class="z-eye-r" cx="73" cy="56" rx="6.5" ry="9" fill="#0F172A"/>
     <circle cx="44.5" cy="52.5" r="2.6" fill="#FFFFFF"/>
     <circle cx="70.5" cy="52.5" r="2.6" fill="#FFFFFF"/>
-    <!-- Smile / Mouth -->
     <path class="z-mouth" d="M51,73 Q60,82 69,73" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-    <!-- Cheeks -->
     <ellipse cx="36" cy="68" rx="5" ry="3" fill="#F472B6" opacity="0.45"/>
     <ellipse cx="84" cy="68" rx="5" ry="3" fill="#F472B6" opacity="0.45"/>
   </g>
 </svg></span>
+    </div>
     <span class="buddy-label">Жмых</span>
   </button>
 </div>
@@ -3784,7 +3935,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v68";
+const STORAGE_CONFIG = "cdek_ios_config_v69";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -6123,6 +6274,9 @@ if (empMainFileEl) {
   const orb = document.getElementById("zhmykhOrb");
   const inp = document.getElementById("zhmykhInput");
   const sendBtn = document.getElementById("zhmykhSend");
+  const copyMsgBtn = document.getElementById("zhmykhCopyMsg");
+  const auditList = document.getElementById("zhmykhAuditList");
+  const chatLog = document.getElementById("zhmykhChatLog");
   if (!trigger || !panel || !msgEl) return;
 
   function setZhmykhState(state, text) {
@@ -6132,8 +6286,7 @@ if (empMainFileEl) {
       orb.classList.remove("is-excited");
       void orb.offsetWidth;
       orb.classList.add("is-excited");
-      const mouths = document.querySelectorAll(".z-mouth");
-      mouths.forEach(m => {
+      document.querySelectorAll(".z-mouth").forEach(m => {
         if (state === "happy" || state === "greet") m.setAttribute("d", "M49,71 Q60,86 71,71");
         else if (state === "think") m.setAttribute("d", "M54,76 Q60,72 66,76");
         else m.setAttribute("d", "M51,73 Q60,82 69,73");
@@ -6141,15 +6294,69 @@ if (empMainFileEl) {
     }
   }
 
+  function switchZPane(name) {
+    document.querySelectorAll(".zhmykh-mode-tab").forEach(t => t.classList.toggle("active", t.dataset.zpane === name));
+    document.querySelectorAll(".zhmykh-pane").forEach(p => p.classList.toggle("active", p.id === "zpane-" + name));
+    if (name === "audit") runAudit();
+  }
+
+  function runAudit() {
+    if (!auditList) return;
+    const sup = document.getElementById("metaSupervisor")?.value || "";
+    const to = document.getElementById("metaHandoverTo")?.value || "";
+    const prod = num(document.getElementById("kpiProd")?.textContent);
+    const rem = num(document.getElementById("remTotal")?.textContent);
+    const inc = num(document.getElementById("incomingTotal")?.textContent);
+    const notes = Array.from(document.querySelectorAll(".rem-note")).filter(el => el.value.trim()).length;
+
+    const items = [];
+    items.push({
+      cls: sup ? "ok" : "warn",
+      txt: sup ? `Руководитель выбран: ${sup}` : "Не выбран руководитель смены",
+      tab: "report"
+    });
+    items.push({
+      cls: to ? "ok" : "warn",
+      txt: to ? `Смену сдаёте: ${to}` : "Не указано, кому сдаётся смена",
+      tab: "report"
+    });
+    items.push({
+      cls: prod >= 63.4 ? "ok" : (prod >= 61 ? "warn" : "crit"),
+      txt: `Выработка: ${prod.toFixed(2)} ед./ч (цель ≥ 63.4)`,
+      tab: "report"
+    });
+    items.push({
+      cls: inc >= 25 ? "crit" : (inc >= 15 ? "warn" : "ok"),
+      txt: `Остатки на приход: ${inc} мест`,
+      tab: "report"
+    });
+    items.push({
+      cls: (rem === 0 || notes > 0) ? "ok" : "warn",
+      txt: rem > 0 ? `Не отгружено: ${rem} мест (комментариев: ${notes})` : "Не отгруженных остатков нет",
+      tab: "report"
+    });
+
+    auditList.innerHTML = items.map(it => `
+      <div class="zhmykh-diag-item ${it.cls}">
+        <span>${escapeHtml(it.txt)}</span>
+        <button type="button" class="zhmykh-mini-btn" onclick="document.querySelector('.tab-btn[data-tab=\x27${it.tab}\x27]')?.click()">Открыть</button>
+      </div>
+    `).join("");
+  }
+
+  document.querySelectorAll(".zhmykh-mode-tab").forEach(btn => {
+    btn.addEventListener("click", () => switchZPane(btn.dataset.zpane));
+  });
+
   document.querySelectorAll(".zhmykh-state-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const st = btn.dataset.zstate || "idle";
       const phrases = {
-        idle: "Спокойно держу курс. Выбирай действие или задавай вопрос.",
-        greet: "Привет! Смена под контролем — чем помочь?",
-        think: "Сверяю цифры, нормы выработки и остатки по направлениям...",
-        guide: "Подсказка: пустые слоты в 5-м блоке при копировании в MAX не попадают в текст.",
-        happy: "Отличный темп! Отчёт готов к отправке и PDF."
+        idle: "Спокойно держу курс. Выбирай вкладку «Действия», «Аудит» или «Вопросы».",
+        greet: "Привет! Смена под контролем — что проверим?",
+        think: "Сверяю показатели, остатки по направлениям и нормы...",
+        guide: "Подсказка: в «Аудите» видно, каких полей не хватает перед отправкой в MAX.",
+        happy: "Отличная динамика! Отчёт готов к PDF и MAX."
       };
       setZhmykhState(st, phrases[st] || phrases.idle);
     });
@@ -6158,11 +6365,26 @@ if (empMainFileEl) {
   trigger.addEventListener("click", (e) => {
     e.stopPropagation();
     panel.classList.toggle("open");
-    if (panel.classList.contains("open")) setZhmykhState("greet");
+    if (panel.classList.contains("open")) {
+      setZhmykhState("greet");
+      runAudit();
+    }
   });
   if (closeBtn) closeBtn.addEventListener("click", () => panel.classList.remove("open"));
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#buddyCorner")) panel.classList.remove("open");
+  });
+
+  if (copyMsgBtn) {
+    copyMsgBtn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(msgEl.textContent || ""); } catch {}
+      showToast("✓ Ответ Жмыха скопирован");
+    });
+  }
+
+  document.getElementById("zhmykhRunAudit")?.addEventListener("click", () => {
+    runAudit();
+    setZhmykhState("think", "Обновил аудит текущей смены.");
   });
 
   document.getElementById("buddyActStats")?.addEventListener("click", () => {
@@ -6170,52 +6392,68 @@ if (empMainFileEl) {
     const prod = document.getElementById("kpiProd")?.textContent || "0.00";
     const rem = document.getElementById("kpiRem")?.textContent || "0";
     const inc = document.getElementById("kpiIncoming")?.textContent || "0";
-    setZhmykhState("guide", `Сводка: обработано ${proc} мест · выработка ${prod} ед./ч · не отгружено ${rem} · приход ${inc}.`);
+    setZhmykhState("guide", `Сводка: ${proc} мест · ${prod} ед./ч · не отгружено ${rem} · приход ${inc}.`);
   });
 
   document.getElementById("buddyActCheck")?.addEventListener("click", () => {
-    const rem = num(document.getElementById("remTotal")?.textContent);
-    const notes = Array.from(document.querySelectorAll(".rem-note")).filter(el => el.value.trim()).length;
-    const sup = document.getElementById("metaSupervisor")?.value;
-    const issues = [];
-    if (!sup) issues.push("не выбран руководитель");
-    if (rem > 0 && notes === 0) issues.push("есть не отгруженный груз без комментария");
-    setZhmykhState(issues.length ? "think" : "happy", issues.length ? `Проверь: ${issues.join(", ")}.` : "Всё чисто — руководитель указан, остатки в норме.");
+    switchZPane("audit");
+    setZhmykhState("think", "Открыл аудит полей и порогов смены.");
   });
 
   document.getElementById("buddyActKpi")?.addEventListener("click", () => {
     document.querySelector('.tab-btn[data-tab="empkpi"]')?.click();
-    setZhmykhState("guide", "Открыл «KPI сотрудников» — рейтинг между смен, фильтры и загрузка данных.");
+    setZhmykhState("guide", "Открыл «KPI сотрудников» — рейтинг смен, фильтры и загрузка данных.");
+  });
+
+  document.getElementById("buddyActCharts")?.addEventListener("click", () => {
+    document.querySelector('.tab-btn[data-tab="charts"]')?.click();
+    setZhmykhState("guide", "Открыл «Графики» и расписание рейсов.");
   });
 
   document.getElementById("buddyActPdf")?.addEventListener("click", () => {
     document.getElementById("btnPrint")?.click();
-    setZhmykhState("happy", "Запустил формирование цветного PDF текущей смены.");
-  });
-
-  document.getElementById("buddyActHistory")?.addEventListener("click", () => {
-    setZhmykhState("guide", "История и Панель управления открываются через маленькую точку в правом нижнем углу.");
+    setZhmykhState("happy", "Запустил выгрузку цветного PDF.");
   });
 
   document.getElementById("buddyActCopy")?.addEventListener("click", () => {
     document.getElementById("btnCopyMax")?.click();
-    setZhmykhState("happy", "Скопировал отчёт для MAX и сохранил запись в историю.");
+    setZhmykhState("happy", "Скопировал отчёт для MAX и сохранил в Историю.");
   });
 
+  function appendChat(role, text) {
+    if (!chatLog) return;
+    const div = document.createElement("div");
+    div.className = role === "u" ? "zhmykh-bubble-u" : "zhmykh-bubble-b";
+    div.textContent = text;
+    chatLog.appendChild(div);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
   function answerQuestion() {
-    const q = (inp?.value || "").trim().toLowerCase();
+    const q = (inp?.value || "").trim();
     if (!q) return;
     inp.value = "";
-    if (/привет|ку|здорово|хай/.test(q)) setZhmykhState("greet", "Привет! Подскажу по отчёту, PDF, MAX и KPI.");
-    else if (/pdf|пдф|печат/.test(q)) setZhmykhState("guide", "Нажми «📄 Скачать PDF» или кнопку «PDF» сверху — скачается отчёт смены.");
-    else if (/max|макс|копир/.test(q)) setZhmykhState("happy", "«Копировать для MAX» собирает текст, убирает пустые слоты и пишет в историю.");
-    else if (/kpi|кпи|рейтинг|смен/.test(q)) {
-      document.querySelector('.tab-btn[data-tab="empkpi"]')?.click();
-      setZhmykhState("guide", "Открыл «KPI сотрудников» — там сравнение смен и загрузка Excel/JSON.");
+    appendChat("u", q);
+    const low = q.toLowerCase();
+    let reply = "Подскажу по: «сводка», «аудит», «pdf», «max», «kpi», «остатки», «история» или «пароль».";
+    let st = "think";
+
+    if (/привет|ку|здорово|хай/.test(low)) { reply = "Привет! Готов проверить смену или открыть нужный раздел."; st = "greet"; }
+    else if (/аудит|провер|ошиб/.test(low)) { switchZPane("audit"); reply = "Провёл аудит смены — смотри список выше."; st = "think"; }
+    else if (/сводк|итог|цифр/.test(low)) {
+      const proc = document.getElementById("kpiProc")?.textContent || "0";
+      const prod = document.getElementById("kpiProd")?.textContent || "0.00";
+      reply = `Обработано ${proc} мест, выработка ${prod} ед./ч.`;
+      st = "guide";
     }
-    else if (/остат|не отгруз|коммент/.test(q)) setZhmykhState("think", "В 5-м блоке при остатке > 0 добавь комментарий, когда уедет груз.");
-    else if (/истор|админ|панел|управлен|парол/.test(q)) setZhmykhState("guide", "Точка в правом нижнем углу открывает Панель управления и Историю.");
-    else setZhmykhState("think", "Спроси про «сводка», «pdf», «max», «kpi», «остатки» или «история».");
+    else if (/pdf|пдф|печат/.test(low)) { document.getElementById("btnPrint")?.click(); reply = "Запустил формирование PDF."; st = "happy"; }
+    else if (/max|макс|копир/.test(low)) { document.getElementById("btnCopyMax")?.click(); reply = "Скопировал отчёт для MAX и сохранил в историю."; st = "happy"; }
+    else if (/kpi|кпи|рейтинг|смен/.test(low)) { document.querySelector('.tab-btn[data-tab="empkpi"]')?.click(); reply = "Открыл «KPI сотрудников»."; st = "guide"; }
+    else if (/остат|не отгруз|приход/.test(low)) { reply = "Норма прихода до 15 мест, внимание 15–24, критично 25+. Для 5-го блока укажи комментарий."; st = "guide"; }
+    else if (/истор|админ|панел|парол/.test(low)) { reply = "Секретная точка в правом нижнем углу открывает Панель управления и Историю."; st = "guide"; }
+
+    setZhmykhState(st, reply);
+    appendChat("b", reply);
   }
 
   if (sendBtn) sendBtn.addEventListener("click", answerQuestion);
