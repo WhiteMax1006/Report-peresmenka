@@ -2496,6 +2496,209 @@
   }
   @media print { .apple-kpi-garland { display: none !important; } }
 
+
+  /* v66: Fluid iridescent morphing assistant «Жмых» */
+  .santa-corner { display: none !important; }
+  .buddy-corner {
+    position: fixed;
+    bottom: 14px;
+    left: 14px;
+    z-index: 9450;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .buddy-panel {
+    display: none;
+    width: 312px;
+    max-width: calc(100vw - 28px);
+    padding: 14px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1.5px solid rgba(124, 58, 237, 0.22);
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16), 0 0 24px rgba(147, 197, 253, 0.28);
+    animation: zhmykhPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .buddy-panel.open { display: flex; flex-direction: column; gap: 10px; }
+  @keyframes zhmykhPop {
+    from { opacity: 0; transform: translateY(10px) scale(0.94); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .buddy-panel-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ios-label);
+  }
+  .zhmykh-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #34D399, #38BDF8);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+    margin-right: 6px;
+  }
+  .buddy-msg {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #0F172A;
+    background: linear-gradient(135deg, rgba(224, 242, 254, 0.75), rgba(243, 232, 255, 0.75), rgba(209, 250, 229, 0.65));
+    background-size: 200% 200%;
+    animation: zhmykhMsgFlow 8s ease infinite;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-weight: 600;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  @keyframes zhmykhMsgFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+  .buddy-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .buddy-actions .btn {
+    padding: 7px 8px;
+    font-size: 11px;
+    border-radius: 11px;
+    justify-content: center;
+  }
+  .zhmykh-input-row {
+    display: flex;
+    gap: 6px;
+  }
+  .zhmykh-input-row input {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(100, 116, 139, 0.25);
+    background: #F8FAFC;
+  }
+  .buddy-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 10px 28px rgba(99, 102, 241, 0.22);
+    cursor: pointer;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+  }
+  .buddy-trigger:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 14px 34px rgba(124, 58, 237, 0.3), 0 0 18px rgba(56, 189, 248, 0.3);
+  }
+  .buddy-orb {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 54% 46% 49% 51% / 48% 54% 46% 52%;
+    background:
+      radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 22%, transparent 50%),
+      conic-gradient(from 0deg, #60A5FA, #C084FC, #F472B6, #34D399, #FDE047, #38BDF8, #60A5FA);
+    box-shadow:
+      inset 0 -6px 12px rgba(79, 70, 229, 0.35),
+      inset 2px 3px 8px rgba(255, 255, 255, 0.9),
+      0 0 18px rgba(147, 197, 253, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: zhmykhMorph 5.8s ease-in-out infinite, zhmykhIridescent 9s linear infinite, buddyFloat 3.6s ease-in-out infinite;
+    overflow: hidden;
+  }
+  .buddy-orb::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.14) 55%, rgba(15, 23, 42, 0.12));
+    pointer-events: none;
+  }
+  .buddy-orb.is-excited {
+    animation: zhmykhExcited 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), zhmykhIridescent 4s linear infinite;
+  }
+  .buddy-eyes {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 6px;
+    transform: translateY(-1px);
+  }
+  .buddy-eye {
+    width: 6.5px;
+    height: 9px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #334155 0%, #0F172A 65%);
+    position: relative;
+    animation: buddyBlink 4.2s infinite;
+  }
+  .buddy-eye::after {
+    content: "";
+    position: absolute;
+    top: 1.5px;
+    left: 1.5px;
+    width: 2.2px;
+    height: 2.2px;
+    border-radius: 50%;
+    background: #FFFFFF;
+  }
+  .zhmykh-smile {
+    position: absolute;
+    z-index: 2;
+    bottom: 11px;
+    width: 10px;
+    height: 5px;
+    border-bottom: 2px solid #0F172A;
+    border-radius: 0 0 10px 10px;
+    opacity: 0.8;
+  }
+  @keyframes zhmykhMorph {
+    0%, 100% { border-radius: 54% 46% 49% 51% / 48% 54% 46% 52%; }
+    25%      { border-radius: 46% 54% 58% 42% / 55% 44% 56% 45%; }
+    50%      { border-radius: 58% 42% 45% 55% / 44% 58% 42% 56%; }
+    75%      { border-radius: 48% 52% 53% 47% / 56% 46% 54% 44%; }
+  }
+  @keyframes zhmykhIridescent {
+    0%   { filter: hue-rotate(0deg) saturate(1.15); }
+    100% { filter: hue-rotate(360deg) saturate(1.15); }
+  }
+  @keyframes zhmykhExcited {
+    0%   { transform: scale(1) rotate(0deg); }
+    35%  { transform: scale(1.18) rotate(-8deg); }
+    70%  { transform: scale(0.95) rotate(6deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  @keyframes buddyFloat {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-4px); }
+  }
+  @keyframes buddyBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96%           { transform: scaleY(0.12); }
+  }
+  .buddy-label {
+    font-size: 13px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #2563EB, #7C3AED);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.01em;
+  }
+  @media print { .buddy-corner { display: none !important; } }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -3350,12 +3553,7 @@
 </div>
 
 
-<div class="santa-corner no-print" id="santaCorner">
-  <div class="santa-avatar" title="С наступающим Новым годом!">🎅</div>
-  <div class="santa-bubble">
-    <span>Своих не бросаем!</span> Даже когда горят сроки, жопы и гирлянды 🔥🎄
-  </div>
-</div>
+
 
 
 <div class="site-lock-overlay" id="siteLockOverlay">
@@ -3433,6 +3631,34 @@
   </div>
 </div>
 
+<div class="buddy-corner no-print" id="buddyCorner">
+  <div class="buddy-panel" id="buddyPanel" role="dialog" aria-label="Помощник Жмых">
+    <div class="buddy-panel-hdr">
+      <span><span class="zhmykh-status-dot"></span>Жмых • Помощник по сайту</span>
+      <button type="button" id="buddyClose" style="border:none;background:transparent;cursor:pointer;font-size:15px;color:#64748B;">✕</button>
+    </div>
+    <div class="buddy-msg" id="buddyMsg">Привет! Я Жмых. Подскажу по отчёту, остаткам, KPI смен, истории или паролям. Нажми кнопку ниже или напиши вопрос.</div>
+    <div class="buddy-actions">
+      <button type="button" class="btn btn-secondary" id="buddyActStats">📊 Сводка смены</button>
+      <button type="button" class="btn btn-secondary" id="buddyActCheck">🔍 Проверка полей</button>
+      <button type="button" class="btn btn-secondary" id="buddyActKpi">🏆 В KPI смен</button>
+      <button type="button" class="btn btn-secondary" id="buddyActHelp">❓ Что умеет сайт</button>
+      <button type="button" class="btn btn-secondary" id="buddyActHistory">🕒 Где история</button>
+      <button type="button" class="btn btn-primary" id="buddyActCopy">📋 Копировать в MAX</button>
+    </div>
+    <div class="zhmykh-input-row">
+      <input type="text" id="zhmykhInput" placeholder="Спроси: pdf, kpi, остатки, смена...">
+      <button type="button" class="btn btn-primary btn-sm" id="zhmykhSend">➤</button>
+    </div>
+  </div>
+  <button type="button" class="buddy-trigger" id="buddyTrigger" title="Открыть помощника Жмых">
+    <span class="buddy-orb" id="zhmykhOrb">
+      <span class="buddy-eyes"><span class="buddy-eye"></span><span class="buddy-eye"></span></span>
+      <span class="zhmykh-smile"></span>
+    </span>
+    <span class="buddy-label">Жмых</span>
+  </button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -3502,7 +3728,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v64";
+const STORAGE_CONFIG = "cdek_ios_config_v67";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -5831,6 +6057,96 @@ if (empMainFileEl) {
 
 
 
+
+
+(function() {
+  const trigger = document.getElementById("buddyTrigger");
+  const panel = document.getElementById("buddyPanel");
+  const closeBtn = document.getElementById("buddyClose");
+  const msgEl = document.getElementById("buddyMsg");
+  const orb = document.getElementById("zhmykhOrb");
+  const inp = document.getElementById("zhmykhInput");
+  const sendBtn = document.getElementById("zhmykhSend");
+  if (!trigger || !panel || !msgEl) return;
+
+  function bounce() {
+    if (!orb) return;
+    orb.classList.remove("is-excited");
+    void orb.offsetWidth;
+    orb.classList.add("is-excited");
+  }
+
+  function say(text) {
+    msgEl.textContent = text;
+    bounce();
+  }
+
+  trigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    panel.classList.toggle("open");
+    if (panel.classList.contains("open")) bounce();
+  });
+  if (closeBtn) closeBtn.addEventListener("click", () => panel.classList.remove("open"));
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#buddyCorner")) panel.classList.remove("open");
+  });
+
+  document.getElementById("buddyActStats")?.addEventListener("click", () => {
+    const proc = document.getElementById("kpiProc")?.textContent || "0";
+    const prod = document.getElementById("kpiProd")?.textContent || "0.00";
+    const rem = document.getElementById("kpiRem")?.textContent || "0";
+    const inc = document.getElementById("kpiIncoming")?.textContent || "0";
+    say(`Сводка смены: обработано ${proc} мест · выработка ${prod} ед./ч · не отгружено ${rem} · приход ${inc}.`);
+  });
+
+  document.getElementById("buddyActCheck")?.addEventListener("click", () => {
+    const rem = num(document.getElementById("remTotal")?.textContent);
+    const notes = Array.from(document.querySelectorAll(".rem-note")).filter(el => el.value.trim()).length;
+    const sup = document.getElementById("metaSupervisor")?.value;
+    const issues = [];
+    if (!sup) issues.push("не выбран руководитель");
+    if (rem > 0 && notes === 0) issues.push("есть не отгруженный груз без комментария");
+    say(issues.length ? `Проверь: ${issues.join(", ")}.` : "Основные поля заполнены — всё чисто, можно копировать в MAX!");
+  });
+
+  document.getElementById("buddyActKpi")?.addEventListener("click", () => {
+    document.querySelector('.tab-btn[data-tab="empkpi"]')?.click();
+    say("Открыл вкладку «KPI сотрудников» — там рейтинг между смен, фильтры периодов и загрузка Excel/JSON.");
+  });
+
+  document.getElementById("buddyActHelp")?.addEventListener("click", () => {
+    say("Вкладка «Отчёт» — пересменка и копирование в MAX/PDF. «Справочники» — направления и тара. «KPI сотрудников» — рейтинг смен и выработка.");
+  });
+
+  document.getElementById("buddyActHistory")?.addEventListener("click", () => {
+    say("История и Панель управления спрятаны за маленькой точкой в правом нижнем углу экрана.");
+  });
+
+  document.getElementById("buddyActCopy")?.addEventListener("click", () => {
+    document.getElementById("btnCopyMax")?.click();
+    say("Скопировал отчёт для MAX (пустые слоты в 5-м блоке исключены) и сохранил запись в историю.");
+  });
+
+  function answerQuestion() {
+    const q = (inp?.value || "").trim().toLowerCase();
+    if (!q) return;
+    inp.value = "";
+    if (/привет|ку|здорово|хай/.test(q)) say("Привет! Готов помочь по отчёту и KPI. Что подсказать?");
+    else if (/pdf|пдф|печат|сохран/.test(q)) say("Нажми кнопку «PDF» в верхней панели — скачается аккуратный документ текущей смены.");
+    else if (/max|макс|копир/.test(q)) say("Кнопка «Копировать для MAX» собирает текст отчёта, убирает нулевые слоты и сохраняет копию в историю.");
+    else if (/kpi|кпи|рейтинг|смен|сотруд/.test(q)) {
+      document.querySelector('.tab-btn[data-tab="empkpi"]')?.click();
+      say("Открыл «KPI сотрудников»: там переключение режима рейтинга, периоды и кнопка «📥 Загрузить данные».");
+    }
+    else if (/остат|не отгруз|коммент/.test(q)) say("В 5-м блоке («Не отгружено») при значении > 0 лучше сразу указать комментарий — когда уедет груз.");
+    else if (/истор|админ|панел|управлен|парол/.test(q)) say("Секретная точка в правом нижнем углу открывает Панель управления и Историю (доступ по паролю).");
+    else if (/направлен|спис/.test(q)) say("Список направлений для 5-го блока редактируется в Панели управления (справа внизу через точку).");
+    else say("Могу подсказать по: «сводка», «pdf», «max», «kpi», «остатки», «история» или «направления».");
+  }
+
+  if (sendBtn) sendBtn.addEventListener("click", answerQuestion);
+  if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") answerQuestion(); });
+})();
 
 const _sl1 = document.getElementById("shiftLead1Select");
 if (_sl1) _sl1.addEventListener("change", () => { localStorage.setItem("cdek_shift_lead1", _sl1.value); renderEmpKpiView(); });
