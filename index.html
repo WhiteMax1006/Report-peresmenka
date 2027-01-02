@@ -3476,6 +3476,76 @@
     margin-right: auto;
   }
 
+
+  /* =====================================================================
+     v74: Warehouse Lock Art, Gate-Opening Unlock Animation
+          & Pallet-Slot Direction Labels
+     ===================================================================== */
+  .lock-warehouse-art {
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0 14px;
+    box-shadow:
+      inset 3px 3px 8px rgba(106, 128, 152, 0.35),
+      6px 6px 16px rgba(112, 134, 158, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+  }
+  .lock-warehouse-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Sliding / opening dock gates */
+  .gate-door {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 50vw;
+    z-index: 99998;
+    background: linear-gradient(180deg, #334155 0%, #475569 50%, #334155 100%);
+    box-shadow: inset 0 0 36px rgba(15, 23, 42, 0.55);
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .gate-left {
+    left: 0;
+    border-right: 4px solid #F59E0B;
+  }
+  .gate-right {
+    right: 0;
+    border-left: 4px solid #F59E0B;
+  }
+  .gate-ribs {
+    position: absolute;
+    inset: 14px;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 10px,
+      rgba(15, 23, 42, 0.22) 10px,
+      rgba(15, 23, 42, 0.22) 22px
+    );
+    border-radius: 10px;
+  }
+  .site-lock-overlay.gate-opening .site-lock-card {
+    opacity: 0;
+    transform: scale(0.92);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .site-lock-overlay.gate-opening {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .site-lock-overlay.gate-opening .gate-left {
+    transform: translateX(-102%);
+  }
+  .site-lock-overlay.gate-opening .gate-right {
+    transform: translateX(102%);
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -4297,23 +4367,64 @@
 
 
 <div class="site-lock-overlay" id="siteLockOverlay">
-  <div class="site-lock-card">
-    <div class="lock-icon-wrap">
-      <div class="lock-emoji" id="lockEmoji">🔐</div>
-      <div class="lock-glow-ring"></div>
+  <div class="gate-door gate-left" aria-hidden="true">
+    <div class="gate-ribs"></div>
+  </div>
+  <div class="gate-door gate-right" aria-hidden="true">
+    <div class="gate-ribs"></div>
+  </div>
+  <div class="site-lock-card" id="siteLockCard">
+    <div class="lock-badge">⚡ СКЛАДСКИЙ ПОРТАЛ</div>
+    <h2>Вход на склад</h2>
+    <div class="lock-warehouse-art" aria-hidden="true">
+      <svg viewBox="0 0 360 124" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="whSky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#DBEAFE"/>
+            <stop offset="55%" stop-color="#EDE9FE"/>
+            <stop offset="100%" stop-color="#D1FAE5"/>
+          </linearGradient>
+          <linearGradient id="whBoxA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FBBF24"/>
+            <stop offset="100%" stop-color="#D97706"/>
+          </linearGradient>
+          <linearGradient id="whBoxB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#60A5FA"/>
+            <stop offset="100%" stop-color="#4F46E5"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="360" height="124" rx="20" fill="url(#whSky)"/>
+        <rect x="0" y="96" width="360" height="28" fill="#CBD5E1"/>
+        <line x1="0" y1="96" x2="360" y2="96" stroke="#94A3B8" stroke-width="2"/>
+        <!-- Racks -->
+        <rect x="20" y="34" width="6" height="62" rx="2" fill="#64748B"/>
+        <rect x="92" y="34" width="6" height="62" rx="2" fill="#64748B"/>
+        <rect x="20" y="54" width="78" height="4" rx="2" fill="#64748B"/>
+        <rect x="20" y="76" width="78" height="4" rx="2" fill="#64748B"/>
+        <rect x="30" y="38" width="24" height="16" rx="3" fill="url(#whBoxA)"/>
+        <rect x="58" y="38" width="26" height="16" rx="3" fill="url(#whBoxB)"/>
+        <rect x="34" y="60" width="44" height="16" rx="3" fill="#34D399"/>
+        <!-- Friendly forklift -->
+        <rect x="136" y="72" width="46" height="20" rx="6" fill="#F59E0B"/>
+        <rect x="148" y="56" width="24" height="18" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+        <rect x="184" y="42" width="5" height="50" rx="2" fill="#475569"/>
+        <rect x="189" y="64" width="22" height="18" rx="3" fill="url(#whBoxB)"/>
+        <circle cx="147" cy="94" r="7" fill="#1E293B"/>
+        <circle cx="174" cy="94" r="7" fill="#1E293B"/>
+        <!-- Truck at dock -->
+        <rect x="242" y="52" width="78" height="40" rx="6" fill="#FFFFFF" stroke="#6366F1" stroke-width="2"/>
+        <rect x="304" y="62" width="24" height="30" rx="4" fill="#6366F1"/>
+        <rect x="311" y="67" width="12" height="9" rx="2" fill="#E0E7FF"/>
+        <circle cx="262" cy="94" r="7" fill="#1E293B"/>
+        <circle cx="313" cy="94" r="7" fill="#1E293B"/>
+      </svg>
     </div>
-    <div class="lock-badge">⚡ СКЛАДСКОЙ ПОРТАЛ</div>
-    <h2>Вход только для своих</h2>
-    <div class="lock-joke" id="lockJoke">
-      «Логистика — это искусство объяснять, почему груз, который должен был уехать вчера, всё ещё пьёт чай на рампе.»
-    </div>
-    <p class="lock-hint">Введите пароль доступа (и не говорите, что забыли):</p>
+    <p class="lock-hint">Введите пароль доступа к смене:</p>
     <div class="lock-input-wrap">
       <input type="password" id="siteLockInput" placeholder="••••••" autocomplete="current-password">
     </div>
     <div class="site-lock-err" id="siteLockErr"></div>
-    <button class="btn btn-primary lock-submit-btn" id="siteLockBtn" style="width:100%;">Открыть смену 🚀</button>
-    <div class="lock-footer-note">Пароль от жизни: кофе + спокойствие</div>
+    <button class="btn btn-primary lock-submit-btn" id="siteLockBtn" style="width:100%;">Открыть ворота 🚀</button>
   </div>
 </div>
 
@@ -4462,8 +4573,8 @@ const DEFAULT_CONFIG = {
     "ГПХ"
   ],
   directions: [
-    "Ханты", "Сургут", "Самара", "Москва", "Новосибирск",
-    "Казань", "Омск", "Екб", "Тобольск", "Челябинск", "Курган"
+    "Ханты (12)", "Сургут (33)", "Самара (6)", "Москва (33)", "Новосибирск (20)",
+    "Казань (6)", "Омск (15)", "Екб (10)", "Тобольск (8)", "Челябинск (8)", "Курган (7)"
   ],
   tareTypes: [
     "Паллеты (евро)",
@@ -4507,7 +4618,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v73";
+const STORAGE_CONFIG = "cdek_ios_config_v75";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -7278,47 +7389,7 @@ if (empImpEl) {
   const KEY = "cdek_site_unlocked_v71";
   const CARD_SHOWN_KEY = "cdek_ny_card_shown_v44";
   
-  const SMART_JOKES = [
-    "«Руководитель смены — это человек, который знает, где пропала паллета, почему опоздала фура и у кого сегодня “семейные обстоятельства” уже четвёртый понедельник подряд.»",
-    "«Если аутсорс сказал “будем через 15 минут”, смело засекай полтора часа и успеешь ещё попить кофе.»",
-    "«Самый страшный фильм ужасов для начальника смены: “Приехала внеплановая фура, а сканер сел”.»",
-    "«Логистика — это искусство с умным видом объяснять, почему коробка в Самару уехала в Сургут “на разведку”.»",
-    "«Закон пересменки: как только ты помыл руки и взял куртку, приходит ещё один “совсем маленький” приход на 40 мест.»",
-    "«Когда спрашивают “как прошла смена?”, а ты молча смотришь в стену 5 секунд — это значит “всё штатно”.»",
-    "«Идеальный сотрудник существует! Правда, обычно он в отпуске, на выходном или в соседней смене.»",
-    "«Если груз подписан “СРОЧНО”, он гарантированно пролежит дольше всех, потому что за ним никто не приедет.»",
-    "«Второй закон склада: свободное место на полу исчезает ровно через 4 минуты после того, как ты его расчистил.»",
-    "«Самое приятное в ночной смене — это тишина в 4 утра. Самое страшное — это когда в 4 утра звонит телефон.»",
-    "«Настоящий дзен — это сохранить спокойствие, когда на рампе одновременно две машины на выгрузку, одна на погрузку и три водителя спорят, кто первый.»",
-    "«Если всё идёт по плану, значит ты просто ещё не открывал чат “Руководители смен”.»",
-    "«Складская магия: 10 коробок на бумаге превращаются в 12 на полу и в 8 в машине.»",
-    "«“Мы сейчас быстро закроем остатки” — фраза, после которой обычно рассветает.»",
-    "«План выхода аутсорса: 10 человек. Факт: 6 человек, один из них первый день и ищет туалет уже полчаса.»",
-    "«Главный скилл руководителя смены — определять причину опоздания магистрали по одному лишь “Алё” в трубке.»",
-    "«Хрупкий груз ставят на самый низ только истинные оптимисты и стажёры.»",
-    "«Пересменка — это момент, когда одна смена делает вид, что всё чисто, а вторая делает вид, что поверила.»",
-    "«Когда производительность в зелёной зоне, хочется распечатать скриншот и повесить в рамку над рампой.»",
-    "«Закон сохранения тары: мешков всегда не хватает, а паллет всегда на три больше, чем можно поставить.»",
-    "«“Там буквально пару коробочек догрузить” — и вот вы уже втроём играете в тетрис с двухметровым негабаритом.»",
-    "«Если на складе стало подозрительно тихо — значит либо все всё сделали, либо кто-то уронил паллету и все замерли.»",
-    "«Лучший будильник — не мелодия на телефоне, а сообщение “где машина?” в 06:58.»",
-    "«Водитель, который говорит “я уже на подъезде”, иногда всё ещё завтракает на объездной.»",
-    "«Только на складе фраза “у нас всё ровно” может произноситься с глазом, который слегка подёргивается.»",
-    "«Если ты не потерял ни одного мешка за смену, считай, что день прожит в элитном клубе логистов.»",
-    "«Иногда кажется, что скотч на складе исчезает быстрее, чем мотивация в конце декабря.»",
-    "«Начальник смены не спит — он просто моргает на 15 минут дольше обычного.»",
-    "«Каждый раз, когда ты думаешь “ну теперь точно всё”, открываются ворота и кто-то кричит “принимай!”»",
-    "«Секрет успеха на смене прост: крепкий кофе, чёткий план и умение улыбаться, когда всё горит.»"
-  ];
-  const jokeEl = document.getElementById("lockJoke");
-  if (jokeEl) {
-    let lastIdx = -1;
-    try { lastIdx = parseInt(localStorage.getItem("cdek_last_joke_idx") || "-1", 10); } catch {}
-    let nextIdx = Math.floor(Math.random() * SMART_JOKES.length);
-    if (SMART_JOKES.length > 1 && nextIdx === lastIdx) nextIdx = (nextIdx + 1) % SMART_JOKES.length;
-    try { localStorage.setItem("cdek_last_joke_idx", String(nextIdx)); } catch {}
-    jokeEl.textContent = SMART_JOKES[nextIdx];
-  }
+
 
   const overlay = document.getElementById("siteLockOverlay");
   const inp = document.getElementById("siteLockInput");
@@ -7388,11 +7459,100 @@ if (empImpEl) {
     return;
   }
 
+  function playGateOpenSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const dur = 0.88;
+
+      // 1. Filtered noise for sliding steel gate rumble
+      const bufSize = Math.floor(ctx.sampleRate * dur);
+      const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const ch = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        ch[i] = (Math.random() * 2 - 1) * 0.65;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.setValueAtTime(2.6, now);
+      filter.frequency.setValueAtTime(140, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + 0.35);
+      filter.frequency.exponentialRampToValueAtTime(190, now + dur);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.001, now);
+      noiseGain.gain.linearRampToValueAtTime(0.22, now + 0.09);
+      noiseGain.gain.setValueAtTime(0.18, now + 0.55);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + dur);
+
+      // 2. Low mechanical motor hum
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(78, now);
+      osc.frequency.exponentialRampToValueAtTime(126, now + 0.42);
+      osc.frequency.exponentialRampToValueAtTime(64, now + dur);
+
+      const oscGain = ctx.createGain();
+      oscGain.gain.setValueAtTime(0.001, now);
+      oscGain.gain.linearRampToValueAtTime(0.11, now + 0.08);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+
+      // 3. Crisp latch click at the start + soft chime at the end
+      const clickOsc = ctx.createOscillator();
+      clickOsc.type = "square";
+      clickOsc.frequency.setValueAtTime(520, now);
+      clickOsc.frequency.exponentialRampToValueAtTime(160, now + 0.06);
+      const clickGain = ctx.createGain();
+      clickGain.gain.setValueAtTime(0.08, now);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      clickOsc.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      clickOsc.start(now);
+      clickOsc.stop(now + 0.075);
+
+      const chime = ctx.createOscillator();
+      chime.type = "sine";
+      chime.frequency.setValueAtTime(587.33, now + 0.68);
+      chime.frequency.setValueAtTime(880, now + 0.78);
+      const chimeGain = ctx.createGain();
+      chimeGain.gain.setValueAtTime(0.001, now + 0.68);
+      chimeGain.gain.linearRampToValueAtTime(0.07, now + 0.72);
+      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+      chime.connect(chimeGain);
+      chimeGain.connect(ctx.destination);
+      chime.start(now + 0.68);
+      chime.stop(now + 1.08);
+
+      setTimeout(() => { ctx.close().catch(() => {}); }, 1300);
+    } catch {}
+  }
+
   function tryUnlock() {
     if (inp.value === PASS) {
       sessionStorage.setItem(KEY, "1");
-      overlay.style.display = "none";
       if (err) err.textContent = "";
+      playGateOpenSound();
+      overlay.classList.add("gate-opening");
+      setTimeout(() => {
+        overlay.style.display = "none";
+      }, 900);
     } else {
       if (err) err.textContent = "Неверный пароль";
       inp.value = "";
