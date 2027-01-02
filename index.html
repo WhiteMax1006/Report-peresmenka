@@ -3942,6 +3942,86 @@
     transform: translateY(-108%) !important;
   }
 
+
+  /* =====================================================================
+     v78: Panoramic Sectional Warehouse Door (glazed slats + steel ribs)
+     ===================================================================== */
+  .gate-door.gate-overhead.gate-pano {
+    background: #1E293B !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 5px solid #0F172A !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78) !important;
+  }
+  .pano-panel.pano-solid {
+    flex: 0 0 36px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 2px,
+        rgba(15,23,42,0.08) 2px,
+        rgba(15,23,42,0.08) 4px
+      ),
+      linear-gradient(180deg, #CBD5E1 0%, #E2E8F0 35%, #CBD5E1 75%, #94A3B8 100%);
+    border-top: 1px solid rgba(255,255,255,0.7);
+    border-bottom: 2px solid #475569;
+  }
+  .pano-window-band {
+    flex: 1 1 auto;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1E293B 0%, #0F172A 55%, #1E293B 100%);
+  }
+  .pano-warehouse-depth {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+  .pano-rack {
+    position: absolute;
+    top: 10%;
+    bottom: 8%;
+    width: 18%;
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(100, 116, 139, 0.25) 0px,
+      rgba(100, 116, 139, 0.25) 18px,
+      transparent 18px,
+      transparent 38px
+    );
+  }
+  .pano-rack:nth-child(1) { left: 10%; }
+  .pano-rack:nth-child(2) { left: 41%; }
+  .pano-rack:nth-child(3) { left: 72%; }
+  .pano-light-strip {
+    position: absolute;
+    top: 12%;
+    left: 6%;
+    right: 6%;
+    height: 10px;
+    background: linear-gradient(90deg, transparent, rgba(226,232,240,0.75), transparent);
+    filter: blur(2px);
+  }
+  .pano-slat {
+    flex: 0 0 13px;
+    background: linear-gradient(180deg, #E2E8F0 0%, #94A3B8 55%, #475569 100%);
+    border-top: 1px solid rgba(255,255,255,0.85);
+    border-bottom: 1.5px solid #0F172A;
+    z-index: 2;
+  }
+  .pano-glass {
+    flex: 1 1 0;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(148,163,184,0.06) 45%, rgba(15,23,42,0.35) 100%);
+    z-index: 1;
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -4770,13 +4850,38 @@
   <div class="dock-guide-left" aria-hidden="true"></div>
   <div class="dock-guide-right" aria-hidden="true"></div>
 
-  <div class="gate-door gate-overhead" id="gateOverhead" aria-hidden="true">
-    <div class="gate-section"></div>
-    <div class="gate-section"></div>
-    <div class="gate-section"></div>
-    <div class="gate-section"></div>
-    <div class="gate-section"></div>
-    <div class="gate-section"></div>
+  <div class="gate-door gate-overhead gate-pano" id="gateOverhead" aria-hidden="true">
+    <div class="pano-panel pano-solid"></div>
+    <div class="pano-panel pano-solid"></div>
+    <div class="pano-panel pano-solid"></div>
+    <div class="pano-panel pano-solid"></div>
+
+    <div class="pano-window-band">
+      <div class="pano-glass">
+        <div class="pano-warehouse-depth">
+          <div class="pano-rack"></div>
+          <div class="pano-rack"></div>
+          <div class="pano-rack"></div>
+          <div class="pano-light-strip"></div>
+        </div>
+      </div>
+      <div class="pano-slat"></div>
+      <div class="pano-glass"></div>
+      <div class="pano-slat"></div>
+      <div class="pano-glass"></div>
+      <div class="pano-slat"></div>
+      <div class="pano-glass"></div>
+      <div class="pano-slat"></div>
+      <div class="pano-glass"></div>
+      <div class="pano-slat"></div>
+      <div class="pano-glass"></div>
+      <div class="pano-slat"></div>
+      <div class="pano-glass"></div>
+    </div>
+
+    <div class="pano-panel pano-solid"></div>
+    <div class="pano-panel pano-solid"></div>
+    <div class="pano-panel pano-solid"></div>
     <div class="gate-bottom-seal"></div>
   </div>
 
@@ -4990,7 +5095,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v77";
+const STORAGE_CONFIG = "cdek_ios_config_v78";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -7838,73 +7943,71 @@ if (empImpEl) {
       const ctx = new AudioCtx();
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
       const now = ctx.currentTime;
-      const dur = 1.02;
+      const dur = 1.05;
 
-      // 1. Metallic roller rattle (bandpass noise + subtle pitch rise as door lifts up)
+      // Pure metallic steel roll-up sound: track rumble + roller slat clicks + end latch
       const bufSize = Math.floor(ctx.sampleRate * dur);
       const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
       const ch = noiseBuf.getChannelData(0);
       for (let i = 0; i < bufSize; i++) {
         const t = i / ctx.sampleRate;
-        const linkPulse = 0.55 + 0.45 * Math.sin(2 * Math.PI * 28 * t);
-        ch[i] = (Math.random() * 2 - 1) * linkPulse;
+        const slatTicks = Math.pow(Math.max(0, Math.sin(2 * Math.PI * 34 * t)), 3);
+        ch[i] = (Math.random() * 2 - 1) * (0.45 + 0.55 * slatTicks);
       }
       const noise = ctx.createBufferSource();
       noise.buffer = noiseBuf;
 
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(180, now);
+
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.Q.setValueAtTime(3.2, now);
-      bp.frequency.setValueAtTime(220, now);
-      bp.frequency.exponentialRampToValueAtTime(680, now + 0.72);
-      bp.frequency.exponentialRampToValueAtTime(340, now + dur);
+      bp.Q.setValueAtTime(2.4, now);
+      bp.frequency.setValueAtTime(360, now);
+      bp.frequency.exponentialRampToValueAtTime(920, now + 0.78);
+      bp.frequency.exponentialRampToValueAtTime(420, now + dur);
 
       const noiseGain = ctx.createGain();
       noiseGain.gain.setValueAtTime(0.001, now);
-      noiseGain.gain.linearRampToValueAtTime(0.24, now + 0.08);
-      noiseGain.gain.setValueAtTime(0.20, now + 0.78);
+      noiseGain.gain.linearRampToValueAtTime(0.28, now + 0.06);
+      noiseGain.gain.setValueAtTime(0.22, now + 0.85);
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-      noise.connect(bp);
+      noise.connect(hp);
+      hp.connect(bp);
       bp.connect(noiseGain);
       noiseGain.connect(ctx.destination);
       noise.start(now);
       noise.stop(now + dur);
 
-      // 2. Electric hoist motor ascending whine
-      const motor = ctx.createOscillator();
-      motor.type = "sawtooth";
-      motor.frequency.setValueAtTime(62, now);
-      motor.frequency.exponentialRampToValueAtTime(148, now + 0.86);
+      // Metallic resonance bar (steel panel vibration)
+      const metal = ctx.createOscillator();
+      metal.type = "triangle";
+      metal.frequency.setValueAtTime(132, now);
+      metal.frequency.exponentialRampToValueAtTime(215, now + 0.88);
+      const metalGain = ctx.createGain();
+      metalGain.gain.setValueAtTime(0.001, now);
+      metalGain.gain.linearRampToValueAtTime(0.09, now + 0.08);
+      metalGain.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
+      metal.connect(metalGain);
+      metalGain.connect(ctx.destination);
+      metal.start(now);
+      metal.stop(now + 1.0);
 
-      const lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(420, now);
-
-      const motorGain = ctx.createGain();
-      motorGain.gain.setValueAtTime(0.001, now);
-      motorGain.gain.linearRampToValueAtTime(0.07, now + 0.12);
-      motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.96);
-
-      motor.connect(lp);
-      lp.connect(motorGain);
-      motorGain.connect(ctx.destination);
-      motor.start(now);
-      motor.stop(now + 0.98);
-
-      // 3. Heavy steel stop-clank when door reaches top lintel
+      // Crisp metal stop-clank at top lintel
       const clank = ctx.createOscillator();
-      clank.type = "triangle";
-      clank.frequency.setValueAtTime(195, now + 0.92);
-      clank.frequency.exponentialRampToValueAtTime(72, now + 1.14);
+      clank.type = "square";
+      clank.frequency.setValueAtTime(260, now + 0.94);
+      clank.frequency.exponentialRampToValueAtTime(68, now + 1.16);
       const clankGain = ctx.createGain();
-      clankGain.gain.setValueAtTime(0.001, now + 0.92);
-      clankGain.gain.linearRampToValueAtTime(0.18, now + 0.94);
-      clankGain.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
+      clankGain.gain.setValueAtTime(0.001, now + 0.94);
+      clankGain.gain.linearRampToValueAtTime(0.14, now + 0.96);
+      clankGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
       clank.connect(clankGain);
       clankGain.connect(ctx.destination);
-      clank.start(now + 0.92);
-      clank.stop(now + 1.2);
+      clank.start(now + 0.94);
+      clank.stop(now + 1.22);
 
       setTimeout(() => { ctx.close().catch(() => {}); }, 1450);
     } catch {}
