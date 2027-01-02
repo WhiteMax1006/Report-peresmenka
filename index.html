@@ -3112,6 +3112,185 @@
     background: linear-gradient(145deg, #EBF2F9 0%, #E1EBF5 100%) !important;
   }
 
+
+  /* =====================================================================
+     v71: Colorful Neumorphism (Soft UI) + Better Visual Hierarchy
+          + Playful Password Lock Screen (Cdek4747)
+     ===================================================================== */
+  :root {
+    --nm-bg: #E6EFF8;
+    --nm-surface: #EDF4FB;
+    --nm-surface-hi: #F6FAFE;
+    --nm-light: rgba(255, 255, 255, 0.96);
+    --nm-dark: rgba(154, 178, 204, 0.58);
+    --nm-dark-strong: rgba(128, 156, 186, 0.68);
+    --nm-blue: #3B82F6;
+    --nm-indigo: #6366F1;
+    --nm-violet: #8B5CF6;
+    --nm-orange: #F59E0B;
+    --nm-pink: #EC4899;
+    --nm-mint: #10B981;
+    --nm-cyan: #06B6D4;
+    --nm-text: #1E293B;
+    --nm-muted: #5C718A;
+  }
+
+  /* Soft subtle background color wash for extra depth */
+  body {
+    background:
+      radial-gradient(circle at 8% 12%, rgba(99, 102, 241, 0.10), transparent 36%),
+      radial-gradient(circle at 92% 18%, rgba(236, 72, 153, 0.08), transparent 34%),
+      radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.09), transparent 36%),
+      radial-gradient(circle at 12% 85%, rgba(59, 130, 246, 0.09), transparent 36%),
+      linear-gradient(145deg, #E8F1FA 0%, #E1ECF6 55%, #E8F2F9 100%) !important;
+  }
+
+  /* Colorful top accent strips on KPI cards for instant visual scanning */
+  .kpi-card {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .kpi-card::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 4px !important;
+    border-radius: 24px 24px 0 0 !important;
+  }
+  .kpi-card:nth-child(1)::before { background: linear-gradient(90deg, #F59E0B, #F97316) !important; }
+  .kpi-card:nth-child(2)::before { background: linear-gradient(90deg, #3B82F6, #06B6D4) !important; }
+  .kpi-card:nth-child(3)::before { background: linear-gradient(90deg, #10B981, #34D399) !important; }
+  .kpi-card:nth-child(4)::before { background: linear-gradient(90deg, #6366F1, #8B5CF6) !important; }
+  .kpi-card:nth-child(5)::before { background: linear-gradient(90deg, #EC4899, #8B5CF6) !important; }
+
+  .kpi-card:nth-child(1) .kpi-val { color: #B45309 !important; }
+  .kpi-card:nth-child(2) .kpi-val { color: #1D4ED8 !important; }
+  .kpi-card:nth-child(4) .kpi-val { color: #4338CA !important; }
+
+  .kpi-icon-orange { background: linear-gradient(135deg, #FEF3C7, #FDE68A) !important; color: #D97706 !important; }
+  .kpi-icon-blue   { background: linear-gradient(135deg, #DBEAFE, #BFDBFE) !important; color: #2563EB !important; }
+  .kpi-icon-green  { background: linear-gradient(135deg, #D1FAE5, #A7F3D0) !important; color: #059669 !important; }
+  .kpi-icon-indigo { background: linear-gradient(135deg, #E0E7FF, #C7D2FE) !important; color: #4F46E5 !important; }
+  .kpi-icon-red    { background: linear-gradient(135deg, #FCE7F3, #FBCFE8) !important; color: #DB2777 !important; }
+
+  /* Subtle colorful section header accents */
+  .section-hdr {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.06) 0%, rgba(59, 130, 246, 0.03) 60%, transparent 100%) !important;
+  }
+  .section-title {
+    color: #1E293B !important;
+  }
+
+  /* Better contrast & readability in tables */
+  th {
+    color: #475569 !important;
+    font-weight: 700 !important;
+  }
+  td strong {
+    color: #0F172A !important;
+  }
+  tr:hover td {
+    background: rgba(99, 102, 241, 0.04) !important;
+  }
+  tr.total-row td {
+    background: linear-gradient(90deg, rgba(224, 231, 255, 0.65), rgba(219, 234, 254, 0.55)) !important;
+    color: #1E293B !important;
+  }
+
+  /* Playful Password Lock Screen (Neumorphism + Soft Color Glow) */
+  .site-lock-overlay {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.22), transparent 42%),
+      radial-gradient(circle at 80% 25%, rgba(236, 72, 153, 0.18), transparent 40%),
+      radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.18), transparent 44%),
+      linear-gradient(145deg, #EBF2FA 0%, #DFECF7 100%) !important;
+  }
+  .site-lock-card {
+    max-width: 420px !important;
+    padding: 34px 28px 28px !important;
+    border-radius: 30px !important;
+    background: #EDF4FB !important;
+    box-shadow:
+      18px 18px 40px rgba(138, 162, 186, 0.72),
+      -18px -18px 40px rgba(255, 255, 255, 0.96),
+      0 0 0 1px rgba(255, 255, 255, 0.85) !important;
+  }
+  .lock-icon-wrap {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 14px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #EEF2FF, #FCE7F3);
+    box-shadow:
+      8px 8px 18px rgba(154, 178, 204, 0.58),
+      -8px -8px 18px rgba(255, 255, 255, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lock-emoji {
+    font-size: 38px;
+    animation: lockWiggle 3.6s ease-in-out infinite;
+  }
+  @keyframes lockWiggle {
+    0%, 90%, 100% { transform: rotate(0deg); }
+    93%           { transform: rotate(-10deg) scale(1.08); }
+    96%           { transform: rotate(10deg) scale(1.08); }
+  }
+  .lock-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #4F46E5;
+    background: linear-gradient(135deg, #E0E7FF, #DBEAFE);
+    margin-bottom: 10px;
+    box-shadow: 3px 3px 8px rgba(154, 178, 204, 0.42), -3px -3px 8px rgba(255, 255, 255, 0.92);
+  }
+  .site-lock-card h2 {
+    font-size: 22px !important;
+    font-weight: 900 !important;
+    color: #1E293B !important;
+    margin-bottom: 10px !important;
+  }
+  .lock-joke {
+    font-size: 12.8px;
+    line-height: 1.45;
+    font-weight: 600;
+    font-style: italic;
+    color: #334155;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: #E6EFF8;
+    box-shadow: inset 4px 4px 9px rgba(154, 178, 204, 0.52), inset -4px -4px 9px rgba(255, 255, 255, 0.92);
+    border-left: 3.5px solid #8B5CF6;
+  }
+  .lock-hint {
+    font-size: 12.5px !important;
+    color: #5C718A !important;
+    margin-bottom: 10px !important;
+  }
+  .lock-submit-btn {
+    padding: 12px 18px !important;
+    font-size: 14.5px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #3B82F6 0%, #6366F1 50%, #EC4899 100%) !important;
+    box-shadow: 6px 10px 24px rgba(99, 102, 241, 0.38), -4px -4px 12px rgba(255, 255, 255, 0.85) !important;
+  }
+  .lock-footer-note {
+    margin-top: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748B;
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -3934,15 +4113,24 @@
 
 <div class="site-lock-overlay" id="siteLockOverlay">
   <div class="site-lock-card">
-    <div style="font-size:38px;margin-bottom:8px;">🔐</div>
-    <h2>Доступ к отчёту склада</h2>
-    <p>Введите пароль для входа на сайт</p>
-    <input type="password" id="siteLockInput" placeholder="Пароль" autocomplete="current-password">
+    <div class="lock-icon-wrap">
+      <div class="lock-emoji" id="lockEmoji">🔐</div>
+      <div class="lock-glow-ring"></div>
+    </div>
+    <div class="lock-badge">⚡ СКЛАДСКОЙ ПОРТАЛ</div>
+    <h2>Вход только для своих</h2>
+    <div class="lock-joke" id="lockJoke">
+      «Логистика — это искусство объяснять, почему груз, который должен был уехать вчера, всё ещё пьёт чай на рампе.»
+    </div>
+    <p class="lock-hint">Введите пароль доступа (и не говорите, что забыли):</p>
+    <div class="lock-input-wrap">
+      <input type="password" id="siteLockInput" placeholder="••••••" autocomplete="current-password">
+    </div>
     <div class="site-lock-err" id="siteLockErr"></div>
-    <button class="btn btn-primary" id="siteLockBtn" style="width:100%;">Войти</button>
+    <button class="btn btn-primary lock-submit-btn" id="siteLockBtn" style="width:100%;">Открыть смену 🚀</button>
+    <div class="lock-footer-note">Пароль от жизни: кофе + спокойствие</div>
   </div>
 </div>
-
 
 <div class="buddy-corner no-print" id="buddyCorner">
   <div class="buddy-panel" id="buddyPanel" role="dialog" aria-label="Помощник Жмых">
@@ -4134,7 +4322,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v70";
+const STORAGE_CONFIG = "cdek_ios_config_v71";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -6816,8 +7004,18 @@ if (empImpEl) {
 
 (function() {
   const PASS = "Cdek4747";
-  const KEY = "cdek_site_unlocked_v39";
+  const KEY = "cdek_site_unlocked_v71";
   const CARD_SHOWN_KEY = "cdek_ny_card_shown_v44";
+  
+  const SMART_JOKES = [
+    "«Логистика — это искусство объяснять, почему груз, который должен был уехать вчера, всё ещё пьёт чай на рампе.»",
+    "«Идеальный склад: всё нашлось с первого раза, ничего не упало, а смена закончилась до того, как приехала ещё одна фура.»",
+    "«Если коробка подписана “ХРУПКОЕ”, её обязательно нужно поставить в самый низ — такова физика оптимизма.»",
+    "«Закон сохранения склада: количество паллет всегда равно количеству свободного места плюс три.»"
+  ];
+  const jokeEl = document.getElementById("lockJoke");
+  if (jokeEl) jokeEl.textContent = SMART_JOKES[Math.floor(Math.random() * SMART_JOKES.length)];
+
   const overlay = document.getElementById("siteLockOverlay");
   const inp = document.getElementById("siteLockInput");
   const btn = document.getElementById("siteLockBtn");
