@@ -3742,6 +3742,206 @@
     transform: translateX(102%) !important;
   }
 
+
+  /* =====================================================================
+     v77: Realistic Sectional Overhead Warehouse Door + Business Auth Slot
+     ===================================================================== */
+  .site-lock-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+    background: #0B1120 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: hidden !important;
+  }
+  .dock-frame-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99999;
+    pointer-events: none;
+  }
+  .dock-hazard-bar {
+    height: 12px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #D97706 0px,
+      #D97706 14px,
+      #111827 14px,
+      #111827 28px
+    );
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .dock-lintel {
+    background: #0F172A;
+    color: #CBD5E1;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 6px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .dock-guide-left, .dock-guide-right {
+    position: fixed;
+    top: 40px;
+    bottom: 0;
+    width: 14px;
+    z-index: 99999;
+    background: linear-gradient(90deg, #1E293B, #475569, #0F172A);
+    pointer-events: none;
+  }
+  .dock-guide-left { left: 0; border-right: 1px solid rgba(148, 163, 184, 0.25); }
+  .dock-guide-right { right: 0; border-left: 1px solid rgba(148, 163, 184, 0.25); }
+
+  .gate-door.gate-overhead {
+    position: fixed !important;
+    top: 40px !important;
+    left: 14px !important;
+    right: 14px !important;
+    bottom: 0 !important;
+    width: auto !important;
+    z-index: 99998 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #1E293B !important;
+    border-left: none !important;
+    border-right: none !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7) !important;
+    transform: translateY(0) !important;
+    transition: transform 1.05s cubic-bezier(0.32, 0.72, 0, 1) !important;
+  }
+  .gate-section {
+    flex: 1;
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      #475569 0%,
+      #64748B 12%,
+      #475569 52%,
+      #334155 88%,
+      #1E293B 100%
+    );
+    border-top: 2px solid rgba(226, 232, 240, 0.35);
+    border-bottom: 3px solid #0F172A;
+    box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.14);
+  }
+  .gate-section::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 50%;
+    height: 2px;
+    transform: translateY(-50%);
+    background: rgba(15, 23, 42, 0.28);
+  }
+  .gate-bottom-seal {
+    height: 14px;
+    background: #0F172A;
+    border-top: 2px solid #D97706;
+    flex-shrink: 0;
+  }
+
+  .gate-slot-card {
+    position: relative !important;
+    z-index: 99999 !important;
+    max-width: 360px !important;
+    width: 100% !important;
+    padding: 26px 24px 24px !important;
+    border-radius: 18px !important;
+    background: #E2EAF2 !important;
+    border: 1px solid rgba(15, 23, 42, 0.22) !important;
+    box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72) !important;
+  }
+  .gate-beacon {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #0F172A;
+    color: #E2E8F0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .beacon-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10B981;
+  }
+  .gate-slot-card h2 {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    color: #0F172A !important;
+    margin-bottom: 14px !important;
+  }
+  .gate-pass-slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 10px;
+    background: #FFFFFF !important;
+    border: 1.5px solid #334155 !important;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.15) !important;
+    margin-bottom: 10px;
+  }
+  .slot-key-icon {
+    font-size: 15px;
+    padding-left: 4px;
+    flex-shrink: 0;
+  }
+  .gate-pass-slot input {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0F172A !important;
+    text-align: left !important;
+    font-size: 15px !important;
+    letter-spacing: 0.12em !important;
+    padding: 7px 6px !important;
+  }
+  .slot-eye-btn {
+    border: none;
+    background: #E2E8F0;
+    color: #0F172A;
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .gate-open-btn {
+    border-radius: 10px !important;
+    padding: 11px 16px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    background: #0F172A !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35) !important;
+  }
+  .gate-open-btn:hover {
+    background: #1E293B !important;
+  }
+
+  .site-lock-overlay.gate-opening {
+    background: transparent !important;
+  }
+  .site-lock-overlay.gate-opening .gate-slot-card {
+    opacity: 0;
+    transform: translateY(-14px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .site-lock-overlay.gate-opening .gate-door.gate-overhead {
+    transform: translateY(-108%) !important;
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -4563,40 +4763,39 @@
 
 
 <div class="site-lock-overlay" id="siteLockOverlay">
-  <div class="gate-door gate-left" aria-hidden="true">
-    <div class="gate-panel-inner">
-      <div class="gate-hazard-top"></div>
-      <div class="gate-ribs"></div>
-      <div class="gate-handle-l"></div>
-    </div>
+  <div class="dock-frame-header" aria-hidden="true">
+    <div class="dock-hazard-bar"></div>
+    <div class="dock-lintel">ДОК №47 • СКЛАДСКОЙ ТЕРМИНАЛ</div>
   </div>
-  <div class="gate-door gate-right" aria-hidden="true">
-    <div class="gate-panel-inner">
-      <div class="gate-hazard-top"></div>
-      <div class="gate-ribs"></div>
-      <div class="gate-handle-r"></div>
-    </div>
+  <div class="dock-guide-left" aria-hidden="true"></div>
+  <div class="dock-guide-right" aria-hidden="true"></div>
+
+  <div class="gate-door gate-overhead" id="gateOverhead" aria-hidden="true">
+    <div class="gate-section"></div>
+    <div class="gate-section"></div>
+    <div class="gate-section"></div>
+    <div class="gate-section"></div>
+    <div class="gate-section"></div>
+    <div class="gate-section"></div>
+    <div class="gate-bottom-seal"></div>
   </div>
-  <div class="gate-center-seam" aria-hidden="true"></div>
 
   <div class="site-lock-card gate-slot-card" id="siteLockCard">
     <div class="gate-beacon">
       <span class="beacon-dot"></span>
-      <span>ДОК-ТЕРМИНАЛ • CDEK</span>
+      <span>ДОСТУП</span>
     </div>
-    <h2>Вход на склад</h2>
-    <p class="lock-hint">Введите пароль доступа для открытия ворот</p>
+    <h2>Вход в систему</h2>
 
     <div class="gate-pass-slot">
-      <span class="slot-key-icon" aria-hidden="true">🔑</span>
-      <input type="password" id="siteLockInput" placeholder="Пароль доступа" autocomplete="current-password">
+      <span class="slot-key-icon" aria-hidden="true">🔒</span>
+      <input type="password" id="siteLockInput" placeholder="Пароль" autocomplete="current-password">
       <button type="button" class="slot-eye-btn" id="siteLockToggleEye" title="Показать/скрыть пароль" aria-label="Показать или скрыть пароль">👁</button>
     </div>
 
     <div class="site-lock-err" id="siteLockErr"></div>
     <button class="btn btn-primary lock-submit-btn gate-open-btn" id="siteLockBtn" style="width:100%;">
-      <span>Открыть ворота</span>
-      <span class="gate-btn-arrow">🚪</span>
+      <span>Войти</span>
     </button>
   </div>
 </div>
@@ -4791,7 +4990,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v76";
+const STORAGE_CONFIG = "cdek_ios_config_v77";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -7639,81 +7838,75 @@ if (empImpEl) {
       const ctx = new AudioCtx();
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
       const now = ctx.currentTime;
-      const dur = 0.88;
+      const dur = 1.02;
 
-      // 1. Filtered noise for sliding steel gate rumble
+      // 1. Metallic roller rattle (bandpass noise + subtle pitch rise as door lifts up)
       const bufSize = Math.floor(ctx.sampleRate * dur);
       const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
       const ch = noiseBuf.getChannelData(0);
       for (let i = 0; i < bufSize; i++) {
-        ch[i] = (Math.random() * 2 - 1) * 0.65;
+        const t = i / ctx.sampleRate;
+        const linkPulse = 0.55 + 0.45 * Math.sin(2 * Math.PI * 28 * t);
+        ch[i] = (Math.random() * 2 - 1) * linkPulse;
       }
       const noise = ctx.createBufferSource();
       noise.buffer = noiseBuf;
 
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.Q.setValueAtTime(2.6, now);
-      filter.frequency.setValueAtTime(140, now);
-      filter.frequency.exponentialRampToValueAtTime(420, now + 0.35);
-      filter.frequency.exponentialRampToValueAtTime(190, now + dur);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.Q.setValueAtTime(3.2, now);
+      bp.frequency.setValueAtTime(220, now);
+      bp.frequency.exponentialRampToValueAtTime(680, now + 0.72);
+      bp.frequency.exponentialRampToValueAtTime(340, now + dur);
 
       const noiseGain = ctx.createGain();
       noiseGain.gain.setValueAtTime(0.001, now);
-      noiseGain.gain.linearRampToValueAtTime(0.22, now + 0.09);
-      noiseGain.gain.setValueAtTime(0.18, now + 0.55);
+      noiseGain.gain.linearRampToValueAtTime(0.24, now + 0.08);
+      noiseGain.gain.setValueAtTime(0.20, now + 0.78);
       noiseGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-      noise.connect(filter);
-      filter.connect(noiseGain);
+      noise.connect(bp);
+      bp.connect(noiseGain);
       noiseGain.connect(ctx.destination);
       noise.start(now);
       noise.stop(now + dur);
 
-      // 2. Low mechanical motor hum
-      const osc = ctx.createOscillator();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(78, now);
-      osc.frequency.exponentialRampToValueAtTime(126, now + 0.42);
-      osc.frequency.exponentialRampToValueAtTime(64, now + dur);
+      // 2. Electric hoist motor ascending whine
+      const motor = ctx.createOscillator();
+      motor.type = "sawtooth";
+      motor.frequency.setValueAtTime(62, now);
+      motor.frequency.exponentialRampToValueAtTime(148, now + 0.86);
 
-      const oscGain = ctx.createGain();
-      oscGain.gain.setValueAtTime(0.001, now);
-      oscGain.gain.linearRampToValueAtTime(0.11, now + 0.08);
-      oscGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(420, now);
 
-      osc.connect(oscGain);
-      oscGain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + dur);
+      const motorGain = ctx.createGain();
+      motorGain.gain.setValueAtTime(0.001, now);
+      motorGain.gain.linearRampToValueAtTime(0.07, now + 0.12);
+      motorGain.gain.exponentialRampToValueAtTime(0.001, now + 0.96);
 
-      // 3. Crisp latch click at the start + soft chime at the end
-      const clickOsc = ctx.createOscillator();
-      clickOsc.type = "square";
-      clickOsc.frequency.setValueAtTime(520, now);
-      clickOsc.frequency.exponentialRampToValueAtTime(160, now + 0.06);
-      const clickGain = ctx.createGain();
-      clickGain.gain.setValueAtTime(0.08, now);
-      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      clickOsc.connect(clickGain);
-      clickGain.connect(ctx.destination);
-      clickOsc.start(now);
-      clickOsc.stop(now + 0.075);
+      motor.connect(lp);
+      lp.connect(motorGain);
+      motorGain.connect(ctx.destination);
+      motor.start(now);
+      motor.stop(now + 0.98);
 
-      const chime = ctx.createOscillator();
-      chime.type = "sine";
-      chime.frequency.setValueAtTime(587.33, now + 0.68);
-      chime.frequency.setValueAtTime(880, now + 0.78);
-      const chimeGain = ctx.createGain();
-      chimeGain.gain.setValueAtTime(0.001, now + 0.68);
-      chimeGain.gain.linearRampToValueAtTime(0.07, now + 0.72);
-      chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
-      chime.connect(chimeGain);
-      chimeGain.connect(ctx.destination);
-      chime.start(now + 0.68);
-      chime.stop(now + 1.08);
+      // 3. Heavy steel stop-clank when door reaches top lintel
+      const clank = ctx.createOscillator();
+      clank.type = "triangle";
+      clank.frequency.setValueAtTime(195, now + 0.92);
+      clank.frequency.exponentialRampToValueAtTime(72, now + 1.14);
+      const clankGain = ctx.createGain();
+      clankGain.gain.setValueAtTime(0.001, now + 0.92);
+      clankGain.gain.linearRampToValueAtTime(0.18, now + 0.94);
+      clankGain.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
+      clank.connect(clankGain);
+      clankGain.connect(ctx.destination);
+      clank.start(now + 0.92);
+      clank.stop(now + 1.2);
 
-      setTimeout(() => { ctx.close().catch(() => {}); }, 1300);
+      setTimeout(() => { ctx.close().catch(() => {}); }, 1450);
     } catch {}
   }
 
