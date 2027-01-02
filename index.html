@@ -3291,6 +3291,160 @@
     color: #64748B;
   }
 
+
+  /* =====================================================================
+     v72: Refined Deeper Soft-UI (Slightly Darker Neumorphism),
+          Distinct Tinted Backgrounds per Block, Crisp High-Contrast Text,
+          Enhanced AI Assistant «Жмых»
+     ===================================================================== */
+  :root {
+    --nm-bg: #CFDCE8;
+    --nm-surface: #DAE5F0;
+    --nm-surface-hi: #E6EEF6;
+    --nm-light: rgba(255, 255, 255, 0.78);
+    --nm-dark: rgba(112, 134, 158, 0.62);
+    --nm-dark-strong: rgba(94, 116, 140, 0.74);
+    --nm-shadow-out: 10px 10px 24px var(--nm-dark), -8px -8px 20px var(--nm-light);
+    --nm-shadow-out-lg: 14px 14px 32px var(--nm-dark-strong), -10px -10px 26px var(--nm-light);
+    --nm-shadow-sm: 6px 6px 14px var(--nm-dark), -5px -5px 12px var(--nm-light);
+    --nm-shadow-in: inset 5px 5px 11px rgba(106, 128, 152, 0.56), inset -4px -4px 10px rgba(255, 255, 255, 0.72);
+    --nm-shadow-in-sm: inset 3px 3px 7px rgba(106, 128, 152, 0.5), inset -3px -3px 7px rgba(255, 255, 255, 0.7);
+    --nm-text: #0F172A;
+    --nm-muted: #334155;
+    --ios-label: #0F172A;
+    --ios-secondary: #334155;
+    --ios-separator: rgba(71, 85, 105, 0.18);
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 10% 10%, rgba(79, 70, 229, 0.14), transparent 38%),
+      radial-gradient(circle at 90% 15%, rgba(219, 39, 119, 0.10), transparent 36%),
+      radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.12), transparent 38%),
+      radial-gradient(circle at 15% 88%, rgba(37, 99, 235, 0.12), transparent 38%),
+      linear-gradient(145deg, #CBD8E6 0%, #C2D2E1 52%, #CAD9E7 100%) !important;
+    color: #0F172A !important;
+  }
+
+  /* Crisp, dark, easy-to-read navbar */
+  .navbar {
+    background: rgba(210, 223, 236, 0.92) !important;
+    box-shadow: 0 10px 26px rgba(94, 116, 140, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.65) !important;
+  }
+  .brand h1 { color: #0F172A !important; }
+  .nav-tabs {
+    background: #C4D3E2 !important;
+    box-shadow: var(--nm-shadow-in) !important;
+  }
+  .tab-btn { color: #334155 !important; }
+  .tab-btn.active {
+    background: #E8F0F8 !important;
+    color: #0F172A !important;
+    box-shadow: 5px 5px 12px var(--nm-dark), -4px -4px 10px var(--nm-light) !important;
+  }
+
+  /* Distinct soft-tinted backgrounds for EVERY main block */
+  .meta-card {
+    background: linear-gradient(135deg, #DDE7F3 0%, #E4E2F5 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  }
+  #tab-report .section:nth-of-type(1) {
+    background: linear-gradient(145deg, #DAE6F5 0%, #E3EEF9 100%) !important;
+  }
+  #tab-report .section:nth-of-type(2) {
+    background: linear-gradient(145deg, #DBEBE6 0%, #E5F3EE 100%) !important;
+  }
+  #tab-report .section:nth-of-type(3) {
+    background: linear-gradient(145deg, #E3E0F5 0%, #EAE8F8 100%) !important;
+  }
+  #tab-report .section:nth-of-type(4) {
+    background: linear-gradient(145deg, #EFE6DA 0%, #F5EFE6 100%) !important;
+  }
+  #tab-report .section:nth-of-type(5) {
+    background: linear-gradient(145deg, #E6E2EE 0%, #EEEAF4 100%) !important;
+  }
+  #tab-report .section:nth-of-type(6) {
+    background: linear-gradient(145deg, #DDE9EC 0%, #E7F1F3 100%) !important;
+  }
+
+  .section-hdr {
+    border-bottom: 1px solid rgba(71, 85, 105, 0.16) !important;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.04) 0%, transparent 70%) !important;
+  }
+  .section-title {
+    color: #0F172A !important;
+    font-weight: 800 !important;
+  }
+
+  /* High contrast inputs & tables */
+  input, select, textarea {
+    background: #D3DFEB !important;
+    color: #0F172A !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(255, 255, 255, 0.52) !important;
+    box-shadow: var(--nm-shadow-in-sm) !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    background: #E8F0F8 !important;
+    color: #0F172A !important;
+  }
+  th {
+    color: #1E293B !important;
+    font-weight: 800 !important;
+    border-bottom: 1.5px solid rgba(71, 85, 105, 0.22) !important;
+  }
+  td {
+    color: #0F172A !important;
+    border-bottom: 0.5px solid rgba(71, 85, 105, 0.15) !important;
+  }
+  td strong { color: #020617 !important; }
+  tr.total-row td {
+    background: linear-gradient(90deg, rgba(199, 210, 254, 0.72), rgba(191, 219, 254, 0.65)) !important;
+    color: #0F172A !important;
+  }
+
+  /* KPI Cards with richer deeper pastel surface */
+  .kpi-card {
+    background: linear-gradient(145deg, #DDE7F2 0%, #E7EFF7 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.68) !important;
+    box-shadow: var(--nm-shadow-out) !important;
+  }
+  .kpi-lbl { color: #334155 !important; font-weight: 700 !important; }
+  .kpi-val { color: #0F172A !important; }
+  .kpi-sub { color: #475569 !important; font-weight: 600 !important; }
+
+  /* Richer Lock Screen */
+  .site-lock-overlay {
+    background:
+      radial-gradient(circle at 18% 20%, rgba(79, 70, 229, 0.26), transparent 44%),
+      radial-gradient(circle at 82% 24%, rgba(219, 39, 119, 0.20), transparent 42%),
+      linear-gradient(145deg, #C7D6E6 0%, #BACBDB 100%) !important;
+  }
+  .site-lock-card {
+    background: linear-gradient(145deg, #DAE5F0 0%, #E5EEF7 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  }
+
+  /* AI Assistant «Жмых» deeper panel styling */
+  .buddy-panel {
+    width: 368px !important;
+    background: linear-gradient(145deg, #D9E4F0 0%, #E4ECF5 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  }
+  .zhmykh-chat-log {
+    max-height: 175px !important;
+    background: #C9D7E5 !important;
+    box-shadow: var(--nm-shadow-in-sm) !important;
+    border: none !important;
+    padding: 8px 10px !important;
+  }
+  .zhmykh-bubble-b {
+    background: #EAF1F8 !important;
+    color: #0F172A !important;
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    box-shadow: 2px 2px 6px rgba(94, 116, 140, 0.25) !important;
+  }
+
   .history-content {
     white-space: pre-wrap;
     font-size: 13px;
@@ -4322,7 +4476,7 @@ const DEFAULT_CONFIG = {
   schedule: []
 };
 
-const STORAGE_CONFIG = "cdek_ios_config_v71";
+const STORAGE_CONFIG = "cdek_ios_config_v72";
 const STORAGE_REPORT = "cdek_ios_report_v12";
 const STORAGE_HISTORY = "cdek_ios_history_v1";
 
@@ -6816,31 +6970,117 @@ if (empMainFileEl) {
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
+  function safeEvalMath(expr) {
+    try {
+      const cleaned = expr.replace(/,/g, ".").replace(/х|x|×/gi, "*").replace(/÷|:/g, "/");
+      if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) return null;
+      const val = Function('"use strict"; return (' + cleaned + ')')();
+      return (typeof val === "number" && isFinite(val)) ? val : null;
+    } catch { return null; }
+  }
+
+  function buildSmartAIReply(qRaw) {
+    const low = qRaw.toLowerCase().trim();
+    const procD = num(document.getElementById("procDay")?.value);
+    const procN = num(document.getElementById("procNight")?.value);
+    const procAll = procD + procN;
+    const hrsAll = num(document.getElementById("hrsTotalDisplay")?.textContent);
+    const prod = num(document.getElementById("kpiProd")?.textContent);
+    const rem = num(document.getElementById("remTotal")?.textContent);
+    const inc = num(document.getElementById("incomingTotal")?.textContent);
+    const sup = document.getElementById("metaSupervisor")?.value || "не выбран";
+    const to = document.getElementById("metaHandoverTo")?.value || "не выбран";
+    const shift = document.getElementById("metaShift")?.value || "не указана";
+
+    // 1. Direct math calculator inside Zhmykh AI
+    if (/^[0-9+\-*/().,\sхx×÷:]+$/.test(low) && /[+\-*/хx×÷:]/.test(low)) {
+      const res = safeEvalMath(low);
+      if (res !== null) return { st: "happy", text: `Посчитал: ${qRaw} = ${Number(res.toFixed(4))}` };
+    }
+
+    // 2. Greetings / small talk
+    if (/^(привет|здравствуй|хай|ку|добр|салют)/.test(low)) {
+      return { st: "greet", text: "Привет! Я ИИ-помощник Жмых. Могу разобрать текущую смену, посчитать выработку/проценты, найти проблемные зоны, открыть нужную вкладку или объяснить, как работает портал." };
+    }
+    if (/как дела|кто ты|что умеешь|помоги|помощь/.test(low)) {
+      return { st: "guide", text: "Я встроенный ИИ-помощник склада. Умею: 1) анализировать смену и давать советы, 2) считать выражения (например 1450/24), 3) запускать аудит, PDF и MAX, 4) подсказывать по KPI сотрудников и рейтингам смен, 5) отвечать на вопросы по логистике." };
+    }
+    if (/спасибо|благодар|красав|молодец|супер/.test(low)) {
+      return { st: "happy", text: "Всегда пожалуйста! Если нужно ещё что-то посчитать или проверить — просто напиши." };
+    }
+
+    // 3. Smart full shift analysis / diagnosis
+    if (/анализ|разбер|оцен|как смена|что по смене|сводк|итог|статус/.test(low)) {
+      const tips = [];
+      if (prod > 0 && prod < 61) tips.push("выработка ниже 61 — стоит проверить простои и расстановку людей");
+      else if (prod >= 63.4) tips.push("выработка отличная (в зелёной зоне ≥ 63.4)");
+      if (inc >= 25) tips.push(`критический приход (${inc} мест) — лучше усилить приёмку`);
+      else if (inc >= 15) tips.push(`повышенный приход (${inc} мест)`);
+      if (rem > 0) tips.push(`не отгружено ${rem} мест — не забудь комментарий по отправке`);
+      return {
+        st: (prod >= 63.4 && inc < 15) ? "happy" : "think",
+        text: `Смена: ${shift}. Руководитель: ${sup}, принимает: ${to}. Обработано: ${procAll} мест (Д: ${procD}, Н: ${procN}), часов: ${hrsAll.toFixed(1)}, выработка: ${prod.toFixed(2)} ед./ч. ${tips.length ? "Рекомендации: " + tips.join("; ") + "." : "Всё идёт ровно."}`
+      };
+    }
+
+    // 4. How many ops needed to hit target productivity (63.4)
+    if (/норм|цель|сколько.*над|дотянуть|63\.4|выработк/.test(low)) {
+      if (hrsAll <= 0) return { st: "think", text: "Пока не заполнены часы персонала. Введи часы в блоке «Персонал и часы», и я точно посчитаю, сколько мест нужно до нормы 63.4 ед./ч." };
+      const need = Math.ceil(63.4 * hrsAll);
+      const diff = need - procAll;
+      if (diff <= 0) return { st: "happy", text: `Цель уже перевыполнена! При ${hrsAll.toFixed(1)} ч норма — ${need} мест, у тебя уже ${procAll} (запас ${Math.abs(diff)}).` };
+      return { st: "guide", text: `Чтобы выйти на зелёную норму 63.4 ед./ч при ${hrsAll.toFixed(1)} ч, нужно обработать ${need} мест. Не хватает ещё ${diff} мест.` };
+    }
+
+    // 5. Audit
+    if (/аудит|провер|ошиб|пуст/.test(low)) {
+      switchZPane("audit");
+      return { st: "think", text: "Запустил аудит смены — список проверок открыт выше." };
+    }
+
+    // 6. Navigation & actions
+    if (/pdf|пдф|печат|выгруз/.test(low)) {
+      document.getElementById("btnPrint")?.click();
+      return { st: "happy", text: "Запустил генерацию цветного PDF-отчёта текущей смены." };
+    }
+    if (/max|макс|копир/.test(low)) {
+      document.getElementById("btnCopyMax")?.click();
+      return { st: "happy", text: "Сформировал и скопировал отчёт для MAX (пустые слоты не включены), копия сохранена в Историю." };
+    }
+    if (/kpi|кпи|рейтинг|кладовщик|сотрудник|excel|эксел/.test(low)) {
+      document.querySelector('.tab-btn[data-tab="empkpi"]')?.click();
+      return { st: "guide", text: "Открыл «KPI сотрудников». Там можно переключать периоды (Неделя/Месяц/Квартал/Год), сравнивать 1 и 2 смену, и загружать свежий Excel/JSON." };
+    }
+    if (/график|диаграмм|расписан|рейс/.test(low)) {
+      document.querySelector('.tab-btn[data-tab="charts"]')?.click();
+      return { st: "guide", text: "Открыл вкладку «Графики» и расписание магистралей." };
+    }
+    if (/справочник|тар|направлен/.test(low)) {
+      document.querySelector('.tab-btn[data-tab="refs"]')?.click();
+      return { st: "guide", text: "Открыл «Справочники». Также списки направлений и компаний можно править в Панели управления (точка справа внизу)." };
+    }
+    if (/истор|админ|панел|парол|секрет/.test(low)) {
+      return { st: "guide", text: "Панель управления и История спрятаны за маленькой точкой в правом нижнем углу экрана. Вход в них защищён отдельным паролем." };
+    }
+    if (/остат|не отгруз|приход|порог/.test(low)) {
+      return { st: "guide", text: `Пороги по приходу: до 15 — норма (зелёный), 15–24 — внимание (жёлтый), 25+ — критично (красный). Сейчас приход: ${inc}, не отгружено: ${rem}.` };
+    }
+
+    // 7. General helpful fallback
+    return {
+      st: "think",
+      text: "Я понял запрос, но уточни чуть конкретнее. Например: «разбери смену», «сколько до нормы 63.4», «посчитай 1250/18», «открой kpi», «сделай pdf», «копировать в max» или «аудит»."
+    };
+  }
+
   function answerQuestion() {
     const q = (inp?.value || "").trim();
     if (!q) return;
     inp.value = "";
     appendChat("u", q);
-    const low = q.toLowerCase();
-    let reply = "Подскажу по: «сводка», «аудит», «pdf», «max», «kpi», «остатки», «история» или «пароль».";
-    let st = "think";
-
-    if (/привет|ку|здорово|хай/.test(low)) { reply = "Привет! Готов проверить смену или открыть нужный раздел."; st = "greet"; }
-    else if (/аудит|провер|ошиб/.test(low)) { switchZPane("audit"); reply = "Провёл аудит смены — смотри список выше."; st = "think"; }
-    else if (/сводк|итог|цифр/.test(low)) {
-      const proc = document.getElementById("kpiProc")?.textContent || "0";
-      const prod = document.getElementById("kpiProd")?.textContent || "0.00";
-      reply = `Обработано ${proc} мест, выработка ${prod} ед./ч.`;
-      st = "guide";
-    }
-    else if (/pdf|пдф|печат/.test(low)) { document.getElementById("btnPrint")?.click(); reply = "Запустил формирование PDF."; st = "happy"; }
-    else if (/max|макс|копир/.test(low)) { document.getElementById("btnCopyMax")?.click(); reply = "Скопировал отчёт для MAX и сохранил в историю."; st = "happy"; }
-    else if (/kpi|кпи|рейтинг|смен/.test(low)) { document.querySelector('.tab-btn[data-tab="empkpi"]')?.click(); reply = "Открыл «KPI сотрудников»."; st = "guide"; }
-    else if (/остат|не отгруз|приход/.test(low)) { reply = "Норма прихода до 15 мест, внимание 15–24, критично 25+. Для 5-го блока укажи комментарий."; st = "guide"; }
-    else if (/истор|админ|панел|парол/.test(low)) { reply = "Секретная точка в правом нижнем углу открывает Панель управления и Историю."; st = "guide"; }
-
-    setZhmykhState(st, reply);
-    appendChat("b", reply);
+    const res = buildSmartAIReply(q);
+    setZhmykhState(res.st, res.text);
+    appendChat("b", res.text);
   }
 
   if (sendBtn) sendBtn.addEventListener("click", answerQuestion);
